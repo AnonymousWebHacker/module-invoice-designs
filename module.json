@@ -1,38 +1,40 @@
 {
-    "name": "HelloWorld",
-    "alias": "helloworld",
-    "description": "The official InvoiceShelf reference module: a page, settings, record extension slots and a bundled third-party package.",
+    "name": "InvoiceDesigns",
+    "alias": "invoicedesigns",
+    "description": "Customize invoice PDF templates with a live preview, six presets and versioned designs.",
     "keywords": [
-        "example",
-        "reference"
+        "invoice",
+        "pdf",
+        "templates"
     ],
     "priority": 0,
     "providers": [
-        "Modules\\HelloWorld\\Providers\\HelloWorldServiceProvider"
+        "Modules\\InvoiceDesigns\\Providers\\InvoiceDesignsServiceProvider"
     ],
     "aliases": {},
     "files": [],
     "requires": {},
     "schema_version": 2,
-    "slug": "hello-world",
-    "version": "2.0.0",
+    "slug": "invoice-designs",
+    "version": "0.1.0",
     "license": "AGPL-3.0-only",
     "compatibility": {
-        "invoiceshelf": ">=3.0.0-alpha.12 <4.0.0",
+        "invoiceshelf": ">=3.0.0-alpha.17 <4.0.0",
         "module_api": "^1.4.0",
         "php": "^8.4.0",
         "extensions": [
-            "ext-json",
-            "ext-mbstring"
+            "ext-json"
         ]
     },
     "module_dependencies": {},
     "migration_policy": "reversible",
     "uninstall": {
-        "data_cleanup": "Modules\\HelloWorld\\Lifecycle\\DataCleanup"
+        "data_cleanup": "Modules\\InvoiceDesigns\\Lifecycle\\DataCleanup"
     },
-    "dependency_policy": "bundled",
+    "dependency_policy": "host-provided-only",
     "assets": [
-        "dist/init.js"
+        "dist/init.js",
+        "dist/init.css",
+        "dist/pdf.worker.min.js"
     ]
 }

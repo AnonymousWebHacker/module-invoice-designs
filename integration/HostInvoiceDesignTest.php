@@ -1,0 +1,120 @@
+<?php
+
+use App\Domains\Accounts\Models\User;
+use App\Domains\Sales\Models\Invoice;
+use Database\Seeders\DatabaseSeeder;
+use Database\Seeders\DemoSeeder;
+use Laravel\Sanctum\Sanctum;
+use Modules\InvoiceDesigns\Providers\InvoiceDesignsServiceProvider;
+
+beforeEach(function (): void {
+    $module = base_path('Modules/InvoiceDesigns');
+    foreach (glob($module.'/database/migrations/*.php') as $file) {
+        (require $file)->up();
+    }
+    $this->app->register(InvoiceDesignsServiceProvider::class);
+    $this->seed([DatabaseSeeder::class, DemoSeeder::class]);
+    $this->designUser = User::findOrFail(1);
+    $this->designCompany = $this->designUser->companies()->firstOrFail();
+    Sanctum::actingAs($this->designUser);
+
+    $this->designPath = '/api/v1/super-admin/invoice-designs';
+    $this->designPayload = [
+        'title' => 'Studio invoice',
+        'base' => 'invoice1',
+        'header_background' => '#123456',
+        'header_text' => '#ffffff',
+        'logo_alignment' => 'left',
+        'logo_height' => 72,
+    ];
+});
+
+test('a newly published revision becomes the global default without changing existing invoices', function () {
+    $this->getJson($this->designPath)->assertOk()->assertJsonPath('templates.0.name', 'invoice1');
+
+    $first = $this->postJson($this->designPath, $this->designPayload)->assertCreated()->json();
+    $this->putJson($this->designPath.'/default', ['name' => $first['name']])->assertOk();
+
+    $invoice = Invoice::factory()->hasItems(1)->create([
+        'company_id' => $this->designCompany->id,
+        'template_name' => $first['name'],
+    ]);
+
+    $second = $this->postJson($this->designPath, [
+        ...$this->designPayload,
+        'source' => $first['name'],
+        'header_background' => '#654321',
+    ])->assertCreated()->assertJsonPath('family', $first['family'])->json();
+
+    $this->withHeader('company', $this->designCompany->id)
+        ->getJson('/api/v1/invoices/templates')
+        ->assertOk()
+        ->assertJsonPath('invoiceTemplates.0.name', $second['name'])
+        ->assertJsonFragment(['name' => $first['name']]);
+
+    $html = $this->get("/invoices/pdf/{$invoice->unique_hash}?preview")->assertOk()->getContent();
+    expect($html)->toContain('#123456', 'text-align: left')->not->toContain('#654321');
+    expect($this->get("/invoices/pdf/{$invoice->unique_hash}")->assertOk()->getContent())
+        ->toStartWith('%PDF-');
+});
+
+test('deleting a design removes its full family from the picker and preserves existing invoices', function () {
+    $first = $this->postJson($this->designPath, $this->designPayload)->assertCreated()->json();
+    $latest = $this->postJson($this->designPath, [
+        ...$this->designPayload,
+        'source' => $first['name'],
+    ])->assertCreated()->json();
+    $this->putJson($this->designPath.'/default', ['name' => $latest['name']])->assertOk();
+
+    $invoice = Invoice::factory()->hasItems(1)->create([
+        'company_id' => $this->designCompany->id,
+        'template_name' => $first['name'],
+    ]);
+
+    $this->deleteJson($this->designPath.'/invoice2')->assertNotFound();
+    $this->deleteJson($this->designPath.'/'.$latest['name'])->assertNoContent();
+    $this->getJson($this->designPath)->assertOk()
+        ->assertJsonCount(0, 'revisions')
+        ->assertJsonPath('default', null);
+    $this->withHeader('company', $this->designCompany->id)
+        ->getJson('/api/v1/invoices/templates')->assertOk()
+        ->assertJsonMissing(['name' => $first['name']])
+        ->assertJsonMissing(['name' => $latest['name']]);
+    $this->postJson($this->designPath, [
+        ...$this->designPayload,
+        'source' => $first['name'],
+    ])->assertNotFound();
+
+    expect($this->get("/invoices/pdf/{$invoice->unique_hash}?preview")->assertOk()->getContent())
+        ->toContain('#123456');
+});
+
+test('the editor previews each base as a PDF and rejects unsupported design values', function (string $base) {
+    $this->withExceptionHandling();
+    $preview = $this->postJson($this->designPath.'/preview', [...$this->designPayload, 'base' => $base])
+        ->assertOk()
+        ->assertHeader('Content-Type', 'application/pdf');
+
+    expect($preview->getContent())->toStartWith('%PDF-');
+
+    $thumbnail = $this->postJson($this->designPath.'/preview', [
+        ...$this->designPayload,
+        'base' => $base,
+        'format' => 'thumbnail',
+    ])->assertOk()->getContent();
+    expect($thumbnail)->toContain('background-color: #123456', 'color: #ffffff', 'height:72px');
+
+    $this->postJson($this->designPath, [...$this->designPayload, 'header_background' => 'red'])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('header_background');
+})->with(['invoice1', 'invoice2', 'invoice3', 'meridian', 'linen', 'ledger']);
+
+test('invoice designs can only be managed by the global administrator', function () {
+    Sanctum::actingAs(User::factory()->create(['role' => 'user']));
+
+    $this->getJson($this->designPath)->assertForbidden();
+    $this->deleteJson($this->designPath.'/invoice1')->assertForbidden();
+    $this->postJson($this->designPath, $this->designPayload)->assertForbidden();
+    $this->postJson($this->designPath.'/preview', $this->designPayload)->assertForbidden();
+    $this->putJson($this->designPath.'/default', ['name' => 'invoice1'])->assertForbidden();
+});

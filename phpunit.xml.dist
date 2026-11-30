@@ -5,7 +5,7 @@
          colors="true"
          cacheDirectory=".phpunit.cache">
     <testsuites>
-        <testsuite name="Hello World module">
+        <testsuite name="Invoice Designs module">
             <directory>tests</directory>
         </testsuite>
     </testsuites>

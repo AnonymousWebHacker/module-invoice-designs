@@ -1,18 +1,15 @@
 <?php
 
-declare(strict_types=1);
+namespace Modules\InvoiceDesigns\Lifecycle;
 
-namespace Modules\HelloWorld\Lifecycle;
-
+use App\Platform\Operations\Models\Setting;
 use InvoiceShelf\Modules\Contracts\DataCleanup as DataCleanupContract;
+use Modules\InvoiceDesigns\Support\Designs;
 
-/**
- * Removes persistent resources that are not owned by module migrations.
- */
 final class DataCleanup implements DataCleanupContract
 {
     public function cleanup(): void
     {
-        // Hello World does not create persistent resources.
+        Setting::setSetting(Designs::INVOICE_DESIGN_DEFAULT, null);
     }
 }

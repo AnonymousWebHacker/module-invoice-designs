@@ -1,86 +1,46 @@
-# InvoiceShelf Hello World module
+# Invoice Designs for InvoiceShelf
 
-The official reference module for InvoiceShelf 3: the smallest complete module, meant to be read and copied.
+Invoice Designs is a visual invoice PDF editor for global administrators. Open it from **Administration → Modules → Invoice Designs → Open Invoice Designs** or **Global Settings → Invoice Designs**.
 
-It shows:
+![Invoice Designs cover showing the Meridian, Linen, and Ledger invoice PDFs](resources/images/cover.png)
 
-- a page registered with `registerPage`, a sidebar entry and a per-company settings form;
-- extension slots on host records: a panel and a "Say hello" action on invoices and customers, and an entry in the global New menu;
-- a **bundled third-party package**: the page's QR code is drawn on the server by [`chillerlan/php-qrcode`](https://github.com/chillerlan/php-qrcode), which InvoiceShelf does not ship;
-- committed frontend assets, a data cleanup hook for uninstall, and the signed marketplace release workflow.
+The gallery includes the three original InvoiceShelf templates and three additional styles. Copy a preset to change its header background, text color, and logo size and alignment. The sample PDF updates as you edit. Save designs to the invoice template picker, retire them when needed, or set one as the installation-wide default. While the module is active, existing invoices keep their assigned revision when you edit or retire a design.
 
-Source and compiled assets are licensed `AGPL-3.0-only`.
+[Meridian preview](resources/images/meridian-preview.png) · [Linen preview](resources/images/linen-preview.png) · [Ledger preview](resources/images/ledger-preview.png)
 
-## Compatibility
+## Manual installation on InvoiceShelf 3.0.0-alpha.17
 
-| Dependency | Constraint in `module.json` |
-| --- | --- |
-| InvoiceShelf | `>=3.0.0-alpha.12 <4.0.0` |
-| Module API | `^1.4.0` (bundled dependencies and record slots) |
-| PHP | `^8.4.0` |
-| Extensions | `ext-json`, `ext-mbstring` (the bundled QR library needs it) |
+Apply the [InvoiceShelf 3.x integration patch](integration/invoiceshelf-3.x.patch) before installing this module. It lets the host discover contributed templates, list locally installed modules, and open their pages in Administration. This module ships the editor, API routes, migrations, preview images, and PDF views.
 
-The InvoiceShelf range names the alpha it starts at on purpose: a caret range such as `^3.0.0` excludes every `3.0.0-alpha.*` prerelease.
+Use a test environment with a copy of your database for the first trial. If you run InvoiceShelf in Docker, apply the patch to the source and rebuild your custom image so the changes survive container recreation.
 
-## Local development
-
-You need PHP 8.4, Composer, Node 24 and pnpm 11, and an InvoiceShelf 3.x checkout to run the module in.
-
-1. **Put the module where the host looks for modules.** Clone it into the host's `Modules/HelloWorld` (the folder name is the module's `name` in `module.json`). In the InvoiceShelf devenv, keep `module-helloworld` as a sibling checkout and symlink it instead: `ln -s ../../module-helloworld InvoiceShelf/Modules/HelloWorld`, plus a bind mount of the sibling directory into the PHP container so the link resolves there too.
-2. **Install the module's own tools.** In the module directory: `composer install` (the SDK, PHPUnit, Pint and the module's packages, for its tests) and `pnpm install`.
-3. **Build the bundle** against the host you run:
-
-   ```bash
-   vendor/bin/invoiceshelf-module bundle . --host-lock=../../composer.lock          # module inside the host's Modules/
-   vendor/bin/invoiceshelf-module bundle . --host-lock=../InvoiceShelf/composer.lock # sibling checkout
-   ```
-
-   This writes `bundle/` from the committed `bundle.lock`. Rebuild it whenever you change a package or update the host.
-4. **Build the frontend.** `pnpm run build` writes `dist/init.js`. There is no hot reload: rebuild after every change under `resources/js/` and reload the page.
-5. **Install it into the host.** From the host: `php artisan install:module HelloWorld 2.0.0`. That checks the bundle against the host, runs the module's migrations, enables it and fires the lifecycle events, as a marketplace install would. A missing or stale `bundle/` is refused with the command to run.
-6. **Open it.** Sign in and use the Hello World entry in the sidebar (`/admin/modules/hello-world/dashboard`), then open any invoice or customer to see the panel and the "Say hello" action.
-
-The module's tests run without a host, on Orchestra Testbench and the packages Composer installed in `vendor/`: `composer run test`.
-
-A local host has its own development packages installed, and the host's copy of a package always wins over a bundled one. When a bundled package is also a development dependency of the host, `bundle` warns about it; the release is built against the host's production packages, where that cannot happen.
-
-## Dependency management
-
-A module never runs Composer on the server, and the host's `vendor/` is read-only. Where a module's PHP code comes from is its `dependency_policy` in `module.json`:
-
-| Policy | `composer.json` may require | Use it when |
-| --- | --- | --- |
-| `host-provided-only` | `php`, `ext-*`, `invoiceshelf/modules` | Everything the module needs is in Laravel, the SDK or the host already. |
-| `bundled` | the above plus third-party packages | The module needs a library the host does not ship. Needs module API `^1.4.0`. |
-
-Hello World is `bundled`, for one package.
-
-**Adding a package.** Require it as usual, then resolve the bundle again:
+Copy this repository to `Modules/InvoiceDesigns` in the InvoiceShelf source tree. Run these commands from the host directory.
 
 ```bash
-composer require vendor/package
-vendor/bin/invoiceshelf-module bundle . --host-lock=<host composer.lock> --update
+git apply --check Modules/InvoiceDesigns/integration/invoiceshelf-3.x.patch
+git apply Modules/InvoiceDesigns/integration/invoiceshelf-3.x.patch
+pnpm install --frozen-lockfile
+pnpm build
+php artisan optimize:clear
+php artisan install:module InvoiceDesigns 0.1.0
 ```
 
-`bundle` resolves your third-party packages as if every production package of that host were already installed. Composer reuses what the host ships (and records the constraint in `bundle/bundle.json` under `host_packages`), installs only what the host lacks, and refuses outright when a package needs a version of a host package the host does not have. The result goes to:
+The folder name is `InvoiceDesigns` and the module slug is `invoice-designs`. The module ships its compiled frontend in `dist/`.
 
-- `bundle.lock`, **committed**: the exact versions the module ships. Review its diff like code: signing a release vouches for everything inside it.
-- `bundle/`, **gitignored and generated**: the package files, `classmap.php` (which the host reads as data and loads after its own autoloader) and `bundle.json`. Keep your tools out of it (here, `"exclude": ["bundle"]` in `pint.json`).
+1. Go to **Administration → Modules → Installed** and open **Invoice Designs**.
+2. Copy a preset, change its header color, and save it.
+3. Select the design on a test invoice and download the PDF. Edit the design and check that the invoice still uses its original revision.
 
-Without `--update`, `bundle` installs exactly `bundle.lock` and fails when it no longer fits the host, when `composer.json` no longer needs a locked package, or when `composer.lock` holds different versions than the bundle (the tests run on `vendor/`, the archive ships `bundle/`).
+When the module is disabled, its templates disappear from the picker and invoices that reference them use the host's fallback layout. Keep module data during uninstall if you intend to reuse those revisions.
 
-**What a bundle must pass.** Every package's license must be one an AGPL-3.0-only module can convey (Composer's license list counts as alternatives), every extension a package needs must be listed in `compatibility.extensions` (core ones such as `ext-json` excepted), and no package may be a Composer plugin, define classes or functions in a host, Laravel, Composer or `Modules\` namespace, contain a symbolic link, or push the archive past the marketplace's 10,000 entries.
+## Development and publishing
 
-**What the host checks.** On marketplace install, `install:module`, enabling the module and every container start, InvoiceShelf refuses or disables a bundled module when an installed host package no longer satisfies a recorded constraint, a bundled package's PHP range excludes the running PHP, or a package, class or function in the bundle is already provided by the host or another module. A bundled package's Composer `files` entries run only while the module is enabled.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for build and test instructions. You can try the module locally without Marketplace credentials.
 
-**Releasing.** The release workflow takes `host-version`, the oldest InvoiceShelf release the module supports, builds `bundle/` from `bundle.lock` against that release's `composer.lock`, and ships it in the signed archive next to `dist/`. Newer hosts are checked against `host_packages` when they install it.
+Marketplace publication requires a recognized signing key and authorized credentials. The SDK workflow builds a reproducible ZIP, signs the release manifest, and submits it to the Marketplace service. After testing the module on your server, ask the InvoiceShelf maintainers about registering it and proposing the host integration upstream.
 
-## Lifecycle and data removal
+- [InvoiceShelf module SDK](https://github.com/InvoiceShelf/modules)
+- [Signed release workflow](https://github.com/InvoiceShelf/modules/blob/3.5.0/.github/workflows/module-release.yml)
+- [InvoiceShelf Marketplace](https://invoiceshelf.com/marketplace)
 
-Disabling the module removes its page, sidebar entry and record slots and keeps its settings. Uninstalling removes the package. When an administrator ticks **Remove module data**, InvoiceShelf calls the module's `DataCleanup` hook first, runs every migration's `down()`, then removes the settings the host stored.
-
-Hello World stores nothing of its own, so its cleanup is intentionally empty. A real cleanup must be safe to run twice and remove what reversible migrations do not cover: files, external resources, rows in shared tables.
-
-## Releases
-
-Releases are cut by pushing a tag equal to `module.json`'s `version` (unprefixed, such as `2.0.0`). The tag workflow uses the SDK's reusable workflow (`module-release.yml@3.5.0`) to validate, bundle, package, sign and register the release with the InvoiceShelf marketplace. See [CONTRIBUTING.md](CONTRIBUTING.md) for the checks to run first.
+The module is licensed under AGPL-3.0-only. PDF.js is distributed under its [Apache 2.0 license](dist/PDFJS-LICENSE.txt).

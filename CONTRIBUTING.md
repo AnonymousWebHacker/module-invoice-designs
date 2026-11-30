@@ -1,27 +1,20 @@
-# Contributing
+# Contributing to Invoice Designs
 
-Hello World is the reference module for InvoiceShelf 3: keep it small, and keep every part of it something a module author can copy.
-
-## Checks
-
-The same as CI:
+Use PHP 8.4, Composer, Node 24, and pnpm 11.
 
 ```bash
 composer install
-vendor/bin/invoiceshelf-module bundle . --host-lock=<host composer.lock>   # builds bundle/ from bundle.lock
 composer run lint
 composer run test
-vendor/bin/invoiceshelf-module validate-module module.json
 vendor/bin/invoiceshelf-module validate-package .
-
 pnpm install --frozen-lockfile
 pnpm run lint
 pnpm exec tsc --noEmit
-pnpm run build          # commit dist/: the host never runs Node
+pnpm run build
 ```
 
-PHP 8.4, Node 24, pnpm 11. Running the module inside a host is described in the README under "Local development", and adding or updating a bundled package under "Dependency management": commit `bundle.lock`, never `bundle/`.
+Write commit messages in English. Include the rebuilt files in `dist/` with frontend changes. The host loads those files directly.
 
-## Releasing
+To run the integration tests, install the module in a local InvoiceShelf checkout with the supplied patch applied. Copy `integration/HostInvoiceDesignTest.php` to `tests/Feature/Pdf/ModuleInvoiceDesignTest.php` in that checkout and run `php artisan test --compact tests/Feature/Pdf/ModuleInvoiceDesignTest.php` there.
 
-Set `version` in `module.json` and `package.json`, rebuild `dist/`, check `host-version` in `.github/workflows/release.yml` is the oldest InvoiceShelf release the version supports, merge, then push an unprefixed tag equal to the version (`1.2.0`, not `v1.2.0`). The tag workflow calls the SDK's reusable release workflow, which validates, packages, signs and registers the release with the marketplace.
+When Marketplace registration is authorized, publish an unprefixed tag that matches the version in `module.json`, such as `0.1.0`. The initial release channel is `insider`.

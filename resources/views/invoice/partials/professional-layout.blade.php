@@ -1,0 +1,121 @@
+@php
+    $style = \Modules\InvoiceDesigns\Support\Designs::INVOICE_DESIGN_BASES[$preset];
+    $background = $invoiceDesign['header_background'] ?? $style['header_background'];
+    $headerText = $invoiceDesign['header_text'] ?? $style['header_text'];
+    $alignment = $invoiceDesign['logo_alignment'] ?? $style['logo_alignment'];
+    $creditNote = $invoice->isCreditNote();
+    $documentLabel = $creditNote ? 'pdf_credit_note_label' : 'pdf_invoice_label';
+@endphp
+<!DOCTYPE html>
+<html lang="{{ app()->getLocale() }}">
+<head>
+    <meta charset="utf-8">
+    <title>@lang($documentLabel) - {{ $invoice->invoice_number }}</title>
+    @include('app.pdf.partials.fonts')
+    <style>
+        body { margin: 36px 42px; color: #222b30; font-size: 12px; line-height: 1.45; }
+        h1, h2, h3, p { margin: 0; }
+        h1 { font-size: 34px; line-height: 1.15; }
+        .masthead { background-color: {{ $background }}; color: {{ $headerText }}; padding: 21px 23px; }
+        .brand { text-align: {{ $alignment }}; margin-bottom: 15px; font-size: 18px; font-weight: bold; }
+        .brand img { vertical-align: middle; max-width: 100%; }
+        .identity { width: 100%; border-collapse: collapse; color: {{ $headerText }}; }
+        .identity td { vertical-align: bottom; }
+        .number { text-align: right; font-size: 13px; word-wrap: break-word; }
+        .details, .addresses { width: 100%; border-collapse: collapse; margin-top: 22px; table-layout: fixed; }
+        .details td { padding: 4px 0; border-bottom: 1px solid #e4e8e9; word-wrap: break-word; }
+        .attribute-label { width: 45%; font-weight: bold; }
+        .attribute-value { text-align: right; }
+        .addresses td { width: 33%; vertical-align: top; padding: 0 12px 0 0; word-wrap: break-word; }
+        .addresses td:last-child { padding-right: 0; }
+        .address-label, .notes-label { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; font-weight: bold; margin-bottom: 5px; }
+        .addresses h3 { font-size: 13px; }
+        .items-table { margin-top: 26px; border-collapse: collapse; }
+        .item-table-heading { padding: 8px 6px; font-size: 10px; text-transform: uppercase; }
+        .item-cell { padding: 8px 6px; border-bottom: 1px solid #e4e8e9; word-wrap: break-word; }
+        .item-description { color: #4d575e; font-size: 10px; }
+        .text-left { text-align: left; }
+        .text-right { text-align: right; }
+        .item-cell-table-hr { display: none; }
+        .total-display-table { width: 48%; margin: 14px 0 0 auto; page-break-inside: avoid; }
+        .total-display-table td { padding: 3px 8px; }
+        .total-table-attribute-value { text-align: right; font-weight: bold; }
+        .total-border-left, .total-border-right { font-size: 14px; padding: 8px !important; font-weight: bold; }
+        .total-display-table .border-0 { border: 0; }
+        .notes { margin-top: 24px; max-width: 100%; word-wrap: break-word; }
+
+        .meridian .masthead { border-bottom: 5px solid #64b5b2; }
+        .meridian .item-table-heading { background-color: #eaf2f5; color: #17334a; }
+        .meridian .total-border-left, .meridian .total-border-right { background-color: #17334a; color: #fff !important; }
+
+        .linen .masthead { border-top: 1px solid #806048; border-bottom: 3px double #806048; }
+        .linen h1 { font-family: "DejaVu Serif", Georgia, serif; font-weight: normal; }
+        .linen .identity td { display: block; text-align: center; }
+        .linen .number { padding-top: 5px; }
+        .linen .item-table-heading { color: #594333; border-bottom: 2px solid #a8876b; }
+        .linen .total-border-left, .linen .total-border-right { background-color: #f4ede2; color: #382b24 !important; }
+
+        .ledger .masthead { border-left: 5px solid #27745d; border-bottom: 1px solid #bdd4ca; }
+        .ledger h1 { font-size: 29px; text-transform: uppercase; letter-spacing: 2px; }
+        .ledger .addresses { background-color: #eef6f2; }
+        .ledger .addresses td { padding: 12px; }
+        .ledger .item-table-heading { background-color: #25473e; color: #fff; }
+        .ledger .total-border-left, .ledger .total-border-right { border-top: 2px solid #27745d; color: #183d34 !important; }
+    </style>
+</head>
+<body class="{{ $preset }}">
+    <header class="masthead">
+        <div class="brand">
+            @if ($logo)
+                <img style="height:{{ (int) ($invoiceDesign['logo_height'] ?? 50) }}px;" src="{{ \App\Platform\Pdf\Rendering\ImageUtils::toBase64Src($logo) }}" alt="">
+            @else
+                {{ $invoice->customer->company?->name }}
+            @endif
+        </div>
+        <table class="identity" role="presentation">
+            <tr>
+                <td><h1>@lang($documentLabel)</h1></td>
+                <td class="number">{{ $invoice->invoice_number }}</td>
+            </tr>
+        </table>
+    </header>
+
+    @include('app.pdf.partials.credit-note-banner')
+
+    <table class="addresses" role="presentation">
+        <tr>
+            <td>{!! $company_address !!}</td>
+            @if (trim(strip_tags($billing_address ?? '')) !== '')
+                <td><div class="address-label">@lang('pdf_bill_to')</div>{!! $billing_address !!}</td>
+            @endif
+            @if (trim(strip_tags($shipping_address ?? '')) !== '')
+                <td><div class="address-label">@lang('pdf_ship_to')</div>{!! $shipping_address !!}</td>
+            @endif
+        </tr>
+    </table>
+
+    <table class="details" role="presentation">
+        <tr>
+            <td class="attribute-label">@lang($creditNote ? 'pdf_credit_note_date' : 'pdf_invoice_date')</td>
+            <td class="attribute-value">{{ $invoice->formattedInvoiceDate }}</td>
+        </tr>
+        @unless ($creditNote)
+            <tr>
+                <td class="attribute-label">@lang('pdf_invoice_due_date')</td>
+                <td class="attribute-value">{{ $invoice->formattedDueDate }}</td>
+            </tr>
+        @endunless
+        @include('app.pdf.partials.document-custom-fields', ['document' => $invoice])
+    </table>
+
+    @include('app.pdf.invoice.partials.table')
+
+    <div class="notes">
+        @if ($notes)
+            <div class="notes-label">@lang('pdf_notes')</div>
+            {!! $notes !!}
+        @endif
+        @include('app.pdf.partials.payment-link')
+    </div>
+</body>
+</html>

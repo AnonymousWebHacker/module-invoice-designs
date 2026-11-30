@@ -1,0 +1,34 @@
+{
+    "title": "Invoice Designs",
+    "author": "AnonymousWebHacker",
+    "page": "designs",
+    "page_label": "Open Invoice Designs",
+    "long_description": "Invoice Designs gives global administrators a visual editor for invoice PDFs. Start with one of the three original InvoiceShelf templates or choose Meridian, Linen, or Ledger. Make a copy and adjust the header background, text color, and logo size and alignment. The preview renders a sample PDF as you edit. Save your design to make it available in the invoice template picker, or set it as the installation-wide default. While the module is active, existing invoices continue to use the revision they were assigned, even after you edit or retire a design. Open the editor from Administration → Modules → Invoice Designs.",
+    "highlights": [
+        "Six presets, including Meridian, Linen, and Ledger",
+        "Live preview of the generated PDF",
+        "Header background and text colors",
+        "Adjustable logo size and alignment",
+        "An installation-wide default for new invoices",
+        "Saved revisions for existing invoices"
+    ],
+    "screenshots": [
+        "meridian-preview.png",
+        "linen-preview.png",
+        "ledger-preview.png"
+    ],
+    "faq": [
+        {
+            "question": "Where do I edit invoice templates?",
+            "answer": "Open Invoice Designs from Global Settings or from its Modules listing. Copy a preset or edit a saved design."
+        },
+        {
+            "question": "Will editing a design change an invoice I already created?",
+            "answer": "While the module is active, existing invoices retain their assigned revision. New invoices can use the updated design."
+        },
+        {
+            "question": "What does the module need to run?",
+            "answer": "Version 0.1.0 requires InvoiceShelf 3.0.0-alpha.17 or later in the 3.x series with the supplied host integration patch."
+        }
+    ]
+}

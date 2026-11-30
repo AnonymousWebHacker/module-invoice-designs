@@ -1,12 +1,20 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Modules\HelloWorld\Http\Controllers\QrCodeController;
+use Modules\InvoiceDesigns\Http\Controllers\InvoiceDesignController;
 
-/*
- * Behind the host's API stack, like every module route: a signed-in member of
- * the active company. The slug prefix keeps it clear of core routes.
- */
-Route::prefix('api/v1/hello-world')->middleware(['api', 'auth:sanctum', 'company', 'bouncer'])->group(function (): void {
-    Route::get('qr', QrCodeController::class)->name('hello-world.qr');
-});
+Route::prefix('api/v1/super-admin/invoice-designs')
+    ->middleware(['api', 'auth:sanctum', 'super-admin', 'not-managed'])
+    ->controller(InvoiceDesignController::class)
+    ->group(function (): void {
+        Route::get('/', 'index');
+        Route::post('/', 'store');
+        Route::put('/default', 'setDefault');
+        Route::post('/preview', 'preview');
+        Route::delete('/{name}', 'destroy');
+    });
+
+Route::get('modules/invoice-designs/pdf.worker.js', static fn () => response()->file(
+    dirname(__DIR__).'/dist/pdf.worker.min.js',
+    ['Content-Type' => 'application/javascript', 'Cache-Control' => 'no-cache'],
+));

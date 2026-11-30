@@ -1,0 +1,455 @@
+diff --git a/app/Domains/Sales/Application/Composition/SalesDocumentComposer.php b/app/Domains/Sales/Application/Composition/SalesDocumentComposer.php
+index b11ea77f..454a4471 100644
+--- a/app/Domains/Sales/Application/Composition/SalesDocumentComposer.php
++++ b/app/Domains/Sales/Application/Composition/SalesDocumentComposer.php
+@@ -745,7 +745,7 @@ class SalesDocumentComposer
+
+         $preferred = $user?->getSettings(["default_{$kind}_template"])->get("default_{$kind}_template");
+
+-        return $preferred ?: ($available[0] ?? null);
++        return in_array($preferred, $available, true) ? $preferred : ($available[0] ?? null);
+     }
+
+     /**
+diff --git a/app/Domains/Sales/Application/InvoiceService.php b/app/Domains/Sales/Application/InvoiceService.php
+index 3bcd3685..206ef929 100644
+--- a/app/Domains/Sales/Application/InvoiceService.php
++++ b/app/Domains/Sales/Application/InvoiceService.php
+@@ -343,13 +343,15 @@ class InvoiceService implements InvoicePdfDataProvider
+             ],
+         ]);
+
+-        $templatePath = PdfTemplateUtils::resolveView('invoice', $invoiceTemplate, 'invoice1');
++        $template = PdfTemplateUtils::resolveTemplate('invoice', $invoiceTemplate, 'invoice1');
++        $templatePath = $template['view'];
++        $templateData = $template['data'];
+
+         // `?preview` hands back the raw HTML instead of a rendered PDF.
+         $wantsHtmlPreview = request()->has('preview');
+
+         if ($wantsHtmlPreview) {
+-            return view($templatePath);
++            return view($templatePath, $templateData);
+         }
+
+         $metadata = PdfMetadata::forDocument(
+@@ -363,18 +365,25 @@ class InvoiceService implements InvoicePdfDataProvider
+         // XML reaches all of them or none.
+         $attachment = $this->pdfAttachments->forInvoice($invoice->company_id, $invoice->id);
+
+-        if ($attachment === null) {
+-            return Pdf::loadView($templatePath, $metadata);
+-        }
++        $previousTemplateData = array_intersect_key(View::getShared(), $templateData);
++        View::share($templateData);
+
+         try {
+-            return Pdf::loadView($templatePath, $metadata, null, $attachment);
+-        } catch (Throwable $exception) {
+-            // A PDF service that rejects the attachment must not stop the
+-            // invoice from being delivered: the ordinary PDF goes out instead.
+-            report($exception);
++            if ($attachment === null) {
++                return Pdf::loadView($templatePath, $metadata);
++            }
+
+-            return Pdf::loadView($templatePath, $metadata);
++            try {
++                return Pdf::loadView($templatePath, $metadata, null, $attachment);
++            } catch (Throwable $exception) {
++                // A PDF service that rejects the attachment must not stop the
++                // invoice from being delivered: the ordinary PDF goes out instead.
++                report($exception);
++
++                return Pdf::loadView($templatePath, $metadata);
++            }
++        } finally {
++            View::share($previousTemplateData + array_fill_keys(array_keys($templateData), null));
+         }
+     }
+
+diff --git a/app/Domains/Sales/Http/Requests/InvoicesRequest.php b/app/Domains/Sales/Http/Requests/InvoicesRequest.php
+index 67e8168e..c4fc1d21 100644
+--- a/app/Domains/Sales/Http/Requests/InvoicesRequest.php
++++ b/app/Domains/Sales/Http/Requests/InvoicesRequest.php
+@@ -48,7 +48,7 @@ class InvoicesRequest extends FormRequest
+             'sub_total' => 'numeric|required',
+             'total' => 'numeric|max:999999999999|required',
+             'tax' => 'required',
+-            'template_name' => ['required', new PdfTemplateExists('invoice')],
++            'template_name' => ['required', new PdfTemplateExists('invoice', $this->route('invoice')?->template_name)],
+             'payment_link' => ['nullable', 'string', 'max:'.InvoicePaymentLinks::MAX_LENGTH, new PaymentLink],
+             'items' => 'required|array',
+             'items.*' => 'required|max:255',
+diff --git a/app/Platform/Modules/Http/Controllers/Admin/ModulesController.php b/app/Platform/Modules/Http/Controllers/Admin/ModulesController.php
+index 6f303dd9..e792aef7 100644
+--- a/app/Platform/Modules/Http/Controllers/Admin/ModulesController.php
++++ b/app/Platform/Modules/Http/Controllers/Admin/ModulesController.php
+@@ -12,6 +12,7 @@ use App\Platform\Modules\Runtime\DatabaseActivator;
+ use App\Platform\Modules\Runtime\ModuleBundle;
+ use App\Platform\Modules\Runtime\ModuleCompatibility;
+ use Illuminate\Http\JsonResponse;
++use Illuminate\Support\Collection;
+ use Nwidart\Modules\Facades\Module;
+
+ class ModulesController extends Controller
+@@ -24,34 +25,117 @@ class ModulesController extends Controller
+         $body = $response->json();
+         $modules = is_array($body) ? ($body['modules'] ?? $body['data'] ?? null) : null;
+
++        $local = $this->localCatalog();
+         if (! $response->successful() || ! is_array($modules)) {
+-            return response()->json(['error' => 'marketplace_unavailable'], 503);
++            return $local->isEmpty()
++                ? response()->json(['error' => 'marketplace_unavailable'], 503)
++                : ModuleResource::collection($local->values());
+         }
+
+-        return ModuleResource::collection(collect($modules));
++        $remote = collect($modules);
++
++        return ModuleResource::collection($remote->concat(
++            $local->except($remote->pluck('slug')->all())->values(),
++        ));
+     }
+
+     public function show(string $module, MarketplaceClient $client)
+     {
+         $this->authorize('manage modules');
+
++        $local = $this->localCatalog(includeDetails: true)->get($module);
+         $response = $client->module($module);
+         $body = $response->json();
+
+-        if ($response->status() === 404) {
+-            return response()->json(['error' => 'not_found'], 404);
++        if ($response->successful() && is_array($body) && is_array($body['module'] ?? null)) {
++            $details = $body['module'];
++            if (! empty($local['links'])) {
++                $details['links'] = [...($details['links'] ?? []), ...$local['links']];
++            }
++
++            return (new ModuleResource($details))
++                ->additional(['meta' => [
++                    'modules' => ModuleResource::collection(
++                        collect($body['meta']['modules'] ?? [])
++                    ),
++                ]]);
++        }
++
++        if ($local !== null) {
++            return (new ModuleResource($local))->additional(['meta' => ['modules' => []]]);
++        }
++
++        return $response->status() === 404
++            ? response()->json(['error' => 'not_found'], 404)
++            : response()->json(['error' => 'marketplace_unavailable'], 503);
++    }
++
++    private function localCatalog(bool $includeDetails = false): Collection
++    {
++        return ModelsModule::where('installed', true)->get()->mapWithKeys(function (ModelsModule $installed) use ($includeDetails): array {
++            $module = Module::find($installed->name);
++            $slug = $module?->get('slug');
++            if (! is_string($slug) || ! preg_match('/\A[a-z0-9-]+\z/', $slug)) {
++                return [];
++            }
++
++            $path = $module->getPath();
++            $catalogPath = $path.'/module-catalog.json';
++            $metadata = is_file($catalogPath) ? json_decode(file_get_contents($catalogPath), true) : [];
++            $cover = $this->localCatalogImage($path, 'cover.png');
++            $screenshots = [];
++
++            if ($includeDetails) {
++                foreach (array_slice((array) ($metadata['screenshots'] ?? []), 0, 6) as $image) {
++                    if (is_string($image) && ($url = $this->localCatalogImage($path, $image)) !== null) {
++                        $screenshots[] = ['url' => $url];
++                    }
++                }
++            }
++
++            $page = $metadata['page'] ?? null;
++            $links = $installed->enabled && is_string($page) && preg_match('/\A[a-z0-9-]+\z/', $page)
++                ? [[
++                    'link' => "/admin/administration/modules/{$slug}/{$page}",
++                    'label' => $metadata['page_label'] ?? 'Open module',
++                    'icon' => 'ArrowTopRightOnSquareIcon',
++                ]]
++                : [];
++
++            return [$slug => [
++                'id' => $slug,
++                'slug' => $slug,
++                'module_name' => $installed->name,
++                'name' => $metadata['title'] ?? $installed->name,
++                'short_description' => $module->get('description'),
++                'long_description' => $metadata['long_description'] ?? $module->get('description'),
++                'highlights' => $metadata['highlights'] ?? [],
++                'faq' => $metadata['faq'] ?? [],
++                'screenshots' => $screenshots,
++                'author_name' => $metadata['author'] ?? null,
++                'cover' => $cover,
++                'compatibility' => $module->get('compatibility'),
++                'latest_module_version' => $installed->version,
++                'is_dev' => true,
++                'links' => $links,
++            ]];
++        });
++    }
++
++    private function localCatalogImage(string $modulePath, string $file): ?string
++    {
++        if (! preg_match('/\A[a-z0-9-]+\.png\z/', $file)) {
++            return null;
+         }
+
+-        if (! $response->successful() || ! is_array($body) || ! is_array($body['module'] ?? null)) {
+-            return response()->json(['error' => 'marketplace_unavailable'], 503);
++        $path = $modulePath.'/resources/images/'.$file;
++        if (! is_file($path) || filesize($path) > 250000) {
++            return null;
+         }
+
+-        return (new ModuleResource($body['module']))
+-            ->additional(['meta' => [
+-                'modules' => ModuleResource::collection(
+-                    collect($body['meta']['modules'] ?? [])
+-                ),
+-            ]]);
++        $contents = file_get_contents($path);
++
++        return $contents === false ? null : 'data:image/png;base64,'.base64_encode($contents);
+     }
+
+     public function enable(string $module): JsonResponse
+diff --git a/app/Platform/Pdf/Rendering/PdfTemplateUtils.php b/app/Platform/Pdf/Rendering/PdfTemplateUtils.php
+index f01eedad..578524b5 100644
+--- a/app/Platform/Pdf/Rendering/PdfTemplateUtils.php
++++ b/app/Platform/Pdf/Rendering/PdfTemplateUtils.php
+@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Log;
+ use Illuminate\Support\Facades\Storage;
+ use Illuminate\Support\Facades\View;
+ use Illuminate\Support\Str;
++use InvoiceShelf\Modules\Registry;
+
+ class PdfTemplateUtils
+ {
+@@ -105,9 +106,50 @@ class PdfTemplateUtils
+             ];
+         }
+
++        foreach (self::sources() as $source) {
++            foreach ($source->templates($templateType, $imageFormat) as $template) {
++                $formatted[$template['name']] ??= $template;
++            }
++            $preferred = $source->preferred($templateType);
++            if ($preferred !== null && isset($formatted[$preferred])) {
++                $formatted = [$preferred => $formatted[$preferred]] + $formatted;
++            }
++        }
++
+         return array_values($formatted);
+     }
+
++    /** @return iterable<PdfTemplateSource> */
++    private static function sources(): iterable
++    {
++        foreach (Registry::$drivers[PdfTemplateSource::DRIVER_TYPE] ?? [] as $metadata) {
++            $class = $metadata['class'];
++            if (is_subclass_of($class, PdfTemplateSource::class)) {
++                yield app($class);
++            }
++        }
++    }
++
++    /** @return array{view: string, data: array<string, mixed>}|null */
++    public static function contributedTemplate(string $type, string $name): ?array
++    {
++        foreach (self::sources() as $source) {
++            $template = $source->resolve($type, $name);
++            if ($template !== null) {
++                return $template;
++            }
++        }
++
++        return null;
++    }
++
++    /** @return array{view: string, data: array<string, mixed>} */
++    public static function resolveTemplate(string $type, ?string $name, string $fallback): array
++    {
++        return ($name !== null ? self::contributedTemplate($type, $name) : null)
++            ?? ['view' => self::resolveView($type, $name, $fallback), 'data' => []];
++    }
++
+     /**
+      * The view to render for a document, preferring a custom override.
+      *
+diff --git a/app/Platform/Pdf/Rules/PdfTemplateExists.php b/app/Platform/Pdf/Rules/PdfTemplateExists.php
+index 8f586d2a..1699fd68 100644
+--- a/app/Platform/Pdf/Rules/PdfTemplateExists.php
++++ b/app/Platform/Pdf/Rules/PdfTemplateExists.php
+@@ -16,7 +16,7 @@ use Illuminate\Contracts\Validation\ValidationRule;
+  */
+ class PdfTemplateExists implements ValidationRule
+ {
+-    public function __construct(private readonly string $templateType) {}
++    public function __construct(private readonly string $templateType, private readonly ?string $current = null) {}
+
+     public function validate(string $attribute, mixed $value, Closure $fail): void
+     {
+@@ -24,6 +24,10 @@ class PdfTemplateExists implements ValidationRule
+             return;
+         }
+
++        if ($value === $this->current && PdfTemplateUtils::contributedTemplate($this->templateType, $value)) {
++            return;
++        }
++
+         // The image is not needed to answer this, and building base64 previews
+         // for every template just to validate a name would be wasteful.
+         $names = array_column(PdfTemplateUtils::getFormattedTemplates($this->templateType, ''), 'name');
+diff --git a/resources/scripts/api/services/invoice.service.ts b/resources/scripts/api/services/invoice.service.ts
+index cf260de5..5440030b 100644
+--- a/resources/scripts/api/services/invoice.service.ts
++++ b/resources/scripts/api/services/invoice.service.ts
+@@ -59,6 +59,7 @@ export interface SendPreviewParams {
+
+ export interface InvoiceTemplate {
+   name: string
++  label?: string
+   path: string
+ }
+
+diff --git a/resources/scripts/extensions/runtime.ts b/resources/scripts/extensions/runtime.ts
+index 5eb3cd19..4e15113f 100644
+--- a/resources/scripts/extensions/runtime.ts
++++ b/resources/scripts/extensions/runtime.ts
+@@ -348,7 +348,8 @@ class ExtensionApi implements InvoiceShelfExtensionApi {
+       children,
+     }
+
+-    const removeRoute = this.router.addRoute('admin', record)
++    const parent = record.meta?.isSuperAdmin ? 'administration' : 'admin'
++    const removeRoute = this.router.addRoute(parent, record)
+     const tracked = extensionRegistry.trackTeardown(() => {
+       removeRoute()
+       this.pagePaths.delete(pathKey)
+diff --git a/resources/scripts/features/admin/routes.ts b/resources/scripts/features/admin/routes.ts
+index 56d7f58d..b8ae7feb 100644
+--- a/resources/scripts/features/admin/routes.ts
++++ b/resources/scripts/features/admin/routes.ts
+@@ -26,6 +26,7 @@ const AdminMcpView = () => import('./views/settings/AdminMcpView.vue')
+ export const adminRoutes: RouteRecordRaw[] = [
+   {
+     path: '/admin/administration',
++    name: 'administration',
+     component: CompanyLayout,
+     meta: {
+       requiresAuth: true,
+diff --git a/resources/scripts/features/company/invoices/store.ts b/resources/scripts/features/company/invoices/store.ts
+index cf611b26..fe523b34 100644
+--- a/resources/scripts/features/company/invoices/store.ts
++++ b/resources/scripts/features/company/invoices/store.ts
+@@ -564,10 +564,8 @@ export const useInvoiceStore = defineStore('invoice', {
+           if (templatesRes?.data?.invoiceTemplates?.length) {
+             this.setTemplate(this.templates[0].name)
+             const { currentUserSettings } = useUserStore()
+-            if (currentUserSettings.default_invoice_template) {
+-              this.newInvoice.template_name =
+-                currentUserSettings.default_invoice_template
+-            }
++            const preferred = this.templates.find((template) => template.name === currentUserSettings.default_invoice_template)
++            if (preferred) this.setTemplate(preferred.name)
+           }
+         }
+       } catch {
+diff --git a/resources/scripts/features/shared/document-form/SelectTemplateModal.vue b/resources/scripts/features/shared/document-form/SelectTemplateModal.vue
+index 360d6b51..d543c001 100644
+--- a/resources/scripts/features/shared/document-form/SelectTemplateModal.vue
++++ b/resources/scripts/features/shared/document-form/SelectTemplateModal.vue
+@@ -4,7 +4,7 @@ import { useModalStore } from '@/scripts/stores/modal.store'
+ import { useUserStore } from '@/scripts/stores/user.store'
+
+ interface ModalData {
+-  templates: Array<{ name: string; path?: string }>
++  templates: Array<{ name: string; label?: string; path?: string }>
+   store: { setTemplate: (name: string) => void; isEdit?: boolean; [key: string]: unknown }
+   storeProp: string
+   isMarkAsDefault: boolean
+@@ -107,10 +107,14 @@ function closeModal(): void {
+               class="sr-only"
+             />
+             <img
++              v-if="template.path"
+               :src="template.path"
+               alt=""
+               class="w-full min-h-[100px]"
+             />
++            <div v-else class="grid min-h-[100px] place-content-center bg-surface-muted">
++              <BaseIcon name="DocumentTextIcon" class="h-8 w-8 text-muted" aria-hidden="true" />
++            </div>
+             <img
+               v-if="selectedTemplate === template.name"
+               alt=""
+@@ -128,7 +132,7 @@ function closeModal(): void {
+                 },
+               ]"
+             >
+-              {{ template.name }}
++              {{ template.label ?? template.name }}
+             </span>
+           </label>
+         </div>
+diff --git a/resources/scripts/features/shared/document-form/TemplateSelectButton.vue b/resources/scripts/features/shared/document-form/TemplateSelectButton.vue
+index 3f1f6772..8ec7bbfa 100644
+--- a/resources/scripts/features/shared/document-form/TemplateSelectButton.vue
++++ b/resources/scripts/features/shared/document-form/TemplateSelectButton.vue
+@@ -28,7 +28,7 @@ import type { DocumentFormData } from './use-document-calculations'
+
+ interface Props {
+   store: Record<string, unknown> & {
+-    templates: Array<{ name: string; path?: string }>
++    templates: Array<{ name: string; label?: string; path?: string }>
+   }
+   storeProp: string
+   isMarkAsDefault?: boolean
+@@ -46,7 +46,8 @@ const formData = computed<DocumentFormData>(() => {
+ })
+
+ const templateName = computed<string>(() => {
+-  return formData.value.template_name ?? ''
++  const name = formData.value.template_name ?? ''
++  return props.store.templates.find((template) => template.name === name)?.label ?? name
+ })
+
+ function openTemplateModal(): void {
+diff --git a/app/Platform/Pdf/Rendering/PdfTemplateSource.php b/app/Platform/Pdf/Rendering/PdfTemplateSource.php
+new file mode 100644
+index 00000000..4f5bfad3
+--- /dev/null
++++ b/app/Platform/Pdf/Rendering/PdfTemplateSource.php
+@@ -0,0 +1,22 @@
++<?php
++
++namespace App\Platform\Pdf\Rendering;
++
++interface PdfTemplateSource
++{
++    public const DRIVER_TYPE = 'document_template_source';
++
++    /**
++     * @return list<array{name: string, label?: string, path: string, custom: bool}>
++     */
++    public function templates(string $type, string $imageFormat): array;
++
++    /**
++     * Resolve an existing document's template, including versions that are no longer selectable.
++     *
++     * @return array{view: string, data: array<string, mixed>}|null
++     */
++    public function resolve(string $type, string $name): ?array;
++
++    public function preferred(string $type): ?string;
++}

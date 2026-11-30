@@ -36,10 +36,12 @@ export default defineConfig({
   build: {
     outDir: resolve(import.meta.dirname, 'dist'),
     emptyOutDir: true,
+    rolldownOptions: { output: { codeSplitting: false } },
     lib: {
       entry: resolve(import.meta.dirname, 'resources/js/init.ts'),
       formats: ['es'],
       fileName: () => 'init.js',
+      cssFileName: 'init',
     },
   },
   plugins: [
