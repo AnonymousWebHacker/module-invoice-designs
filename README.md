@@ -1,5 +1,14 @@
 # Invoice Designs for InvoiceShelf
 
+<p align="center">
+  <b>Upstream project</b><br>
+  <a href="https://github.com/InvoiceShelf/InvoiceShelf/releases"><img src="https://img.shields.io/github/v/release/InvoiceShelf/InvoiceShelf" alt="Latest stable InvoiceShelf release"></a>
+  <a href="https://github.com/InvoiceShelf/InvoiceShelf/stargazers"><img src="https://img.shields.io/github/stars/InvoiceShelf/InvoiceShelf" alt="InvoiceShelf GitHub stars"></a>
+  <a href="https://github.com/InvoiceShelf/InvoiceShelf/issues"><img src="https://img.shields.io/github/issues/InvoiceShelf/InvoiceShelf" alt="Open InvoiceShelf issues"></a>
+  <a href="https://github.com/InvoiceShelf/InvoiceShelf/blob/3.x/LICENSE"><img src="https://img.shields.io/github/license/InvoiceShelf/InvoiceShelf" alt="InvoiceShelf license"></a>
+  <a href="https://github.com/InvoiceShelf/InvoiceShelf/commits/3.x/"><img src="https://img.shields.io/github/last-commit/InvoiceShelf/InvoiceShelf/3.x" alt="Latest commit on InvoiceShelf 3.x"></a>
+</p>
+
 Invoice Designs is a visual invoice PDF editor for global administrators. Open it from **Administration → Modules → Invoice Designs → Open Invoice Designs** or **Global Settings → Invoice Designs**.
 
 ![Invoice Designs cover showing the Meridian, Linen, and Ledger invoice PDFs](resources/images/cover.png)
