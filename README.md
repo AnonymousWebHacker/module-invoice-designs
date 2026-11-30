@@ -4,7 +4,7 @@ Invoice Designs is a visual invoice PDF editor for global administrators. Open i
 
 ![Invoice Designs cover showing the Meridian, Linen, and Ledger invoice PDFs](resources/images/cover.png)
 
-The gallery includes the three original InvoiceShelf templates and three additional styles. Copy a preset to change its header background, text color, and logo size and alignment. The sample PDF updates as you edit. Save designs to the invoice template picker, retire them when needed, or set one as the installation-wide default. While the module is active, existing invoices keep their assigned revision when you edit or retire a design.
+The gallery includes the three original InvoiceShelf templates and three additional styles. Copy a preset to change its header background, text color, and logo size and alignment. The sample PDF updates as you edit, and saved designs show a thumbnail in both the gallery and the invoice template picker. Save designs to the invoice template picker, retire them when needed, or set one as the installation-wide default. While the module is active, existing invoices keep their assigned revision when you edit or retire a design.
 
 [Meridian preview](resources/images/meridian-preview.png) · [Linen preview](resources/images/linen-preview.png) · [Ledger preview](resources/images/ledger-preview.png)
 
@@ -62,6 +62,12 @@ If Artisan fails because a PHP extension is missing, enable the extension and re
 3. Select the design on a test invoice and download the PDF. Edit the design and check that the invoice still uses its original revision.
 
 When the module is disabled, its templates disappear from the picker and invoices that reference them use the host's fallback layout. Keep module data during uninstall if you intend to reuse those revisions.
+
+### Update an existing manual installation
+
+Build InvoiceShelf from a clean checkout of the same release with the current integration patch. On a server already running the original Invoice Designs 0.1.0 integration, deploy the new host `public/build/` and replace the module files in `Modules/InvoiceDesigns`, including its `dist/` directory. Run `php artisan optimize:clear` as the application user and reload the browser. The existing module registration and saved designs remain in the database.
+
+Verify that **Administration → Settings → Invoice Designs** opens inside Global Settings and that a saved design has a thumbnail in the gallery and in the template picker when editing an invoice.
 
 ## Development and publishing
 

@@ -40,13 +40,6 @@ function O(e) {
 				signal: n
 			});
 			return r;
-		},
-		async getInvoiceDesignThumbnail(t) {
-			let { data: n } = await e.post(`${D}/preview`, {
-				template: t,
-				format: "thumbnail"
-			}, { responseType: "text" });
-			return n;
 		}
 	};
 }
@@ -56,9 +49,6 @@ var k = {
 	updating_preview: "Updating preview…",
 	preview_failed: "The PDF preview could not be generated.",
 	save_changes: "Save changes",
-	originals: "Original templates",
-	custom: "Custom templates",
-	empty_custom: "Choose Create copy on an original template to get started.",
 	copy: "Create copy",
 	edit: "Edit template",
 	delete: "Delete template",
@@ -103,9 +93,6 @@ var k = {
 	updating_preview: "Actualizando vista previa…",
 	preview_failed: "No se pudo generar la vista previa del PDF.",
 	save_changes: "Guardar cambios",
-	originals: "Plantillas originales",
-	custom: "Plantillas personalizadas",
-	empty_custom: "Elige Crear copia en una plantilla original para empezar.",
 	copy: "Crear copia",
 	edit: "Editar plantilla",
 	delete: "Eliminar plantilla",
@@ -183,7 +170,7 @@ var k = {
 	XfaLayer: () => On,
 	applyOpacity: () => he,
 	build: () => Xi,
-	createValidAbsoluteUrl: () => ie,
+	createValidAbsoluteUrl: () => F,
 	fetchData: () => Se,
 	findContrastColor: () => be,
 	getDocument: () => jt,
@@ -205,16 +192,16 @@ var k = {
 	setLayerDimensions: () => Ae,
 	shadow: () => I,
 	stopEvent: () => z,
-	updateUrlHash: () => F,
+	updateUrlHash: () => ie,
 	version: () => Yi
 });
 function te(e) {
 	Number.isInteger(e) && (on = e);
 }
-function ne() {
+function j() {
 	return on;
 }
-function j(e) {
+function ne(e) {
 	on >= tn.INFOS && console.info(`Info: ${e}`);
 }
 function M(e) {
@@ -236,7 +223,7 @@ function re(e) {
 		default: return !1;
 	}
 }
-function ie(e, t = null, n = null) {
+function F(e, t = null, n = null) {
 	if (!e) return null;
 	if (n && typeof e == "string" && (n.addDefaultProtocol && e.startsWith("www.") && e.match(/\./g)?.length >= 2 && (e = `http://${e}`), n.tryConvertEncoding)) try {
 		e = ce(e);
@@ -244,9 +231,9 @@ function ie(e, t = null, n = null) {
 	let r = t ? URL.parse(e, t) : URL.parse(e);
 	return re(r) ? r : null;
 }
-function F(e, t, n = !1) {
+function ie(e, t, n = !1) {
 	let r = URL.parse(e);
-	return r ? (r.hash = t, r.href) : n && ie(e, "http://example.com") ? e.split("#", 1)[0] + `${t ? `#${t}` : ""}` : "";
+	return r ? (r.hash = t, r.href) : n && F(e, "http://example.com") ? e.split("#", 1)[0] + `${t ? `#${t}` : ""}` : "";
 }
 function ae(e) {
 	return e.substring(e.lastIndexOf("/") + 1);
@@ -747,19 +734,19 @@ function $e(e, t, n, r, i, a, o, s) {
 	c[n * 2 + 1] > c[r * 2 + 1] && (f = n, n = r, r = f, f = a, a = o, o = f), c[r * 2 + 1] > c[i * 2 + 1] && (f = r, r = i, i = f, f = o, o = s, s = f), c[n * 2 + 1] > c[r * 2 + 1] && (f = n, n = r, r = f, f = a, a = o, o = f);
 	let p = (c[n * 2] + t.offsetX) * t.scaleX, m = (c[n * 2 + 1] + t.offsetY) * t.scaleY, h = (c[r * 2] + t.offsetX) * t.scaleX, g = (c[r * 2 + 1] + t.offsetY) * t.scaleY, _ = (c[i * 2] + t.offsetX) * t.scaleX, v = (c[i * 2 + 1] + t.offsetY) * t.scaleY;
 	if (m >= v) return;
-	let y = l[a * 4], b = l[a * 4 + 1], x = l[a * 4 + 2], S = l[o * 4], C = l[o * 4 + 1], w = l[o * 4 + 2], T = l[s * 4], E = l[s * 4 + 1], D = l[s * 4 + 2], O = Math.round(m), k = Math.round(v), A, ee, te, ne, j, M, N, P;
+	let y = l[a * 4], b = l[a * 4 + 1], x = l[a * 4 + 2], S = l[o * 4], C = l[o * 4 + 1], w = l[o * 4 + 2], T = l[s * 4], E = l[s * 4 + 1], D = l[s * 4 + 2], O = Math.round(m), k = Math.round(v), A, ee, te, j, ne, M, N, P;
 	for (let e = O; e <= k; e++) {
 		if (e < g) {
 			let t = e < m ? 0 : (m - e) / (m - g);
-			A = p - (p - h) * t, ee = y - (y - S) * t, te = b - (b - C) * t, ne = x - (x - w) * t;
+			A = p - (p - h) * t, ee = y - (y - S) * t, te = b - (b - C) * t, j = x - (x - w) * t;
 		} else {
 			let t;
-			t = e > v ? 1 : g === v ? 0 : (g - e) / (g - v), A = h - (h - _) * t, ee = S - (S - T) * t, te = C - (C - E) * t, ne = w - (w - D) * t;
+			t = e > v ? 1 : g === v ? 0 : (g - e) / (g - v), A = h - (h - _) * t, ee = S - (S - T) * t, te = C - (C - E) * t, j = w - (w - D) * t;
 		}
 		let t;
-		t = e < m ? 0 : e > v ? 1 : (m - e) / (m - v), j = p - (p - _) * t, M = y - (y - T) * t, N = b - (b - E) * t, P = x - (x - D) * t;
-		let n = Math.round(Math.min(A, j)), r = Math.round(Math.max(A, j)), i = d * e + n * 4;
-		for (let e = n; e <= r; e++) t = (A - e) / (A - j), t < 0 ? t = 0 : t > 1 && (t = 1), u[i++] = ee - (ee - M) * t | 0, u[i++] = te - (te - N) * t | 0, u[i++] = ne - (ne - P) * t | 0, u[i++] = 255;
+		t = e < m ? 0 : e > v ? 1 : (m - e) / (m - v), ne = p - (p - _) * t, M = y - (y - T) * t, N = b - (b - E) * t, P = x - (x - D) * t;
+		let n = Math.round(Math.min(A, ne)), r = Math.round(Math.max(A, ne)), i = d * e + n * 4;
+		for (let e = n; e <= r; e++) t = (A - e) / (A - ne), t < 0 ? t = 0 : t > 1 && (t = 1), u[i++] = ee - (ee - M) * t | 0, u[i++] = te - (te - N) * t | 0, u[i++] = j - (j - P) * t | 0, u[i++] = 255;
 	}
 }
 function et(e) {
@@ -1066,20 +1053,20 @@ function At({ bitmap: e, annotationBitmaps: t }) {
 	if (e?.close(), t) for (let [, , e] of t) e.close();
 }
 function jt(e = {}) {
-	let t = new Vi(), { docId: n } = t, r = e.url ? Fe(e.url) : null, i = e.data ? Ie(e.data) : null, a = e.httpHeaders || null, o = e.withCredentials === !0, s = e.password ?? null, c = e.range instanceof Hi ? e.range : null, l = Number.isInteger(e.rangeChunkSize) && e.rangeChunkSize > 0 ? e.rangeChunkSize : 2 ** 16, u = e.worker instanceof Gi ? e.worker : null, d = e.verbosity, f = typeof e.docBaseUrl == "string" && !Ce(e.docBaseUrl) ? e.docBaseUrl : null, p = Le(e.cMapUrl), m = e.cMapPacked !== !1, h = Le(e.iccUrl), g = Le(e.standardFontDataUrl), _ = Le(e.wasmUrl), v = e.stopAtErrors !== !0, y = Number.isInteger(e.maxImageSize) && e.maxImageSize > -1 ? e.maxImageSize : -1, b = typeof e.isOffscreenCanvasSupported == "boolean" ? e.isOffscreenCanvasSupported : !Wt, x = typeof e.isImageDecoderSupported == "boolean" ? e.isImageDecoderSupported : !Wt, S = Number.isInteger(e.canvasMaxAreaInBytes) ? e.canvasMaxAreaInBytes : -1, C = typeof e.disableFontFace == "boolean" ? e.disableFontFace : Wt, w = e.fontExtraProperties === !0, T = e.enableXfa === !0, E = e.ownerDocument || globalThis.document, D = e.disableRange === !0, O = e.disableStream === !0, k = e.disableAutoFetch === !0, A = e.pdfBug === !0, ee = e.CanvasFactory || (Wt ? hr : Kr), ne = e.FilterFactory || (Wt ? mr : qr), j = e.BinaryDataFactory || (Wt ? gr : dr), N = e.enableHWA === !0, P = e.enableWebGPU === !0;
+	let t = new Vi(), { docId: n } = t, r = e.url ? Fe(e.url) : null, i = e.data ? Ie(e.data) : null, a = e.httpHeaders || null, o = e.withCredentials === !0, s = e.password ?? null, c = e.range instanceof Hi ? e.range : null, l = Number.isInteger(e.rangeChunkSize) && e.rangeChunkSize > 0 ? e.rangeChunkSize : 2 ** 16, u = e.worker instanceof Gi ? e.worker : null, d = e.verbosity, f = typeof e.docBaseUrl == "string" && !Ce(e.docBaseUrl) ? e.docBaseUrl : null, p = Le(e.cMapUrl), m = e.cMapPacked !== !1, h = Le(e.iccUrl), g = Le(e.standardFontDataUrl), _ = Le(e.wasmUrl), v = e.stopAtErrors !== !0, y = Number.isInteger(e.maxImageSize) && e.maxImageSize > -1 ? e.maxImageSize : -1, b = typeof e.isOffscreenCanvasSupported == "boolean" ? e.isOffscreenCanvasSupported : !Wt, x = typeof e.isImageDecoderSupported == "boolean" ? e.isImageDecoderSupported : !Wt, S = Number.isInteger(e.canvasMaxAreaInBytes) ? e.canvasMaxAreaInBytes : -1, C = typeof e.disableFontFace == "boolean" ? e.disableFontFace : Wt, w = e.fontExtraProperties === !0, T = e.enableXfa === !0, E = e.ownerDocument || globalThis.document, D = e.disableRange === !0, O = e.disableStream === !0, k = e.disableAutoFetch === !0, A = e.pdfBug === !0, ee = e.CanvasFactory || (Wt ? hr : Kr), j = e.FilterFactory || (Wt ? mr : qr), ne = e.BinaryDataFactory || (Wt ? gr : dr), N = e.enableHWA === !0, P = e.enableWebGPU === !0;
 	P && Be();
-	let re = e.useWasm !== !1, ie = e.pagesMapper || new Ni(), F = typeof e.useSystemFonts == "boolean" ? e.useSystemFonts : !Wt && !C, ae = typeof e.useWorkerFetch == "boolean" ? e.useWorkerFetch : !!(j === dr && p && m && g && _ && De(p, document.baseURI) && De(g, document.baseURI) && De(_, document.baseURI)), I = e.disableWorkerRendering === !0 || !b || E !== globalThis.document || !Ii.isAvailable;
+	let re = e.useWasm !== !1, F = e.pagesMapper || new Ni(), ie = typeof e.useSystemFonts == "boolean" ? e.useSystemFonts : !Wt && !C, ae = typeof e.useWorkerFetch == "boolean" ? e.useWorkerFetch : !!(ne === dr && p && m && g && _ && De(p, document.baseURI) && De(g, document.baseURI) && De(_, document.baseURI)), I = e.disableWorkerRendering === !0 || !b || E !== globalThis.document || !Ii.isAvailable;
 	te(d);
 	let oe = {
 		canvasFactory: new ee({
 			ownerDocument: E,
 			enableHWA: N
 		}),
-		filterFactory: new ne({
+		filterFactory: new j({
 			docId: n,
 			ownerDocument: E
 		}),
-		binaryDataFactory: ae ? null : new j({
+		binaryDataFactory: ae ? null : new ne({
 			cMapUrl: p,
 			standardFontDataUrl: g,
 			wasmUrl: _
@@ -1116,7 +1103,7 @@ function jt(e = {}) {
 			isImageDecoderSupported: x,
 			canvasMaxAreaInBytes: S,
 			fontExtraProperties: w,
-			useSystemFonts: F,
+			useSystemFonts: ie,
 			useWasm: re,
 			useWorkerFetch: ae,
 			cMapUrl: p,
@@ -1155,7 +1142,7 @@ function jt(e = {}) {
 		else throw Error("getDocument - expected either `data`, `range`, or `url` parameter.");
 		return e.then((e) => {
 			if (u.destroyed) throw Error("Worker was destroyed");
-			let r = new lr(n, e, u.port), i = new Ki(r, t, s, ce, oe, ie);
+			let r = new lr(n, e, u.port), i = new Ki(r, t, s, ce, oe, F);
 			if (t._transport = i, t.destroyed) throw Error("Loading aborted");
 			r.send("Ready", null);
 		});
@@ -6472,7 +6459,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		}
 		createPatternCanvas(e, t) {
 			let [n, r, i, a] = this.bbox, o = i - n, s = a - r, { xstep: c, ystep: l } = this;
-			c = Math.abs(c), l = Math.abs(l), j("TilingType: " + this.tilingType);
+			c = Math.abs(c), l = Math.abs(l), ne("TilingType: " + this.tilingType);
 			let [u, d] = this._getCombinedScales(), f = o, p = s, m = !1, h = !1;
 			Math.ceil(c * u) >= Math.ceil(o * u) ? f = c : m = !0, Math.ceil(l * d) >= Math.ceil(s * d) ? p = l : h = !0;
 			let g = this.getSizeAndScale(f, this.ctx.canvas.width, u), _ = this.getSizeAndScale(p, this.ctx.canvas.height, d), v = this._renderTileCanvas(e, t, g, _);
@@ -7453,7 +7440,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 				this.groupStack.push(null), this.#d.push(null), this.groupLevel++;
 				return;
 			}
-			!t.isolated && !t.knockout && this.#n === 0 && j("TODO: Fully support non-isolated non-knockout groups.");
+			!t.isolated && !t.knockout && this.#n === 0 && ne("TODO: Fully support non-isolated non-knockout groups.");
 			let i = R(r);
 			t.matrix && r.transform(...t.matrix);
 			let a = [
@@ -7860,7 +7847,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			if (this.#e === void 0) {
 				this.#e = "";
 				let e = this.#i.URL;
-				e !== this.#i.baseURI && (Ce(e) ? M("#createUrl: ignore \"data:\"-URL for performance reasons.") : this.#e = F(e, ""));
+				e !== this.#i.baseURI && (Ce(e) ? M("#createUrl: ignore \"data:\"-URL for performance reasons.") : this.#e = ie(e, ""));
 			}
 			return `url(${this.#e}#${e})`;
 		}
@@ -9206,7 +9193,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		}
 		isVisible(e) {
 			if (this.#t.size === 0) return !0;
-			if (!e) return j("Optional content group not defined."), !0;
+			if (!e) return ne("Optional content group not defined."), !0;
 			if (e.type === "OCG") return this.#t.has(e.id) ? this.#t.get(e.id).visible : (M(`Optional content group not found: ${e.id}`), !0);
 			if (e.type === "OCMD") {
 				if (e.expression) return this.#a(e.expression);
@@ -9578,7 +9565,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		static #h = 0;
 		static #g = /* @__PURE__ */ new WeakSet();
 		destroyed = !1;
-		constructor({ port: e = null, verbosity: t = ne(), enableHWA: n = !1, enableWebGPU: r = !1 } = {}) {
+		constructor({ port: e = null, verbosity: t = j(), enableHWA: n = !1, enableWebGPU: r = !1 } = {}) {
 			this.verbosity = t, this.#t = n, this.#n = r, e ? this.#y(e) : this.#b();
 		}
 		static get isAvailable() {
@@ -10384,7 +10371,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		static {
 			Wt && (this.#a = !0, mi.workerSrc ||= "./pdf.worker.mjs");
 		}
-		constructor({ name: t = null, port: n = null, verbosity: r = ne() } = {}) {
+		constructor({ name: t = null, port: n = null, verbosity: r = j() } = {}) {
 			if (this.name = t, this.destroyed = !1, this.verbosity = r, n) {
 				if (e.#o.has(n)) throw Error("Cannot use more than one PDFWorker per port.");
 				e.#o.set(n, this), this.#c(n);
@@ -10425,7 +10412,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 					this.#t = n, this.#n = e, this.#r = e, this.#s();
 				});
 			} catch {
-				j("The worker has been disabled."), this.#u();
+				ne("The worker has been disabled."), this.#u();
 			}
 		}
 		#u() {
@@ -17165,7 +17152,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		applyOpacity: he,
 		build: Xi,
 		ColorPicker: Zi,
-		createValidAbsoluteUrl: ie,
+		createValidAbsoluteUrl: F,
 		CSSConstants: Mn,
 		DOMSVGFactory: ta,
 		DrawLayer: so,
@@ -17211,7 +17198,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		TextLayer: zi,
 		TextLayerImages: co,
 		TouchManager: Gn,
-		updateUrlHash: F,
+		updateUrlHash: ie,
 		Util: K,
 		VerbosityLevel: tn,
 		version: Yi,
@@ -17229,32 +17216,26 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 	key: 3,
 	role: "status",
 	class: "text-sm text-heading"
-}, vo = { class: "text-sm font-medium text-heading" }, yo = {
-	key: 0,
-	class: "text-sm text-muted"
-}, bo = {
-	key: 1,
-	class: "invoice-design-grid"
-}, xo = { class: "template-thumbnail block overflow-hidden bg-surface-muted" }, So = ["src"], Co = ["srcdoc", "title"], wo = {
+}, vo = { class: "invoice-design-grid" }, yo = { class: "template-thumbnail block overflow-hidden bg-surface-muted" }, bo = ["src"], xo = ["srcdoc", "title"], So = {
 	key: 2,
 	class: "grid h-full place-items-center"
-}, To = [
+}, Co = [
 	"disabled",
 	"aria-pressed",
 	"onClick"
-], Eo = { class: "relative flex flex-wrap gap-2 border-t border-border p-2.5" }, Do = { class: "flex flex-wrap items-center gap-2" }, Oo = ["aria-busy"], ko = { class: "flex min-h-6 flex-wrap items-center justify-between gap-2" }, Ao = { class: "text-sm font-medium text-heading" }, jo = {
+], wo = { class: "relative flex flex-wrap gap-2 border-t border-border p-2.5" }, To = { class: "flex flex-wrap items-center gap-2" }, Eo = ["aria-busy"], Do = { class: "flex min-h-6 flex-wrap items-center justify-between gap-2" }, Oo = { class: "text-sm font-medium text-heading" }, ko = {
 	key: 0,
 	role: "status",
 	class: "text-sm text-muted"
-}, Mo = {
+}, Ao = {
 	key: 0,
 	role: "alert",
 	class: "text-sm text-danger"
-}, No = { class: "invoice-design-preview space-y-3 overflow-auto rounded-lg border border-border bg-surface-muted p-3" }, Po = ["src", "alt"], Fo = {
+}, jo = { class: "invoice-design-preview space-y-3 overflow-auto rounded-lg border border-border bg-surface-muted p-3" }, Mo = ["src", "alt"], No = {
 	key: 0,
 	role: "alert",
 	class: "text-sm text-danger"
-}, Io = ["disabled"], Lo = { class: "space-y-1" }, Ro = { class: "block text-sm font-medium text-heading" }, zo = { class: "block text-sm font-medium text-heading" }, Bo = ["onUpdate:modelValue"], Vo = { class: "space-y-1" }, Ho = { class: "block text-sm font-medium text-heading" }, Uo = { class: "space-y-1" }, Wo = { class: "block text-sm font-medium text-heading" }, Go = ["value"], Ko = { class: "flex shrink-0 justify-end gap-2 border-t border-line-light px-5 py-3 md:px-6" }, qo = { class: "p-5 text-sm text-body" }, Jo = { class: "flex justify-end gap-2 p-4" }, Yo = /*#__PURE__*/ ((e, t) => {
+}, Po = ["disabled"], Fo = { class: "space-y-1" }, Io = { class: "block text-sm font-medium text-heading" }, Lo = { class: "block text-sm font-medium text-heading" }, Ro = ["onUpdate:modelValue"], zo = { class: "space-y-1" }, Bo = { class: "block text-sm font-medium text-heading" }, Vo = { class: "space-y-1" }, Ho = { class: "block text-sm font-medium text-heading" }, Uo = ["value"], Wo = { class: "flex shrink-0 justify-end gap-2 border-t border-line-light px-5 py-3 md:px-6" }, Go = { class: "p-5 text-sm text-body" }, Ko = { class: "flex justify-end gap-2 p-4" }, qo = /*#__PURE__*/ ((e, t) => {
 	let n = e.__vccOpts || e;
 	for (let [e, r] of t) n[e] = r;
 	return n;
@@ -17281,36 +17262,34 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 				logo_height: 50
 			};
 		}
-		let A = m(k()), te = m({}), ne = m(null), j = m(""), M = m([]), N = m(!1), P = m(!1), re = m(!1), ie = m(!1), F = m(!1), ae = m(!1), I = m(!1), oe = m(!1), se = !0, ce = t(() => O.value?.revisions.find((e) => e.name === j.value)), le = t(() => !!(j.value && O.value?.default === (ce.value?.family ?? j.value)));
-		function ue() {
-			for (let e of M.value) URL.revokeObjectURL(e);
-			M.value = [];
+		let A = m(k()), te = m(null), j = m(""), ne = m([]), M = m(!1), N = m(!1), P = m(!1), re = m(!1), F = m(!1), ie = m(!1), ae = m(!1), I = m(!1), oe = t(() => O.value?.revisions.find((e) => e.name === j.value)), se = t(() => !!(j.value && O.value?.default === (oe.value?.family ?? j.value)));
+		function ce() {
+			for (let e of ne.value) URL.revokeObjectURL(e);
+			ne.value = [];
 		}
-		let de = t(() => {
+		let le = t(() => {
 			let e = /* @__PURE__ */ new Map();
 			for (let t of O.value?.revisions ?? []) e.has(t.family) || e.set(t.family, t);
 			return [...e.values()];
-		}), L = t(() => {
-			let e = new Set((O.value?.revisions ?? []).map((e) => e.name));
-			return [{
-				title: "originals",
-				items: [...new Map(O.value?.templates.map((e) => [e.name, e])).values()].filter((t) => !e.has(t.name))
-			}, {
-				title: "custom",
-				items: de.value.map((e) => ({
-					name: e.name,
-					label: e.design.title,
-					path: ""
-				}))
-			}];
+		}), ue = t(() => {
+			let e = new Set((O.value?.revisions ?? []).map((e) => e.name)), t = O.value?.templates ?? [], n = new Map(t.map((e) => [e.name, e]));
+			return [...t.filter((t) => !e.has(t.name)).map((e) => ({
+				...e,
+				editable: !1
+			})), ...le.value.map((e) => ({
+				...n.get(e.name),
+				name: e.name,
+				label: e.design.title,
+				editable: !0
+			}))];
 		});
-		function fe(e) {
-			j.value = e, ge(), re.value = !1, ie.value = !1, P.value = !1;
+		function de(e) {
+			j.value = e, me(), P.value = !1, re.value = !1, N.value = !1;
 		}
-		function pe(e) {
-			fe(e);
-			let t = ce.value;
-			ne.value = t?.name ?? null;
+		function L(e) {
+			de(e);
+			let t = oe.value;
+			te.value = t?.name ?? null;
 			let n = O.value?.bases[e] ? e : void 0;
 			if (t) {
 				let e = t.design, n = k(e.base);
@@ -17325,34 +17304,30 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			} else A.value = k(n);
 			F.value = !0;
 		}
-		async function R() {
+		async function fe() {
 			let e = T.value?.name;
-			e && (T.value = null, await me(async () => {
-				await l.api.deleteInvoiceDesign(e), j.value === e && fe(""), await he(), re.value = !1, ie.value = !0;
+			e && (T.value = null, await pe(async () => {
+				await l.api.deleteInvoiceDesign(e), j.value === e && de(""), await R(), P.value = !1, re.value = !0;
 			}));
 		}
-		async function me(e) {
-			N.value = !0, P.value = !1;
+		async function pe(e) {
+			M.value = !0, N.value = !1;
 			try {
 				await e();
 			} catch {
-				P.value = !0;
+				N.value = !0;
 			} finally {
-				N.value = !1;
+				M.value = !1;
 			}
 		}
-		async function he() {
-			let e = await l.api.getInvoiceDesigns();
-			O.value = e;
-			for (let e of de.value) te.value[e.name] || l.api.getInvoiceDesignThumbnail(e.name).then((t) => {
-				se && (te.value[e.name] = t);
-			}).catch(() => {});
+		async function R() {
+			O.value = await l.api.getInvoiceDesigns();
 		}
-		function ge() {
-			N.value && F.value || (F.value = !1, ae.value = !1, ue());
+		function me() {
+			M.value && F.value || (F.value = !1, ie.value = !1, ce());
 		}
-		let _e = t(() => {
-			if (ae.value) return { template: j.value };
+		let he = t(() => {
+			if (ie.value) return { template: j.value };
 			if (!F.value) return null;
 			let { base: e, header_background: t, header_text: n, logo_alignment: r, logo_height: i } = A.value;
 			return !Number.isInteger(i) || i < 24 || i > 100 ? null : {
@@ -17364,7 +17339,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 				logo_height: i
 			};
 		});
-		async function ve(e, t) {
+		async function ge(e, t) {
 			let { getDocument: n, GlobalWorkerOptions: r } = await Promise.resolve().then(() => (lo(), ee));
 			r.workerSrc = "/modules/invoice-designs/pdf.worker.js";
 			let i = await e.arrayBuffer();
@@ -17387,37 +17362,35 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			}
 			return o;
 		}
-		b(_e, (e, t, n) => {
-			if (I.value = e !== null, oe.value = !1, !e) return;
+		b(he, (e, t, n) => {
+			if (ae.value = e !== null, I.value = !1, !e) return;
 			let r = new AbortController(), i = window.setTimeout(async () => {
 				try {
-					let t = await ve(await l.api.previewInvoiceDesign(e, r.signal), r.signal);
+					let t = await ge(await l.api.previewInvoiceDesign(e, r.signal), r.signal);
 					if (r.signal.aborted) return;
-					ue(), M.value = t.map((e) => URL.createObjectURL(e));
+					ce(), ne.value = t.map((e) => URL.createObjectURL(e));
 				} catch {
-					r.signal.aborted || (oe.value = !0);
+					r.signal.aborted || (I.value = !0);
 				} finally {
-					r.signal.aborted || (I.value = !1);
+					r.signal.aborted || (ae.value = !1);
 				}
 			}, t ? 300 : 0);
 			n(() => {
 				window.clearTimeout(i), r.abort();
 			});
 		});
-		function ye(e) {
-			me(async () => {
-				await l.api.setDefaultInvoiceDesign(e), await he();
+		function _e(e) {
+			pe(async () => {
+				await l.api.setDefaultInvoiceDesign(e), await R();
 			});
 		}
-		function be() {
-			me(async () => {
-				let e = await l.api.publishInvoiceDesign(A.value, ne.value);
-				F.value = !1, await he(), fe(e.name), re.value = !0;
+		function ve() {
+			pe(async () => {
+				let e = await l.api.publishInvoiceDesign(A.value, te.value);
+				F.value = !1, await R(), de(e.name), P.value = !0;
 			});
 		}
-		return d(() => me(he)), f(() => {
-			se = !1, ue();
-		}), (t, c) => {
+		return d(() => pe(R)), f(ce), (t, c) => {
 			let l = g("BaseButton"), d = g("BaseIcon"), f = g("BaseModal");
 			return p(), i(e, null, [
 				a("section", uo, [
@@ -17425,77 +17398,74 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 					a("p", po, _(t.$t("invoice_designs.description")), 1),
 					a("div", {
 						class: "mt-8 space-y-8",
-						"aria-busy": N.value
+						"aria-busy": M.value
 					}, [
-						P.value && !F.value ? (p(), i("p", ho, _(t.$t("invoice_designs.error")), 1)) : r("", !0),
-						P.value && !O.value ? (p(), n(l, {
+						N.value && !F.value ? (p(), i("p", ho, _(t.$t("invoice_designs.error")), 1)) : r("", !0),
+						N.value && !O.value ? (p(), n(l, {
 							key: 1,
 							type: "button",
 							variant: "gray",
-							onClick: c[0] ||= (e) => me(he)
+							onClick: c[0] ||= (e) => pe(R)
 						}, {
 							default: x(() => [o(_(t.$t("invoice_designs.retry")), 1)]),
 							_: 1
 						})) : r("", !0),
-						re.value ? (p(), i("p", go, _(t.$t("invoice_designs.published")), 1)) : r("", !0),
-						ie.value ? (p(), i("p", _o, _(t.$t("invoice_designs.deleted")), 1)) : r("", !0),
-						O.value ? (p(), i(e, { key: 4 }, [(p(!0), i(e, null, h(L.value, (c) => (p(), i("section", {
-							key: c.title,
-							class: "space-y-3"
-						}, [a("h3", vo, _(t.$t("invoice_designs." + c.title)), 1), c.items.length ? (p(), i("div", bo, [(p(!0), i(e, null, h(c.items, (e) => (p(), i("div", {
+						P.value ? (p(), i("p", go, _(t.$t("invoice_designs.published")), 1)) : r("", !0),
+						re.value ? (p(), i("p", _o, _(t.$t("invoice_designs.deleted")), 1)) : r("", !0),
+						O.value ? (p(), i(e, { key: 4 }, [a("div", vo, [(p(!0), i(e, null, h(ue.value, (e) => (p(), i("div", {
 							key: e.name,
 							class: u(["relative min-w-0 overflow-hidden rounded-lg border bg-surface focus-within:ring-2 focus-within:ring-primary-500", j.value === e.name ? "border-primary-500 ring-1 ring-primary-500" : "border-border"])
 						}, [
-							a("span", xo, [e.path ? (p(), i("img", {
+							a("span", yo, [e.path ? (p(), i("img", {
 								key: 0,
 								src: e.path,
 								alt: "",
 								class: "h-full w-full object-contain"
-							}, null, 8, So)) : te.value[e.name] ? (p(), i("iframe", {
+							}, null, 8, bo)) : e.thumbnail ? (p(), i("iframe", {
 								key: 1,
-								srcdoc: te.value[e.name],
+								srcdoc: e.thumbnail,
 								title: e.label ?? e.name,
 								sandbox: "",
 								tabindex: "-1",
 								"aria-hidden": "true"
-							}, null, 8, Co)) : (p(), i("span", wo, [s(d, {
+							}, null, 8, xo)) : (p(), i("span", So, [s(d, {
 								name: "DocumentTextIcon",
 								class: "h-8 w-8 text-muted",
 								"aria-hidden": "true"
 							})]))]),
 							a("button", {
 								type: "button",
-								disabled: N.value,
+								disabled: M.value,
 								"aria-pressed": j.value === e.name,
 								class: "block w-full truncate px-3 py-2 text-start text-sm font-medium text-heading after:absolute after:inset-0",
-								onClick: (t) => fe(e.name)
-							}, _(e.label ?? e.name), 9, To),
-							a("div", Eo, [c.title === "custom" || O.value.bases[e.name] ? (p(), n(l, {
+								onClick: (t) => de(e.name)
+							}, _(e.label ?? e.name), 9, Co),
+							a("div", wo, [e.editable || O.value.bases[e.name] ? (p(), n(l, {
 								key: 0,
 								type: "button",
 								size: "sm",
 								variant: "white",
-								disabled: N.value,
-								"aria-label": t.$t("invoice_designs." + (c.title === "custom" ? "edit_named" : "copy_named"), { title: e.label ?? e.name }),
-								onClick: (t) => pe(e.name)
+								disabled: M.value,
+								"aria-label": t.$t("invoice_designs." + (e.editable ? "edit_named" : "copy_named"), { title: e.label ?? e.name }),
+								onClick: (t) => L(e.name)
 							}, {
-								left: x((e) => [s(d, {
-									name: c.title === "custom" ? "PencilIcon" : "DocumentDuplicateIcon",
-									class: u(e.class)
+								left: x((t) => [s(d, {
+									name: e.editable ? "PencilIcon" : "DocumentDuplicateIcon",
+									class: u(t.class)
 								}, null, 8, ["name", "class"])]),
-								default: x(() => [o(" " + _(t.$t("invoice_designs." + (c.title === "custom" ? "edit" : "copy"))), 1)]),
+								default: x(() => [o(" " + _(t.$t("invoice_designs." + (e.editable ? "edit" : "copy"))), 1)]),
 								_: 2
 							}, 1032, [
 								"disabled",
 								"aria-label",
 								"onClick"
-							])) : r("", !0), c.title === "custom" ? (p(), n(l, {
+							])) : r("", !0), e.editable ? (p(), n(l, {
 								key: 1,
 								type: "button",
 								size: "sm",
 								variant: "white",
 								class: "text-danger hover:text-danger",
-								disabled: N.value,
+								disabled: M.value,
 								"aria-label": t.$t("invoice_designs.delete_named", { title: e.label ?? e.name }),
 								onClick: (t) => T.value = {
 									name: e.name,
@@ -17513,13 +17483,13 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 								"aria-label",
 								"onClick"
 							])) : r("", !0)])
-						], 2))), 128))])) : (p(), i("p", yo, _(t.$t("invoice_designs.empty_custom")), 1))]))), 128)), a("div", Do, [
+						], 2))), 128))]), a("div", To, [
 							j.value ? (p(), n(l, {
 								key: 0,
 								type: "button",
 								variant: "gray",
-								disabled: N.value,
-								onClick: c[1] ||= (e) => ae.value = !0
+								disabled: M.value,
+								onClick: c[1] ||= (e) => ie.value = !0
 							}, {
 								default: x(() => [o(_(t.$t("invoice_designs.preview_saved")), 1)]),
 								_: 1
@@ -17528,18 +17498,18 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 								key: 1,
 								type: "button",
 								variant: "gray",
-								disabled: N.value || le.value,
-								onClick: c[2] ||= (e) => ye(j.value)
+								disabled: M.value || se.value,
+								onClick: c[2] ||= (e) => _e(j.value)
 							}, {
-								default: x(() => [o(_(t.$t(le.value ? "invoice_designs.is_default" : "invoice_designs.set_default")), 1)]),
+								default: x(() => [o(_(t.$t(se.value ? "invoice_designs.is_default" : "invoice_designs.set_default")), 1)]),
 								_: 1
 							}, 8, ["disabled"])) : r("", !0),
 							O.value.default ? (p(), n(l, {
 								key: 2,
 								type: "button",
 								variant: "gray",
-								disabled: N.value,
-								onClick: c[3] ||= (e) => ye(null)
+								disabled: M.value,
+								onClick: c[3] ||= (e) => _e(null)
 							}, {
 								default: x(() => [o(_(t.$t("invoice_designs.clear_default")), 1)]),
 								_: 1
@@ -17548,16 +17518,16 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 					], 8, mo)
 				]),
 				s(f, {
-					show: F.value || ae.value,
+					show: F.value || ie.value,
 					size: "lg",
-					onClose: ge
+					onClose: me
 				}, {
-					header: x(() => [o(_(t.$t(F.value ? ne.value ? "invoice_designs.edit" : "invoice_designs.new" : "invoice_designs.pdf_preview")), 1)]),
-					footer: x(() => [a("div", Ko, [s(l, {
+					header: x(() => [o(_(t.$t(F.value ? te.value ? "invoice_designs.edit" : "invoice_designs.new" : "invoice_designs.pdf_preview")), 1)]),
+					footer: x(() => [a("div", Wo, [s(l, {
 						type: "button",
 						variant: "gray",
-						disabled: N.value,
-						onClick: ge
+						disabled: M.value,
+						onClick: me
 					}, {
 						default: x(() => [o(_(t.$t(F.value ? "invoice_designs.cancel" : "invoice_designs.close")), 1)]),
 						_: 1
@@ -17565,33 +17535,33 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 						key: 0,
 						type: "submit",
 						form: "invoice-design-editor",
-						disabled: N.value
+						disabled: M.value
 					}, {
 						default: x(() => [o(_(t.$t("invoice_designs.save_changes")), 1)]),
 						_: 1
 					}, 8, ["disabled"])) : r("", !0)])]),
 					default: x(() => [a("div", { class: u(["invoice-design-body p-5 md:p-6", { "has-editor": F.value }]) }, [a("section", {
 						class: "min-w-0 space-y-2",
-						"aria-busy": I.value
+						"aria-busy": ae.value
 					}, [
-						a("div", ko, [a("h3", Ao, _(t.$t("invoice_designs.pdf_preview")), 1), I.value ? (p(), i("p", jo, _(t.$t("invoice_designs.updating_preview")), 1)) : r("", !0)]),
-						oe.value ? (p(), i("p", Mo, _(t.$t("invoice_designs.preview_failed")), 1)) : r("", !0),
-						a("div", No, [(p(!0), i(e, null, h(M.value, (e, n) => (p(), i("img", {
+						a("div", Do, [a("h3", Oo, _(t.$t("invoice_designs.pdf_preview")), 1), ae.value ? (p(), i("p", ko, _(t.$t("invoice_designs.updating_preview")), 1)) : r("", !0)]),
+						I.value ? (p(), i("p", Ao, _(t.$t("invoice_designs.preview_failed")), 1)) : r("", !0),
+						a("div", jo, [(p(!0), i(e, null, h(ne.value, (e, n) => (p(), i("img", {
 							key: e,
 							src: e,
 							alt: t.$t("invoice_designs.preview_page", { number: n + 1 }),
 							class: "mx-auto block h-auto w-full max-w-lg bg-white shadow-sm"
-						}, null, 8, Po))), 128))])
-					], 8, Oo), F.value ? (p(), i("form", {
+						}, null, 8, Mo))), 128))])
+					], 8, Eo), F.value ? (p(), i("form", {
 						key: 0,
 						id: "invoice-design-editor",
 						class: "min-w-0 space-y-4",
-						onSubmit: C(be, ["prevent"])
-					}, [P.value ? (p(), i("p", Fo, _(t.$t("invoice_designs.error")), 1)) : r("", !0), a("fieldset", {
-						disabled: N.value,
+						onSubmit: C(ve, ["prevent"])
+					}, [N.value ? (p(), i("p", No, _(t.$t("invoice_designs.error")), 1)) : r("", !0), a("fieldset", {
+						disabled: M.value,
 						class: "grid gap-4"
 					}, [
-						a("label", Lo, [a("span", Ro, _(t.$t("invoice_designs.name")), 1), S(a("input", {
+						a("label", Fo, [a("span", Io, _(t.$t("invoice_designs.name")), 1), S(a("input", {
 							"onUpdate:modelValue": c[4] ||= (e) => A.value.title = e,
 							required: "",
 							maxlength: "80",
@@ -17605,12 +17575,12 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 						(p(), i(e, null, h(D, (e) => a("label", {
 							key: e,
 							class: "space-y-1"
-						}, [a("span", zo, _(t.$t("invoice_designs." + e)), 1), S(a("input", {
+						}, [a("span", Lo, _(t.$t("invoice_designs." + e)), 1), S(a("input", {
 							"onUpdate:modelValue": (t) => A.value[e] = t,
 							type: "color",
 							class: "h-10 w-full rounded-md border border-border bg-surface p-1"
-						}, null, 8, Bo), [[y, A.value[e]]])])), 64)),
-						a("label", Vo, [a("span", Ho, _(t.$t("invoice_designs.logo_height")), 1), S(a("input", {
+						}, null, 8, Ro), [[y, A.value[e]]])])), 64)),
+						a("label", zo, [a("span", Bo, _(t.$t("invoice_designs.logo_height")), 1), S(a("input", {
 							"onUpdate:modelValue": c[5] ||= (e) => A.value.logo_height = e,
 							type: "number",
 							required: "",
@@ -17623,14 +17593,14 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 							void 0,
 							{ number: !0 }
 						]])]),
-						a("label", Uo, [a("span", Wo, _(t.$t("invoice_designs.logo_alignment")), 1), S(a("select", {
+						a("label", Vo, [a("span", Ho, _(t.$t("invoice_designs.logo_alignment")), 1), S(a("select", {
 							"onUpdate:modelValue": c[6] ||= (e) => A.value.logo_alignment = e,
 							class: "w-full rounded-md border border-border bg-surface p-2 text-heading"
 						}, [(p(), i(e, null, h(E, (e) => a("option", {
 							key: e,
 							value: e
-						}, _(t.$t("invoice_designs." + e)), 9, Go)), 64))], 512), [[v, A.value.logo_alignment]])])
-					], 8, Io)], 32)) : r("", !0)], 2)]),
+						}, _(t.$t("invoice_designs." + e)), 9, Uo)), 64))], 512), [[v, A.value.logo_alignment]])])
+					], 8, Po)], 32)) : r("", !0)], 2)]),
 					_: 1
 				}, 8, ["show"]),
 				s(f, {
@@ -17638,7 +17608,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 					onClose: c[8] ||= (e) => T.value = null
 				}, {
 					header: x(() => [o(_(t.$t("invoice_designs.confirm_delete_title")), 1)]),
-					footer: x(() => [a("div", Jo, [s(l, {
+					footer: x(() => [a("div", Ko, [s(l, {
 						type: "button",
 						variant: "gray",
 						onClick: c[7] ||= (e) => T.value = null
@@ -17648,18 +17618,18 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 					}), s(l, {
 						type: "button",
 						variant: "danger",
-						onClick: R
+						onClick: fe
 					}, {
 						default: x(() => [o(_(t.$t("invoice_designs.delete")), 1)]),
 						_: 1
 					})])]),
-					default: x(() => [a("p", qo, _(t.$t("invoice_designs.confirm_delete", { title: T.value?.title })), 1)]),
+					default: x(() => [a("p", Go, _(t.$t("invoice_designs.confirm_delete", { title: T.value?.title })), 1)]),
 					_: 1
 				}, 8, ["show"])
 			], 64);
 		};
 	}
-}), [["__scopeId", "data-v-880645da"]]);
+}), [["__scopeId", "data-v-a24f3ec9"]]);
 //#endregion
 //#region resources/js/init.ts
 window.InvoiceShelf.booting((e, t, n) => {
@@ -17667,25 +17637,27 @@ window.InvoiceShelf.booting((e, t, n) => {
 		en: { invoice_designs: k },
 		es: { invoice_designs: A }
 	});
-	let r = O(n.client);
+	let r = O(n.client), i = {
+		title: "Invoice Designs",
+		isSuperAdmin: !0,
+		usesAdminBootstrap: !0
+	}, a = c({ setup: () => () => l(qo, {
+		api: r,
+		translate: e.config.globalProperties.$t
+	}) });
 	n.registerPage({
 		id: "designs",
 		module: "invoice-designs",
 		path: "designs",
-		component: c({ setup: () => () => l(Yo, {
-			api: r,
-			translate: e.config.globalProperties.$t
-		}) }),
-		meta: {
-			title: "Invoice Designs",
-			isSuperAdmin: !0,
-			usesAdminBootstrap: !0
-		}
-	}), n.registerAdminSettingsNavigation({
+		component: a,
+		meta: i
+	}), n.registerAdminSettingsPage({
 		id: "invoice-designs.settings",
 		title: "invoice_designs.menu_title",
 		icon: "DocumentDuplicateIcon",
-		to: { name: "extension.page.invoice-designs.designs" }
+		path: "invoice-designs",
+		component: a,
+		meta: i
 	});
 });
 //#endregion

@@ -32,7 +32,6 @@ function newDesign(base: InvoiceDesignBase = 'invoice1'): InvoiceDesign {
 }
 
 const draft = ref(newDesign())
-const thumbnails = ref<Record<string, string>>({})
 const source = ref<string | null>(null)
 const selected = ref('')
 const previewPages = ref<string[]>([])
@@ -44,7 +43,6 @@ const editing = ref(false)
 const viewing = ref(false)
 const previewLoading = ref(false)
 const previewFailed = ref(false)
-let mounted = true
 
 const revision = computed(() =>
   catalog.value?.revisions.find((item) => item.name === selected.value),
@@ -67,22 +65,19 @@ const latestRevisions = computed(() => {
   return [...designs.values()]
 })
 
-const galleryGroups = computed(() => {
+const gallery = computed(() => {
   const revisions = new Set((catalog.value?.revisions ?? []).map((item) => item.name))
-  const templateCards = new Map(catalog.value?.templates.map((item) => [item.name, item]))
+  const templates = catalog.value?.templates ?? []
+  const byName = new Map(templates.map((item) => [item.name, item]))
+
   return [
-    {
-      title: 'originals',
-      items: [...templateCards.values()].filter((item) => !revisions.has(item.name)),
-    },
-    {
-      title: 'custom',
-      items: latestRevisions.value.map((item) => ({
-        name: item.name,
-        label: item.design.title,
-        path: '',
-      })),
-    },
+    ...templates.filter((item) => !revisions.has(item.name)).map((item) => ({ ...item, editable: false })),
+    ...latestRevisions.value.map((item) => ({
+      ...byName.get(item.name),
+      name: item.name,
+      label: item.design.title,
+      editable: true,
+    })),
   ]
 })
 
@@ -144,19 +139,7 @@ async function execute(action: () => Promise<void>): Promise<void> {
 }
 
 async function refreshCatalog(): Promise<void> {
-  const result = await props.api.getInvoiceDesigns()
-  catalog.value = result
-
-  for (const revision of latestRevisions.value) {
-    if (thumbnails.value[revision.name]) continue
-    void props.api.getInvoiceDesignThumbnail(revision.name)
-      .then((html) => {
-        if (mounted) thumbnails.value[revision.name] = html
-      })
-      .catch(() => {
-        // The card still offers the full PDF preview if a thumbnail failed.
-      })
-  }
+  catalog.value = await props.api.getInvoiceDesigns()
 }
 
 function closePreview(): void {
@@ -257,10 +240,7 @@ function publish(): void {
 }
 
 onMounted(() => execute(refreshCatalog))
-onUnmounted(() => {
-  mounted = false
-  clearPreview()
-})
+onUnmounted(clearPreview)
 </script>
 
 <template>
@@ -283,77 +263,69 @@ onUnmounted(() => {
       </p>
 
       <template v-if="catalog">
-        <section v-for="group in galleryGroups" :key="group.title" class="space-y-3">
-          <h3 class="text-sm font-medium text-heading">
-            {{ $t('invoice_designs.' + group.title) }}
-          </h3>
-          <p v-if="!group.items.length" class="text-sm text-muted">
-            {{ $t('invoice_designs.empty_custom') }}
-          </p>
-          <div v-else class="invoice-design-grid">
-            <div
-              v-for="item in group.items"
-              :key="item.name"
-              class="relative min-w-0 overflow-hidden rounded-lg border bg-surface focus-within:ring-2 focus-within:ring-primary-500"
-              :class="selected === item.name ? 'border-primary-500 ring-1 ring-primary-500' : 'border-border'"
-            >
-              <span class="template-thumbnail block overflow-hidden bg-surface-muted">
-                <img v-if="item.path" :src="item.path" alt="" class="h-full w-full object-contain">
-                <iframe
-                  v-else-if="thumbnails[item.name]"
-                  :srcdoc="thumbnails[item.name]"
-                  :title="item.label ?? item.name"
-                  sandbox=""
-                  tabindex="-1"
-                  aria-hidden="true"
-                />
-                <span v-else class="grid h-full place-items-center">
-                  <BaseIcon name="DocumentTextIcon" class="h-8 w-8 text-muted" aria-hidden="true" />
-                </span>
+        <div class="invoice-design-grid">
+          <div
+            v-for="item in gallery"
+            :key="item.name"
+            class="relative min-w-0 overflow-hidden rounded-lg border bg-surface focus-within:ring-2 focus-within:ring-primary-500"
+            :class="selected === item.name ? 'border-primary-500 ring-1 ring-primary-500' : 'border-border'"
+          >
+            <span class="template-thumbnail block overflow-hidden bg-surface-muted">
+              <img v-if="item.path" :src="item.path" alt="" class="h-full w-full object-contain">
+              <iframe
+                v-else-if="item.thumbnail"
+                :srcdoc="item.thumbnail"
+                :title="item.label ?? item.name"
+                sandbox=""
+                tabindex="-1"
+                aria-hidden="true"
+              />
+              <span v-else class="grid h-full place-items-center">
+                <BaseIcon name="DocumentTextIcon" class="h-8 w-8 text-muted" aria-hidden="true" />
               </span>
-              <button
+            </span>
+            <button
+              type="button"
+              :disabled="busy"
+              :aria-pressed="selected === item.name"
+              class="block w-full truncate px-3 py-2 text-start text-sm font-medium text-heading after:absolute after:inset-0"
+              @click="chooseTemplate(item.name)"
+            >
+              {{ item.label ?? item.name }}
+            </button>
+            <div class="relative flex flex-wrap gap-2 border-t border-border p-2.5">
+              <BaseButton
+                v-if="item.editable || catalog.bases[item.name]"
                 type="button"
+                size="sm"
+                variant="white"
                 :disabled="busy"
-                :aria-pressed="selected === item.name"
-                class="block w-full truncate px-3 py-2 text-start text-sm font-medium text-heading after:absolute after:inset-0"
-                @click="chooseTemplate(item.name)"
+                :aria-label="$t('invoice_designs.' + (item.editable ? 'edit_named' : 'copy_named'), { title: item.label ?? item.name })"
+                @click="openEditor(item.name)"
               >
-                {{ item.label ?? item.name }}
-              </button>
-              <div class="relative flex flex-wrap gap-2 border-t border-border p-2.5">
-                <BaseButton
-                  v-if="group.title === 'custom' || catalog.bases[item.name]"
-                  type="button"
-                  size="sm"
-                  variant="white"
-                  :disabled="busy"
-                  :aria-label="$t('invoice_designs.' + (group.title === 'custom' ? 'edit_named' : 'copy_named'), { title: item.label ?? item.name })"
-                  @click="openEditor(item.name)"
-                >
-                  <template #left="slotProps">
-                    <BaseIcon :name="group.title === 'custom' ? 'PencilIcon' : 'DocumentDuplicateIcon'" :class="slotProps.class" />
-                  </template>
-                  {{ $t('invoice_designs.' + (group.title === 'custom' ? 'edit' : 'copy')) }}
-                </BaseButton>
-                <BaseButton
-                  v-if="group.title === 'custom'"
-                  type="button"
-                  size="sm"
-                  variant="white"
-                  class="text-danger hover:text-danger"
-                  :disabled="busy"
-                  :aria-label="$t('invoice_designs.delete_named', { title: item.label ?? item.name })"
-                  @click="deleting = { name: item.name, title: item.label ?? item.name }"
-                >
-                  <template #left="slotProps">
-                    <BaseIcon name="TrashIcon" :class="slotProps.class" />
-                  </template>
-                  {{ $t('invoice_designs.delete') }}
-                </BaseButton>
-              </div>
+                <template #left="slotProps">
+                  <BaseIcon :name="item.editable ? 'PencilIcon' : 'DocumentDuplicateIcon'" :class="slotProps.class" />
+                </template>
+                {{ $t('invoice_designs.' + (item.editable ? 'edit' : 'copy')) }}
+              </BaseButton>
+              <BaseButton
+                v-if="item.editable"
+                type="button"
+                size="sm"
+                variant="white"
+                class="text-danger hover:text-danger"
+                :disabled="busy"
+                :aria-label="$t('invoice_designs.delete_named', { title: item.label ?? item.name })"
+                @click="deleting = { name: item.name, title: item.label ?? item.name }"
+              >
+                <template #left="slotProps">
+                  <BaseIcon name="TrashIcon" :class="slotProps.class" />
+                </template>
+                {{ $t('invoice_designs.delete') }}
+              </BaseButton>
             </div>
           </div>
-        </section>
+        </div>
 
         <div class="flex flex-wrap items-center gap-2">
           <BaseButton
@@ -476,7 +448,7 @@ onUnmounted(() => {
 
 <style scoped>
 .invoice-design-page { margin: 1.5rem auto; max-width: 72rem; }
-.invoice-design-grid { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
+.invoice-design-grid { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr)); }
 .invoice-design-body { display: grid; gap: 1.25rem; }
 .invoice-design-preview { height: 42vh; min-height: 12rem; }
 @media (min-width: 1024px) {
@@ -485,14 +457,14 @@ onUnmounted(() => {
 }
 
 .template-thumbnail {
-  aspect-ratio: 5 / 6;
+  aspect-ratio: 794 / 1123;
   container-type: inline-size;
 }
 
 .template-thumbnail iframe {
   display: block;
   width: 794px;
-  height: 1000px;
+  height: 1123px;
   border: 0;
   pointer-events: none;
   transform: scale(tan(atan2(100cqw, 794px)));

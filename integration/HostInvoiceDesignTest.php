@@ -58,6 +58,21 @@ test('a newly published revision becomes the global default without changing exi
         ->toStartWith('%PDF-');
 });
 
+test('saved design thumbnails use sample data and the saved revision styles in the gallery and picker', function () {
+    $design = $this->postJson($this->designPath, $this->designPayload)->assertCreated()->json();
+
+    $gallery = $this->getJson($this->designPath)->assertOk()->json('templates');
+    $picker = $this->withHeader('company', $this->designCompany->id)
+        ->getJson('/api/v1/invoices/templates')->assertOk()->json('invoiceTemplates');
+
+    foreach ([$gallery, $picker] as $templates) {
+        $byName = array_column($templates, null, 'name');
+        expect($byName[$design['name']]['thumbnail'])
+            ->toContain('Content-Security-Policy', 'Example Customer', '#123456', 'height:72px');
+        expect($byName['invoice1']['path'])->toStartWith('data:image/');
+    }
+});
+
 test('deleting a design removes its full family from the picker and preserves existing invoices', function () {
     $first = $this->postJson($this->designPath, $this->designPayload)->assertCreated()->json();
     $latest = $this->postJson($this->designPath, [

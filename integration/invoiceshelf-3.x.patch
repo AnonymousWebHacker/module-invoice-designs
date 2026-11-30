@@ -311,17 +311,19 @@ index 8f586d2a..1699fd68 100644
          // for every template just to validate a name would be wasteful.
          $names = array_column(PdfTemplateUtils::getFormattedTemplates($this->templateType, ''), 'name');
 diff --git a/resources/scripts/api/services/invoice.service.ts b/resources/scripts/api/services/invoice.service.ts
-index cf260de5..5440030b 100644
+index cf260de5..15677b4f 100644
 --- a/resources/scripts/api/services/invoice.service.ts
 +++ b/resources/scripts/api/services/invoice.service.ts
-@@ -59,6 +59,7 @@ export interface SendPreviewParams {
-
+@@ -59,7 +59,9 @@ export interface SendPreviewParams {
+ 
  export interface InvoiceTemplate {
    name: string
 +  label?: string
    path: string
++  thumbnail?: string | null
  }
-
+ 
+ export interface InvoiceTemplatesResponse {
 diff --git a/resources/scripts/extensions/runtime.ts b/resources/scripts/extensions/runtime.ts
 index 5eb3cd19..4e15113f 100644
 --- a/resources/scripts/extensions/runtime.ts
@@ -366,34 +368,54 @@ index cf611b26..fe523b34 100644
          }
        } catch {
 diff --git a/resources/scripts/features/shared/document-form/SelectTemplateModal.vue b/resources/scripts/features/shared/document-form/SelectTemplateModal.vue
-index 360d6b51..d543c001 100644
+index 360d6b51..22f33b59 100644
 --- a/resources/scripts/features/shared/document-form/SelectTemplateModal.vue
 +++ b/resources/scripts/features/shared/document-form/SelectTemplateModal.vue
 @@ -4,7 +4,7 @@ import { useModalStore } from '@/scripts/stores/modal.store'
  import { useUserStore } from '@/scripts/stores/user.store'
-
+ 
  interface ModalData {
 -  templates: Array<{ name: string; path?: string }>
-+  templates: Array<{ name: string; label?: string; path?: string }>
++  templates: Array<{ name: string; label?: string; path?: string; thumbnail?: string | null }>
    store: { setTemplate: (name: string) => void; isEdit?: boolean; [key: string]: unknown }
    storeProp: string
    isMarkAsDefault: boolean
-@@ -107,10 +107,14 @@ function closeModal(): void {
+@@ -106,11 +106,20 @@ function closeModal(): void {
+               :value="template.name"
                class="sr-only"
              />
-             <img
-+              v-if="template.path"
-               :src="template.path"
-               alt=""
-               class="w-full min-h-[100px]"
-             />
-+            <div v-else class="grid min-h-[100px] place-content-center bg-surface-muted">
+-            <img
+-              :src="template.path"
+-              alt=""
+-              class="w-full min-h-[100px]"
+-            />
++            <div v-if="template.path || template.thumbnail" class="template-preview">
++              <img v-if="template.path" :src="template.path" alt="" class="h-full w-full object-contain" />
++              <iframe
++                v-else
++                :srcdoc="template.thumbnail ?? undefined"
++                :title="template.label ?? template.name"
++                sandbox=""
++                tabindex="-1"
++                aria-hidden="true"
++              />
++            </div>
++            <div v-else class="template-preview grid place-content-center bg-surface-muted">
 +              <BaseIcon name="DocumentTextIcon" class="h-8 w-8 text-muted" aria-hidden="true" />
 +            </div>
              <img
                v-if="selectedTemplate === template.name"
                alt=""
-@@ -128,7 +132,7 @@ function closeModal(): void {
+@@ -120,7 +129,7 @@ function closeModal(): void {
+             />
+             <span
+               :class="[
+-                'w-full p-1 bg-surface-muted text-sm text-center absolute bottom-0 start-0',
++                'w-full p-1 bg-surface-muted text-sm text-center mt-auto',
+                 {
+                   'text-primary-600 bg-primary-100':
+                     selectedTemplate === template.name,
+@@ -128,7 +137,7 @@ function closeModal(): void {
                  },
                ]"
              >
@@ -402,6 +424,28 @@ index 360d6b51..d543c001 100644
              </span>
            </label>
          </div>
+@@ -163,3 +172,21 @@ function closeModal(): void {
+     </div>
+   </BaseModal>
+ </template>
++
++<style scoped>
++.template-preview {
++  aspect-ratio: 794 / 1123;
++  container-type: inline-size;
++  overflow: hidden;
++}
++
++.template-preview iframe {
++  display: block;
++  width: 794px;
++  height: 1123px;
++  border: 0;
++  pointer-events: none;
++  transform: scale(tan(atan2(100cqw, 794px)));
++  transform-origin: top left;
++}
++</style>
 diff --git a/resources/scripts/features/shared/document-form/TemplateSelectButton.vue b/resources/scripts/features/shared/document-form/TemplateSelectButton.vue
 index 3f1f6772..8ec7bbfa 100644
 --- a/resources/scripts/features/shared/document-form/TemplateSelectButton.vue
@@ -427,7 +471,7 @@ index 3f1f6772..8ec7bbfa 100644
  function openTemplateModal(): void {
 diff --git a/app/Platform/Pdf/Rendering/PdfTemplateSource.php b/app/Platform/Pdf/Rendering/PdfTemplateSource.php
 new file mode 100644
-index 00000000..4f5bfad3
+index 00000000..f42e5e36
 --- /dev/null
 +++ b/app/Platform/Pdf/Rendering/PdfTemplateSource.php
 @@ -0,0 +1,22 @@
@@ -440,7 +484,7 @@ index 00000000..4f5bfad3
 +    public const DRIVER_TYPE = 'document_template_source';
 +
 +    /**
-+     * @return list<array{name: string, label?: string, path: string, custom: bool}>
++     * @return list<array{name: string, label?: string, path: string, thumbnail?: string|null, custom: bool}>
 +     */
 +    public function templates(string $type, string $imageFormat): array;
 +

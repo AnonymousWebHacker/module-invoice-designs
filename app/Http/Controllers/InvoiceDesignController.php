@@ -2,7 +2,6 @@
 
 namespace Modules\InvoiceDesigns\Http\Controllers;
 
-use App\Domains\Sales\Models\Invoice;
 use App\Platform\Http\Controller;
 use App\Platform\Operations\Models\Setting;
 use App\Platform\Pdf\Rendering\PdfService;
@@ -14,6 +13,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\View;
 use Illuminate\Validation\Rule;
 use Modules\InvoiceDesigns\Support\Designs;
+use Modules\InvoiceDesigns\Support\InvoiceDesignPreview;
 
 class InvoiceDesignController extends Controller
 {
@@ -88,72 +88,15 @@ class InvoiceDesignController extends Controller
             $view = Designs::builtInInvoiceView($design);
         }
 
-        $invoice = new class extends Invoice
-        {
-            public function getFormattedInvoiceDateAttribute($value): string
-            {
-                return '2026-11-01';
-            }
+        if ($design !== null && $request->input('format') === 'thumbnail') {
+            return response(InvoiceDesignPreview::thumbnail($view, $design), 200, ['Cache-Control' => 'no-store']);
+        }
 
-            public function getFormattedDueDateAttribute($value): string
-            {
-                return '2026-11-30';
-            }
-        };
-        $invoice->forceFill([
-            'invoice_number' => 'INV-0001',
-            'type' => Invoice::TYPE_INVOICE,
-            'discount_per_item' => 'NO',
-            'tax_per_item' => 'NO',
-            'tax_included' => false,
-            'invoice_date' => '2026-11-01',
-            'due_date' => '2026-11-30',
-            'sub_total' => 15000,
-            'discount' => 0,
-            'tax' => 2700,
-            'total' => 17700,
-            'due_amount' => 17700,
-        ]);
-        $invoice->setRelation('customer', (object) [
-            'name' => 'Example Customer',
-            'company' => (object) ['name' => 'Example Studio'],
-            'currency' => (object) [
-                'precision' => 2,
-                'decimal_separator' => '.',
-                'thousand_separator' => ',',
-                'symbol' => '$',
-                'swap_currency_symbol' => false,
-            ],
-        ]);
-        $invoice->setRelation('items', collect([
-            (object) ['name' => 'Design', 'description' => 'Brand identity', 'quantity' => 2, 'unit_name' => null, 'price' => 5000, 'total' => 10000],
-            (object) ['name' => 'Consulting', 'description' => 'Project review', 'quantity' => 1, 'unit_name' => null, 'price' => 5000, 'total' => 5000],
-        ]));
-        $invoice->setRelation('taxes', collect([
-            (object) ['calculation_type' => 'percentage', 'name' => 'VAT', 'percent' => 18, 'amount' => 2700],
-        ]));
-
-        $shared = [
-            'invoice' => $invoice,
-            'invoiceDesign' => $design,
-            'customFields' => collect(),
-            'documentFields' => collect(),
-            'company_address' => '<h3>Example Studio</h3>12 Market Street',
-            'billing_address' => '<h3>Example Customer</h3>34 Main Street',
-            'shipping_address' => '<br />',
-            'notes' => 'Thank you for your business.',
-            'logo' => resource_path('static/img/logo.png'),
-            'taxes' => collect(),
-            'payment_link' => null,
-        ];
+        $shared = InvoiceDesignPreview::data($design);
         $previous = array_intersect_key(View::getShared(), $shared);
         View::share($shared);
 
         try {
-            if ($design !== null && $request->input('format') === 'thumbnail') {
-                return response(view($view)->render(), 200, ['Cache-Control' => 'no-store']);
-            }
-
             $pdf = PdfService::loadView($view)->output();
         } finally {
             View::share($previous + array_fill_keys(array_keys($shared), null));

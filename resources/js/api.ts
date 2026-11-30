@@ -22,7 +22,7 @@ export interface InvoiceDesignRevision {
 }
 
 export interface InvoiceDesignCatalog {
-  templates: { name: string; label?: string; path: string }[]
+  templates: { name: string; label?: string; path: string; thumbnail?: string | null }[]
   bases: Record<string, Pick<InvoiceDesign, 'header_background' | 'header_text' | 'logo_alignment'> & { label?: string }>
   revisions: InvoiceDesignRevision[]
   default: string | null
@@ -53,15 +53,6 @@ export function createDesignApi(client: AxiosInstance) {
         responseType: 'blob',
         signal,
       })
-      return data
-    },
-
-    async getInvoiceDesignThumbnail(template: string): Promise<string> {
-      const { data } = await client.post<string>(
-        `${ENDPOINT}/preview`,
-        { template, format: 'thumbnail' },
-        { responseType: 'text' },
-      )
       return data
     },
   }

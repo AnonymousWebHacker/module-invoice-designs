@@ -29,12 +29,21 @@ final class InvoiceTemplateSource implements PdfTemplateSource
         }
 
         foreach (Designs::invoiceDesigns() as $revision) {
-            $templates[] = [
+            $template = [
                 'name' => $revision['name'],
                 'label' => $revision['design']['title'].' · #'.$revision['revision'],
                 'path' => '',
                 'custom' => true,
             ];
+
+            if ($imageFormat === 'base64') {
+                $design = $revision['design'];
+                $template['thumbnail'] = rescue(
+                    fn () => InvoiceDesignPreview::thumbnail(Designs::builtInInvoiceView($design), $design),
+                );
+            }
+
+            $templates[] = $template;
         }
 
         return $templates;

@@ -12,20 +12,24 @@ window.InvoiceShelf.booting((app, _router, extensions) => {
 
   const api = createDesignApi(extensions.client)
   const meta = { title: 'Invoice Designs', isSuperAdmin: true, usesAdminBootstrap: true }
+  const component = defineComponent({
+    setup: () => () => h(InvoiceDesignsPage, { api, translate: app.config.globalProperties.$t }),
+  })
+
   extensions.registerPage({
     id: 'designs',
     module: 'invoice-designs',
     path: 'designs',
-    component: defineComponent({
-      setup: () => () => h(InvoiceDesignsPage, { api, translate: app.config.globalProperties.$t }),
-    }),
+    component,
     meta,
   })
 
-  extensions.registerAdminSettingsNavigation({
+  extensions.registerAdminSettingsPage({
     id: 'invoice-designs.settings',
     title: 'invoice_designs.menu_title',
     icon: 'DocumentDuplicateIcon',
-    to: { name: 'extension.page.invoice-designs.designs' },
+    path: 'invoice-designs',
+    component,
+    meta,
   })
 })
