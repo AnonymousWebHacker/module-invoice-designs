@@ -14,18 +14,48 @@ Apply the [InvoiceShelf 3.x integration patch](integration/invoiceshelf-3.x.patc
 
 Use a test environment with a copy of your database for the first trial. If you run InvoiceShelf in Docker, apply the patch to the source and rebuild your custom image so the changes survive container recreation.
 
-Copy this repository to `Modules/InvoiceDesigns` in the InvoiceShelf source tree. Run these commands from the host directory.
+### Check PHP before running Artisan
+
+On a native Ubuntu/Nginx installation, run the checks from the InvoiceShelf directory as the application user (`www-data` in this example).
+
+```bash
+sudo -u www-data -- php -v
+sudo -u www-data -- php --ri zip
+sudo -u www-data -- php --ri dom
+sudo -u www-data -- php -r 'echo implode(", ", PDO::getAvailableDrivers()), PHP_EOL;'
+```
+
+| Check | Why it matters | Ubuntu package for PHP 8.5 |
+| --- | --- | --- |
+| `zip` | InvoiceShelf loads backup configuration that uses `ZipArchive` during Artisan startup. | `php8.5-zip` |
+| `dom` | HTML and PDF rendering use `DOMDocument`. | `php8.5-xml` |
+| PDO driver for the configured database | The module installer runs migrations. An SQLite connection needs `pdo_sqlite`. | `php8.5-sqlite3` for SQLite, `php8.5-mysql` for MySQL or MariaDB |
+
+Install only the missing packages as root and match the package version to your PHP runtime. For example, if all three checks fail on a PHP 8.5 installation using SQLite, run `apt install php8.5-zip php8.5-xml php8.5-sqlite3`. Then repeat the checks. For Nginx, check which PHP-FPM service the site uses, enable the required extensions for that version as well, and reload that service after an extension change. Keep your existing InvoiceShelf database configuration.
+
+### Build the patched host
+
+The module ships its compiled frontend in `dist/`. The patch also changes InvoiceShelf's frontend, so build the **host** assets once from the patched source. Use the Node.js and pnpm versions declared in the host's `package.json`. You can build in a separate checkout of the same release and deploy the resulting `public/build/` together with the patched host PHP files and module directory. This lets a VPS installed from a release ZIP keep Node.js and pnpm off the server.
+
+Copy the module to `Modules/InvoiceDesigns` in the InvoiceShelf source tree. The folder name is `InvoiceDesigns` and the module slug is `invoice-designs`. From the InvoiceShelf root in the build checkout, run these commands as the checkout owner.
 
 ```bash
 git apply --check Modules/InvoiceDesigns/integration/invoiceshelf-3.x.patch
 git apply Modules/InvoiceDesigns/integration/invoiceshelf-3.x.patch
 pnpm install --frozen-lockfile
 pnpm build
-php artisan optimize:clear
-php artisan install:module InvoiceDesigns 0.1.0
 ```
 
-The folder name is `InvoiceDesigns` and the module slug is `invoice-designs`. The module ships its compiled frontend in `dist/`.
+### Register and verify the module
+
+Once the patched files, host build, and module directory are in place, run these commands from the deployed InvoiceShelf root. Substitute your application user for `www-data` if needed.
+
+```bash
+sudo -u www-data -- php artisan optimize:clear &&
+sudo -u www-data -- php artisan install:module InvoiceDesigns 0.1.0
+```
+
+If Artisan fails because a PHP extension is missing, enable the extension and retry the Artisan commands using the existing build. A successful module install can return to the shell without printing a confirmation.
 
 1. Go to **Administration → Modules → Installed** and open **Invoice Designs**.
 2. Copy a preset, change its header color, and save it.
