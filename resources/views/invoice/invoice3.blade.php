@@ -28,7 +28,11 @@
         .header-container {
             position: relative;
             margin-top: 0px;
-            padding: 20px 30px 0px;
+            padding: 20px 30px 0.5em;
+        }
+
+        .header-bottom-divider {
+            margin-top: 0;
         }
 
         .header-logo {
