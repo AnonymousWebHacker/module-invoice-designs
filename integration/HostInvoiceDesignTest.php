@@ -50,12 +50,17 @@ test('a newly published revision becomes the global default without changing exi
         ->getJson('/api/v1/invoices/templates')
         ->assertOk()
         ->assertJsonPath('invoiceTemplates.0.name', $second['name'])
-        ->assertJsonFragment(['name' => $first['name']]);
+        ->assertJsonPath('invoiceTemplates.0.label', $this->designPayload['title'])
+        ->assertJsonMissing(['name' => $first['name']]);
 
     $html = $this->get("/invoices/pdf/{$invoice->unique_hash}?preview")->assertOk()->getContent();
     expect($html)->toContain('#123456', 'text-align: left')->not->toContain('#654321');
     expect($this->get("/invoices/pdf/{$invoice->unique_hash}")->assertOk()->getContent())
         ->toStartWith('%PDF-');
+
+    $invoice->update(['template_name' => $second['name']]);
+    $html = $this->get("/invoices/pdf/{$invoice->unique_hash}?preview")->assertOk()->getContent();
+    expect($html)->toContain('#654321')->not->toContain('#123456');
 });
 
 test('saved design thumbnails use sample data and the saved revision styles in the gallery and picker', function () {

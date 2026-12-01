@@ -28,10 +28,17 @@ final class InvoiceTemplateSource implements PdfTemplateSource
             ];
         }
 
+        $listedFamilies = [];
         foreach (Designs::invoiceDesigns() as $revision) {
+            $family = $revision['family'];
+            if (isset($listedFamilies[$family])) {
+                continue;
+            }
+
+            $listedFamilies[$family] = true;
             $template = [
                 'name' => $revision['name'],
-                'label' => $revision['design']['title'].' · #'.$revision['revision'],
+                'label' => $revision['design']['title'],
                 'path' => '',
                 'custom' => true,
             ];

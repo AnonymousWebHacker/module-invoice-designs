@@ -13,7 +13,7 @@ Invoice Designs is a visual invoice PDF editor for global administrators. Open i
 
 ![Invoice Designs cover showing the Meridian, Linen, and Ledger invoice PDFs](resources/images/cover.png)
 
-The gallery includes the three original InvoiceShelf templates and three additional styles. Copy a preset to change its header background, text color, and logo size and alignment. The sample PDF updates as you edit, and saved designs show a thumbnail in both the gallery and the invoice template picker. Save designs to the invoice template picker, retire them when needed, or set one as the installation-wide default. While the module is active, existing invoices keep their assigned revision when you edit or retire a design.
+The gallery includes the three original InvoiceShelf templates and three additional styles. Copy a preset to change its header background, text color, and logo size and alignment. The sample PDF updates as you edit, and saved designs show a thumbnail in both the gallery and the invoice template picker. Save designs to the invoice template picker, retire them when needed, or set one as the installation-wide default. The invoice template picker shows only the latest revision of each active design. While the module is active, existing invoices keep their assigned revision when you edit or retire a design. To apply an updated design to an existing invoice, open the invoice, choose the design again, and save the invoice.
 
 [Meridian preview](resources/images/meridian-preview.png) · [Linen preview](resources/images/linen-preview.png) · [Ledger preview](resources/images/ledger-preview.png)
 
