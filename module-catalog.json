@@ -28,7 +28,7 @@
         },
         {
             "question": "What does the module need to run?",
-            "answer": "Version 0.1.0 requires InvoiceShelf 3.0.0-alpha.17 or later in the 3.x series with the supplied host integration patch."
+            "answer": "Version 0.1.1 requires InvoiceShelf 3.0.0-alpha.17 or later in the 3.x series with the supplied host integration patch."
         }
     ]
 }

@@ -16,7 +16,7 @@
     "requires": {},
     "schema_version": 2,
     "slug": "invoice-designs",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "license": "AGPL-3.0-only",
     "compatibility": {
         "invoiceshelf": ">=3.0.0-alpha.17 <4.0.0",

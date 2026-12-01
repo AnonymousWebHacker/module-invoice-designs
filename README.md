@@ -61,7 +61,7 @@ Once the patched files, host build, and module directory are in place, run these
 
 ```bash
 sudo -u www-data -- php artisan optimize:clear &&
-sudo -u www-data -- php artisan install:module InvoiceDesigns 0.1.0
+sudo -u www-data -- php artisan install:module InvoiceDesigns 0.1.1
 ```
 
 If Artisan fails because a PHP extension is missing, enable the extension and retry the Artisan commands using the existing build. A successful module install can return to the shell without printing a confirmation.
