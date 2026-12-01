@@ -4,9 +4,11 @@ const ENDPOINT = '/api/v1/super-admin/invoice-designs'
 
 export type InvoiceDesignBase = 'invoice1' | 'invoice2' | 'invoice3' | 'meridian' | 'linen' | 'ledger'
 export type InvoiceDesignAlignment = 'left' | 'center' | 'right'
+export type InvoiceHeaderContent = 'preset' | 'logo' | 'invoice' | 'company'
 export interface InvoiceDesign {
   title: string
   base: InvoiceDesignBase
+  header_content?: InvoiceHeaderContent
   header_background: string
   header_text: string
   logo_alignment: InvoiceDesignAlignment

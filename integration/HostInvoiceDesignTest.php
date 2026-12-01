@@ -133,3 +133,32 @@ test('invoice designs can only be managed by the global administrator', function
     $this->postJson($this->designPath.'/preview', $this->designPayload)->assertForbidden();
     $this->putJson($this->designPath.'/default', ['name' => 'invoice1'])->assertForbidden();
 });
+
+test('header content changes where details appear without dropping them', function (string $base) {
+    foreach (['logo', 'invoice', 'company'] as $mode) {
+        $revision = $this->postJson($this->designPath, [
+            ...$this->designPayload,
+            'base' => $base,
+            'header_content' => $mode,
+        ])->assertCreated()->assertJsonPath('design.header_content', $mode)->json();
+
+        $html = $this->postJson($this->designPath.'/preview', [
+            'template' => $revision['name'],
+            'format' => 'thumbnail',
+        ])->assertOk()->getContent();
+
+        $document = new DOMDocument;
+        $document->loadHTML($html, LIBXML_NOERROR | LIBXML_NOWARNING);
+        $header = (new DOMXPath($document))->query("//*[@data-header-content='{$mode}']")->item(0);
+
+        expect($header)->not->toBeNull();
+        expect(str_contains($header->textContent, 'INV-0001'))->toBe($mode === 'invoice');
+        expect(str_contains($header->textContent, '12 Market Street'))->toBe($mode === 'company');
+        expect($document->getElementsByTagName('body')->item(0)->textContent)
+            ->toContain('INV-0001', '12 Market Street');
+
+        $pdf = $this->postJson($this->designPath.'/preview', ['template' => $revision['name']])
+            ->assertOk()->assertHeader('Content-Type', 'application/pdf');
+        expect($pdf->getContent())->toStartWith('%PDF-');
+    }
+})->with(['invoice1', 'invoice2', 'invoice3', 'meridian', 'linen', 'ledger']);

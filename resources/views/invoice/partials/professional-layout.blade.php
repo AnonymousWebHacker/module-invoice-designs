@@ -3,6 +3,7 @@
     $background = $invoiceDesign['header_background'] ?? $style['header_background'];
     $headerText = $invoiceDesign['header_text'] ?? $style['header_text'];
     $alignment = $invoiceDesign['logo_alignment'] ?? $style['logo_alignment'];
+    $headerContent = $invoiceDesign['header_content'] ?? 'preset';
     $creditNote = $invoice->isCreditNote();
     $documentLabel = $creditNote ? 'pdf_credit_note_label' : 'pdf_invoice_label';
 @endphp
@@ -12,11 +13,14 @@
     <meta charset="utf-8">
     <title>@lang($documentLabel) - {{ $invoice->invoice_number }}</title>
     @include('app.pdf.partials.fonts')
+    @include('invoice-designs::invoice.partials.design-styles')
     <style>
         body { margin: 36px 42px; color: #222b30; font-size: 12px; line-height: 1.45; }
         h1, h2, h3, p { margin: 0; }
         h1 { font-size: 34px; line-height: 1.15; }
         .masthead { background-color: {{ $background }}; color: {{ $headerText }}; padding: 21px 23px; }
+        .masthead[data-header-content] .custom-header-table { height: {{ (int) ($invoiceDesign['logo_height'] ?? 50) + ($preset === 'linen' ? 78 : 54) }}px; }
+        .masthead[data-header-content] .custom-header-table td + td { padding-left: 16px; }
         .brand { text-align: {{ $alignment }}; margin-bottom: 15px; font-size: 18px; font-weight: bold; }
         .brand img { vertical-align: middle; max-width: 100%; }
         .identity { width: 100%; border-collapse: collapse; color: {{ $headerText }}; }
@@ -64,27 +68,33 @@
     </style>
 </head>
 <body class="{{ $preset }}">
-    <header class="masthead">
-        <div class="brand">
-            @if ($logo)
-                <img style="height:{{ (int) ($invoiceDesign['logo_height'] ?? 50) }}px;" src="{{ \App\Platform\Pdf\Rendering\ImageUtils::toBase64Src($logo) }}" alt="">
-            @else
-                {{ $invoice->customer->company?->name }}
-            @endif
-        </div>
-        <table class="identity" role="presentation">
-            <tr>
-                <td><h1>@lang($documentLabel)</h1></td>
-                <td class="number">{{ $invoice->invoice_number }}</td>
-            </tr>
-        </table>
-    </header>
+    @if ($headerContent !== 'preset')
+        @include('invoice-designs::invoice.partials.custom-header', ['headerClass' => 'masthead'])
+    @else
+        <header class="masthead">
+            <div class="brand">
+                @if ($logo)
+                    <img style="height:{{ (int) ($invoiceDesign['logo_height'] ?? 50) }}px;" src="{{ \App\Platform\Pdf\Rendering\ImageUtils::toBase64Src($logo) }}" alt="">
+                @else
+                    {{ $invoice->customer->company?->name }}
+                @endif
+            </div>
+            <table class="identity" role="presentation">
+                <tr>
+                    <td><h1>@lang($documentLabel)</h1></td>
+                    <td class="number">{{ $invoice->invoice_number }}</td>
+                </tr>
+            </table>
+        </header>
+    @endif
 
     @include('app.pdf.partials.credit-note-banner')
 
     <table class="addresses" role="presentation">
         <tr>
-            <td>{!! $company_address !!}</td>
+            @unless ($headerContent === 'company')
+                <td>{!! $company_address !!}</td>
+            @endunless
             @if (trim(strip_tags($billing_address ?? '')) !== '')
                 <td><div class="address-label">@lang('pdf_bill_to')</div>{!! $billing_address !!}</td>
             @endif
@@ -95,10 +105,18 @@
     </table>
 
     <table class="details" role="presentation">
-        <tr>
-            <td class="attribute-label">@lang($creditNote ? 'pdf_credit_note_date' : 'pdf_invoice_date')</td>
-            <td class="attribute-value">{{ $invoice->formattedInvoiceDate }}</td>
-        </tr>
+        @if (in_array($headerContent, ['logo', 'company'], true))
+            <tr>
+                <td class="attribute-label">@lang($creditNote ? 'pdf_credit_note_number' : 'pdf_invoice_number')</td>
+                <td class="attribute-value">{{ $invoice->invoice_number }}</td>
+            </tr>
+        @endif
+        @unless ($headerContent === 'invoice')
+            <tr>
+                <td class="attribute-label">@lang($creditNote ? 'pdf_credit_note_date' : 'pdf_invoice_date')</td>
+                <td class="attribute-value">{{ $invoice->formattedInvoiceDate }}</td>
+            </tr>
+        @endunless
         @unless ($creditNote)
             <tr>
                 <td class="attribute-label">@lang('pdf_invoice_due_date')</td>

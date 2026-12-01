@@ -359,42 +359,51 @@
 </head>
 
 <body>
-    <div class="header-container">
-        <table width="100%">
-            <tr>
-                <td class="text-center invoice-logo-cell">
-                    @if ($logo)
-                        <img class="header-logo" style="height:{{ (int) ($invoiceDesign['logo_height'] ?? 50) }}px;" src="{{ \App\Platform\Pdf\Rendering\ImageUtils::toBase64Src($logo) }}" alt="Company Logo">
-                    @else
-                        @if ($invoice->customer->company)
-                            <h2 class="header-logo"> {{ $invoice->customer->company->name }}</h2>
+    @php($headerContent = $invoiceDesign['header_content'] ?? 'preset')
+    @if ($headerContent !== 'preset')
+        @include('invoice-designs::invoice.partials.custom-header')
+    @else
+        <div class="header-container">
+            <table width="100%">
+                <tr>
+                    <td class="text-center invoice-logo-cell">
+                        @if ($logo)
+                            <img class="header-logo" style="height:{{ (int) ($invoiceDesign['logo_height'] ?? 50) }}px;" src="{{ \App\Platform\Pdf\Rendering\ImageUtils::toBase64Src($logo) }}" alt="Company Logo">
+                        @else
+                            @if ($invoice->customer->company)
+                                <h2 class="header-logo"> {{ $invoice->customer->company->name }}</h2>
+                            @endif
                         @endif
-                    @endif
-                </td>
-            </tr>
-        </table>
-        <hr class="header-bottom-divider" style="border: 0.620315px solid #E8E8E8;" />
-    </div>
+                    </td>
+                </tr>
+            </table>
+            <hr class="header-bottom-divider" style="border: 0.620315px solid #E8E8E8;" />
+        </div>
+    @endif
 
 
     <div class="content-wrapper">
         <div style="padding-top: 30px">
             @include('app.pdf.partials.credit-note-banner')
 
-            <div class="company-address-container company-address">
-                {!! $company_address !!}
-            </div>
+            @unless ($headerContent === 'company')
+                <div class="company-address-container company-address">
+                    {!! $company_address !!}
+                </div>
+            @endunless
 
             <div class="invoice-details-container">
                 <table>
-                    <tr>
-                        <td class="attribute-label">@lang($invoice->isCreditNote() ? 'pdf_credit_note_number' : 'pdf_invoice_number')</td>
-                        <td class="attribute-value"> &nbsp;{{ $invoice->invoice_number }}</td>
-                    </tr>
-                    <tr>
-                        <td class="attribute-label">@lang($invoice->isCreditNote() ? 'pdf_credit_note_date' : 'pdf_invoice_date')</td>
-                        <td class="attribute-value"> &nbsp;{{ $invoice->formattedInvoiceDate }}</td>
-                    </tr>
+                    @unless ($headerContent === 'invoice')
+                        <tr>
+                            <td class="attribute-label">@lang($invoice->isCreditNote() ? 'pdf_credit_note_number' : 'pdf_invoice_number')</td>
+                            <td class="attribute-value"> &nbsp;{{ $invoice->invoice_number }}</td>
+                        </tr>
+                        <tr>
+                            <td class="attribute-label">@lang($invoice->isCreditNote() ? 'pdf_credit_note_date' : 'pdf_invoice_date')</td>
+                            <td class="attribute-value"> &nbsp;{{ $invoice->formattedInvoiceDate }}</td>
+                        </tr>
+                    @endunless
                     @unless ($invoice->isCreditNote())
                         <tr>
                             <td class="attribute-label">@lang('pdf_invoice_due_date')</td>

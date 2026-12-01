@@ -14,6 +14,10 @@ const props = defineProps<{
 const t = (key: string, args?: Record<string, unknown>) => props.translate(key, args)
 const deleting = ref<{ name: string; title: string } | null>(null)
 
+const headerOptions = ['preset', 'logo', 'invoice', 'company'] as const
+const cardActions = { copy: 'DocumentDuplicateIcon', edit: 'PencilIcon', delete: 'TrashIcon' } as const
+const customActions = ['copy', 'edit', 'delete'] as const
+const presetActions = ['copy'] as const
 const alignments = ['left', 'center', 'right'] as const
 const colorFields = ['header_background', 'header_text'] as const
 const catalog = ref<InvoiceDesignCatalog | null>(null)
@@ -23,6 +27,7 @@ function newDesign(base: InvoiceDesignBase = 'invoice1'): InvoiceDesign {
 
   return {
     title: '',
+    header_content: 'preset',
     base,
     header_background: preset?.header_background ?? '#ffffff',
     header_text: preset?.header_text ?? '#111827',
@@ -89,16 +94,17 @@ function chooseTemplate(name: string): void {
   error.value = false
 }
 
-function openEditor(name: string): void {
+function openEditor(name: string, copy: boolean): void {
   chooseTemplate(name)
   const current = revision.value
-  source.value = current?.name ?? null
+  source.value = copy ? null : current?.name ?? null
   const base = catalog.value?.bases[name] ? name as InvoiceDesignBase : undefined
   if (current) {
     const design = current.design
     const defaults = newDesign(design.base)
     draft.value = {
-      title: design.title,
+      title: copy ? '' : design.title,
+      header_content: design.header_content ?? 'preset',
       base: design.base,
       header_background: design.header_background ?? design.accent ?? defaults.header_background,
       header_text: design.header_text ?? defaults.header_text,
@@ -153,12 +159,13 @@ const previewPayload = computed<InvoiceDesign | { template: string } | null>(() 
   if (viewing.value) return { template: selected.value }
   if (!editing.value) return null
 
-  const { base, header_background, header_text, logo_alignment, logo_height } = draft.value
+  const { base, header_content, header_background, header_text, logo_alignment, logo_height } = draft.value
   if (!Number.isInteger(logo_height) || logo_height < 24 || logo_height > 100) return null
 
   return {
     title: t('invoice_designs.new'),
     base,
+    header_content,
     header_background,
     header_text,
     logo_alignment,
@@ -284,45 +291,34 @@ onUnmounted(clearPreview)
                 <BaseIcon name="DocumentTextIcon" class="h-8 w-8 text-muted" aria-hidden="true" />
               </span>
             </span>
-            <button
-              type="button"
-              :disabled="busy"
-              :aria-pressed="selected === item.name"
-              class="block w-full truncate px-3 py-2 text-start text-sm font-medium text-heading after:absolute after:inset-0"
-              @click="chooseTemplate(item.name)"
-            >
-              {{ item.label ?? item.name }}
-            </button>
-            <div class="relative flex flex-wrap gap-2 border-t border-border p-2.5">
-              <BaseButton
-                v-if="item.editable || catalog.bases[item.name]"
+            <div class="template-card-footer">
+              <button
                 type="button"
-                size="sm"
-                variant="white"
                 :disabled="busy"
-                :aria-label="$t('invoice_designs.' + (item.editable ? 'edit_named' : 'copy_named'), { title: item.label ?? item.name })"
-                @click="openEditor(item.name)"
+                :aria-pressed="selected === item.name"
+                :title="item.label ?? item.name"
+                class="template-card-name text-heading"
+                @click="chooseTemplate(item.name)"
               >
-                <template #left="slotProps">
-                  <BaseIcon :name="item.editable ? 'PencilIcon' : 'DocumentDuplicateIcon'" :class="slotProps.class" />
-                </template>
-                {{ $t('invoice_designs.' + (item.editable ? 'edit' : 'copy')) }}
-              </BaseButton>
-              <BaseButton
-                v-if="item.editable"
-                type="button"
-                size="sm"
-                variant="white"
-                class="text-danger hover:text-danger"
-                :disabled="busy"
-                :aria-label="$t('invoice_designs.delete_named', { title: item.label ?? item.name })"
-                @click="deleting = { name: item.name, title: item.label ?? item.name }"
-              >
-                <template #left="slotProps">
-                  <BaseIcon name="TrashIcon" :class="slotProps.class" />
-                </template>
-                {{ $t('invoice_designs.delete') }}
-              </BaseButton>
+                {{ item.label ?? item.name }}
+              </button>
+              <div class="template-card-actions">
+                <button
+                  v-for="action in item.editable ? customActions : catalog.bases[item.name] ? presetActions : []"
+                  :key="action"
+                  type="button"
+                  class="template-action"
+                  :class="{ 'template-action-danger': action === 'delete' }"
+                  :disabled="busy"
+                  :aria-label="t('invoice_designs.' + action + '_named', { title: item.label ?? item.name })"
+                  :title="t('invoice_designs.' + action + '_named', { title: item.label ?? item.name })"
+                  @click="action === 'delete'
+                    ? deleting = { name: item.name, title: item.label ?? item.name }
+                    : openEditor(item.name, action === 'copy')"
+                >
+                  <BaseIcon :name="cardActions[action]" class="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -396,10 +392,23 @@ onUnmounted(clearPreview)
               class="w-full rounded-md border border-border bg-surface p-2 text-heading"
             >
           </label>
-          <label v-for="field in colorFields" :key="field" class="space-y-1">
-            <span class="block text-sm font-medium text-heading">{{ $t('invoice_designs.' + field) }}</span>
-            <input v-model="draft[field]" type="color" class="h-10 w-full rounded-md border border-border bg-surface p-1">
+          <label class="space-y-1">
+            <span class="block text-sm font-medium text-heading">{{ $t('invoice_designs.header_content') }}</span>
+            <select v-model="draft.header_content" class="w-full rounded-md border border-border bg-surface p-2 text-heading">
+              <option v-for="option in headerOptions" :key="option" :value="option">
+                {{ $t('invoice_designs.header_' + option) }}
+              </option>
+            </select>
           </label>
+          <div class="header-colors">
+            <label v-for="field in colorFields" :key="field" class="header-color">
+              <input v-model="draft[field]" type="color" class="header-color-swatch">
+              <span>
+                <span class="header-color-name">{{ $t('invoice_designs.' + field) }}</span>
+                <span class="header-color-value" aria-hidden="true">{{ draft[field].toUpperCase() }}</span>
+              </span>
+            </label>
+          </div>
           <label class="space-y-1">
             <span class="block text-sm font-medium text-heading">{{ $t('invoice_designs.logo_height') }}</span>
             <input
@@ -448,7 +457,74 @@ onUnmounted(clearPreview)
 
 <style scoped>
 .invoice-design-page { margin: 1.5rem auto; max-width: 72rem; }
-.invoice-design-grid { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr)); }
+.invoice-design-grid { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr)); }
+.template-card-footer {
+  display: flex;
+  align-items: center;
+  gap: .25rem;
+  min-height: 2.75rem;
+  padding: 0 .375rem 0 .625rem;
+  border-top: 1px solid var(--color-line-light);
+}
+
+.template-card-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: start;
+  font-size: .875rem;
+  font-weight: 500;
+}
+
+.template-card-name::after { content: ''; position: absolute; inset: 0; }
+.template-card-actions { position: relative; display: flex; gap: .125rem; }
+.template-action {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: .375rem;
+  color: var(--color-muted);
+}
+.template-action:hover,
+.template-action:focus-visible { background: var(--color-hover); color: var(--color-heading); }
+.template-action-danger:hover,
+.template-action-danger:focus-visible { color: var(--color-danger); }
+.template-action:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 1px; }
+.template-action:disabled { cursor: default; opacity: .5; }
+
+.header-colors { display: flex; flex-wrap: wrap; gap: .5rem; }
+.header-color {
+  display: flex;
+  flex: 1 1 9rem;
+  align-items: center;
+  gap: .55rem;
+  padding: .5rem;
+  border: 1px solid var(--color-line-default);
+  border-radius: .5rem;
+  cursor: pointer;
+}
+.header-color:hover { background: var(--color-hover); }
+.header-color-name { display: block; color: var(--color-heading); font-size: .75rem; font-weight: 600; }
+.header-color-value { color: var(--color-muted); font-size: .7rem; font-variant-numeric: tabular-nums; }
+.header-color-swatch {
+  appearance: none;
+  flex: 0 0 auto;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 1px solid var(--color-line-strong);
+  border-radius: .375rem;
+  background: transparent;
+  overflow: hidden;
+  cursor: pointer;
+}
+.header-color-swatch::-webkit-color-swatch-wrapper { padding: 0; }
+.header-color-swatch::-webkit-color-swatch { border: 0; }
+.header-color-swatch::-moz-color-swatch { border: 0; }
+
 .invoice-design-body { display: grid; gap: 1.25rem; }
 .invoice-design-preview { height: 42vh; min-height: 12rem; }
 @media (min-width: 1024px) {

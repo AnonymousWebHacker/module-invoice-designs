@@ -404,38 +404,55 @@
 </head>
 
 <body>
-    <div class="header-container">
-        <table width="100%">
-            <tr>
-                <td width="60%" class="header-section-left invoice-logo-cell">
-                    @if ($logo)
-                        <img class="header-logo" style="height:{{ (int) ($invoiceDesign['logo_height'] ?? 50) }}px;" src="{{ \App\Platform\Pdf\Rendering\ImageUtils::toBase64Src($logo) }}" alt="Company Logo">
-                    @elseif ($invoice->customer->company)
-                        <h1 class="header-logo" style="padding-top: 0px;">
-                            {{ $invoice->customer->company->name }}
-                        </h1>
-                    @endif
-                </td>
+    @php($headerContent = $invoiceDesign['header_content'] ?? 'preset')
+    @if ($headerContent !== 'preset')
+        @include('invoice-designs::invoice.partials.custom-header')
+    @else
+        <div class="header-container">
+            <table width="100%">
+                <tr>
+                    <td width="60%" class="header-section-left invoice-logo-cell">
+                        @if ($logo)
+                            <img class="header-logo" style="height:{{ (int) ($invoiceDesign['logo_height'] ?? 50) }}px;" src="{{ \App\Platform\Pdf\Rendering\ImageUtils::toBase64Src($logo) }}" alt="Company Logo">
+                        @elseif ($invoice->customer->company)
+                            <h1 class="header-logo" style="padding-top: 0px;">
+                                {{ $invoice->customer->company->name }}
+                            </h1>
+                        @endif
+                    </td>
 
-                <td width="40%" class="header-section-right invoice-details-container">
-                    <h1>@lang($invoice->isCreditNote() ? 'pdf_credit_note_label' : 'pdf_invoice_label')</h1>
-                    <h4>{{ $invoice->invoice_number }}</h4>
-                    <h4>{{ $invoice->formattedInvoiceDate }}</h4>
-                    @include('app.pdf.partials.document-custom-fields-stacked', ['document' => $invoice])
-                </td>
-            </tr>
-        </table>
-    </div>
+                    <td width="40%" class="header-section-right invoice-details-container">
+                        <h1>@lang($invoice->isCreditNote() ? 'pdf_credit_note_label' : 'pdf_invoice_label')</h1>
+                        <h4>{{ $invoice->invoice_number }}</h4>
+                        <h4>{{ $invoice->formattedInvoiceDate }}</h4>
+                        @include('app.pdf.partials.document-custom-fields-stacked', ['document' => $invoice])
+                    </td>
+                </tr>
+            </table>
+        </div>
+    @endif
 
     <hr>
 
     <div class="content-wrapper">
         @include('app.pdf.partials.credit-note-banner')
 
-        <div class="address-container">
-            <div class="company-address-container company-address">
-                {!! $company_address !!}
+        @unless ($headerContent === 'preset')
+            <div style="padding: 12px 30px;">
+                @unless ($headerContent === 'invoice')
+                    <strong>@lang($invoice->isCreditNote() ? 'pdf_credit_note_label' : 'pdf_invoice_label') {{ $invoice->invoice_number }}</strong>
+                    <div>{{ $invoice->formattedInvoiceDate }}</div>
+                @endunless
+                @include('app.pdf.partials.document-custom-fields-stacked', ['document' => $invoice])
             </div>
+        @endunless
+
+        <div class="address-container">
+            @unless ($headerContent === 'company')
+                <div class="company-address-container company-address">
+                    {!! $company_address !!}
+                </div>
+            @endunless
 
             @if ($shipping_address !== '<br />')
                 <div class="shipping-address-container shipping-address">

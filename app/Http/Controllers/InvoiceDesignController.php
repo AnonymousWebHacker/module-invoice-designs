@@ -113,6 +113,7 @@ class InvoiceDesignController extends Controller
         return $request->validate([
             'title' => ['required', 'string', 'max:80'],
             'base' => ['required', Rule::in(array_keys(Designs::INVOICE_DESIGN_BASES))],
+            'header_content' => ['sometimes', 'required', Rule::in(['preset', 'logo', 'invoice', 'company'])],
             'header_background' => ['required', 'regex:/\A#[0-9a-fA-F]{6}\z/'],
             'header_text' => ['required', 'regex:/\A#[0-9a-fA-F]{6}\z/'],
             'logo_alignment' => ['required', Rule::in(['left', 'center', 'right'])],
