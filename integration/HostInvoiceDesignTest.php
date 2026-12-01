@@ -190,3 +190,17 @@ test('invoice2 keeps its native invoice details typography when changing header 
     expect($company->query("//div[@class='invoice-details-container body-invoice-details']/h4")->item(0)->textContent)
         ->toBe('INV-0001');
 });
+
+test('invoice preview falls back to readable JSON labels for regional and unsupported locales', function (string $locale, string $invoiceNumber, string $items) {
+    app()->setLocale($locale);
+
+    $this->postJson($this->designPath.'/preview', [...$this->designPayload, 'format' => 'thumbnail'])
+        ->assertOk()
+        ->assertSee($invoiceNumber)
+        ->assertSee($items)
+        ->assertDontSee('pdf_invoice_number')
+        ->assertDontSee('pdf_items_label');
+})->with([
+    ['es_PE', 'Numero de factura', 'Artículos'],
+    ['zz', 'Invoice Number', 'Items'],
+]);
