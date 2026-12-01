@@ -6,6 +6,9 @@ use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\DemoSeeder;
 use Laravel\Sanctum\Sanctum;
 use Modules\InvoiceDesigns\Providers\InvoiceDesignsServiceProvider;
+use Modules\InvoiceDesigns\Support\DesignColors;
+use Modules\InvoiceDesigns\Support\Designs;
+use Modules\InvoiceDesigns\Support\InvoiceDesignPreview;
 
 beforeEach(function (): void {
     $module = base_path('Modules/InvoiceDesigns');
@@ -75,6 +78,54 @@ test('saved design thumbnails use sample data and the saved revision styles in t
         expect($byName[$design['name']]['thumbnail'])
             ->toContain('Content-Security-Policy', 'Purvi Panjvani', 'Web Design', 'Logo Design', '30.00', '#123456', 'height:72px');
         expect($byName['invoice1']['path'])->toStartWith('data:image/');
+    }
+});
+
+test('logo color drives the PDF accents and falls back to the manual color', function () {
+    if (! extension_loaded('gd')) {
+        $this->markTestSkipped('GD is required for this logo fixture.');
+    }
+
+    $logo = tempnam(sys_get_temp_dir(), 'invoice-logo-');
+    try {
+        $image = imagecreatetruecolor(20, 1);
+        imagealphablending($image, false);
+        imagesavealpha($image, true);
+        imagefilledrectangle($image, 0, 0, 19, 0, imagecolorallocatealpha($image, 255, 255, 255, 127));
+        imagefilledrectangle($image, 0, 0, 5, 0, imagecolorallocate($image, 0, 0, 200));
+        imagefilledrectangle($image, 6, 0, 9, 0, imagecolorallocate($image, 200, 0, 0));
+        imagepng($image, $logo);
+
+        $design = [
+            ...$this->designPayload,
+            'header_background' => '#ffffff',
+            'header_text' => '#ffffff',
+            'use_logo_color' => true,
+            'apply_text_color_to_sections' => true,
+        ];
+        expect(DesignColors::resolve($design, $logo))->toBe([
+            'text' => '#0000c8', 'detected' => '#0000c8', 'low_contrast' => false,
+        ]);
+        expect(DesignColors::resolve($design, null))->toBe([
+            'text' => '#ffffff', 'detected' => null, 'low_contrast' => true,
+        ]);
+
+        $saved = $this->postJson($this->designPath, $design)->assertCreated()
+            ->assertJsonPath('design.use_logo_color', true)
+            ->assertJsonPath('design.apply_text_color_to_sections', true)
+            ->json('design');
+        foreach (array_keys(Designs::INVOICE_DESIGN_BASES) as $base) {
+            $data = InvoiceDesignPreview::data([...$saved, 'base' => $base]);
+            $data['logo'] = $logo;
+            $html = view(Designs::builtInInvoiceView($data['invoiceDesign']), $data)->render();
+            expect($html)->toContain('color: #0000c8', 'color: #0000c8 !important', 'body .items-table .item-table-heading');
+        }
+
+        $this->postJson($this->designPath.'/preview', $saved)
+            ->assertOk()
+            ->assertHeader('X-Invoice-Logo-Color', DesignColors::resolve($saved, InvoiceDesignPreview::data($saved)['logo'])['detected']);
+    } finally {
+        unlink($logo);
     }
 });
 

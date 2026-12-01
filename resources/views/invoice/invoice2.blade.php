@@ -1,3 +1,8 @@
+@php
+    if (isset($invoiceDesign) && (($invoiceDesign['use_logo_color'] ?? false) || ($invoiceDesign['apply_text_color_to_sections'] ?? false))) {
+        $invoiceDesign['header_text'] = \Modules\InvoiceDesigns\Support\DesignColors::resolve($invoiceDesign, $logo ?? null)['text'];
+    }
+@endphp
 <!DOCTYPE html>
 <html>
 

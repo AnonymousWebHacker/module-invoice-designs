@@ -31,6 +31,8 @@ function newDesign(base: InvoiceDesignBase = 'invoice1'): InvoiceDesign {
     base,
     header_background: preset?.header_background ?? '#ffffff',
     header_text: preset?.header_text ?? '#111827',
+    use_logo_color: false,
+    apply_text_color_to_sections: false,
     logo_alignment: preset?.logo_alignment ?? 'center',
     logo_height: 50,
   }
@@ -40,6 +42,8 @@ const draft = ref(newDesign())
 const source = ref<string | null>(null)
 const selected = ref('')
 const previewPages = ref<string[]>([])
+const logoColor = ref<string | null>(null)
+const lowContrast = ref(false)
 const busy = ref(false)
 const error = ref(false)
 const published = ref(false)
@@ -108,6 +112,8 @@ function openEditor(name: string, copy: boolean): void {
       base: design.base,
       header_background: design.header_background ?? design.accent ?? defaults.header_background,
       header_text: design.header_text ?? defaults.header_text,
+      use_logo_color: design.use_logo_color ?? false,
+      apply_text_color_to_sections: design.apply_text_color_to_sections ?? false,
       logo_alignment: design.logo_alignment,
       logo_height: design.logo_height,
     }
@@ -159,7 +165,7 @@ const previewPayload = computed<InvoiceDesign | { template: string } | null>(() 
   if (viewing.value) return { template: selected.value }
   if (!editing.value) return null
 
-  const { base, header_content, header_background, header_text, logo_alignment, logo_height } = draft.value
+  const { base, header_content, header_background, header_text, use_logo_color, apply_text_color_to_sections, logo_alignment, logo_height } = draft.value
   if (!Number.isInteger(logo_height) || logo_height < 24 || logo_height > 100) return null
 
   return {
@@ -168,6 +174,8 @@ const previewPayload = computed<InvoiceDesign | { template: string } | null>(() 
     header_content,
     header_background,
     header_text,
+    use_logo_color,
+    apply_text_color_to_sections,
     logo_alignment,
     logo_height,
   }
@@ -210,11 +218,13 @@ watch(previewPayload, (payload, previous, onCleanup) => {
   const abort = new AbortController()
   const timer = window.setTimeout(async () => {
     try {
-      const pdf = await props.api.previewInvoiceDesign(payload, abort.signal)
-      const pages = await renderPreview(pdf, abort.signal)
+      const preview = await props.api.previewInvoiceDesign(payload, abort.signal)
+      const pages = await renderPreview(preview.pdf, abort.signal)
       if (abort.signal.aborted) return
 
       clearPreview()
+      logoColor.value = preview.logoColor
+      lowContrast.value = preview.lowContrast
       previewPages.value = pages.map((page) => URL.createObjectURL(page))
     } catch {
       if (!abort.signal.aborted) previewFailed.value = true
@@ -408,6 +418,24 @@ onUnmounted(clearPreview)
                 <span class="header-color-value" aria-hidden="true">{{ draft[field].toUpperCase() }}</span>
               </span>
             </label>
+          </div>
+          <div class="space-y-2 text-sm text-body">
+            <label class="flex items-start gap-2">
+              <input v-model="draft.use_logo_color" type="checkbox" class="mt-1">
+              <span>{{ $t('invoice_designs.use_logo_color') }}</span>
+            </label>
+            <p v-if="draft.use_logo_color" class="text-muted">{{ $t('invoice_designs.logo_color_help') }}</p>
+            <p v-if="draft.use_logo_color && !previewLoading && !previewFailed" class="flex items-center gap-2 text-muted">
+              <span v-if="logoColor" aria-hidden="true" class="h-4 w-4 rounded border border-border" :style="{ backgroundColor: logoColor }" />
+              {{ logoColor ? $t('invoice_designs.detected_logo_color', { color: logoColor.toUpperCase() }) : $t('invoice_designs.logo_color_unavailable') }}
+            </p>
+            <label class="flex items-start gap-2">
+              <input v-model="draft.apply_text_color_to_sections" type="checkbox" class="mt-1">
+              <span>{{ $t('invoice_designs.apply_text_color_to_sections') }}</span>
+            </label>
+            <p v-if="lowContrast && !previewLoading && !previewFailed" role="status" class="text-status-yellow">
+              {{ $t('invoice_designs.low_contrast') }}
+            </p>
           </div>
           <label class="space-y-1">
             <span class="block text-sm font-medium text-heading">{{ $t('invoice_designs.logo_height') }}</span>

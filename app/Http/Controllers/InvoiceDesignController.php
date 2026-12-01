@@ -12,6 +12,7 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\View;
 use Illuminate\Validation\Rule;
+use Modules\InvoiceDesigns\Support\DesignColors;
 use Modules\InvoiceDesigns\Support\Designs;
 use Modules\InvoiceDesigns\Support\InvoiceDesignPreview;
 
@@ -102,7 +103,11 @@ class InvoiceDesignController extends Controller
             View::share($previous + array_fill_keys(array_keys($shared), null));
         }
 
+        $colors = $design === null ? null : DesignColors::resolve($design, $shared['logo']);
+
         return response($pdf, 200, [
+            'X-Invoice-Logo-Color' => $colors['detected'] ?? '',
+            'X-Invoice-Low-Contrast' => ($colors['low_contrast'] ?? false) ? '1' : '0',
             'Content-Type' => 'application/pdf',
             'Cache-Control' => 'no-store',
         ]);
@@ -116,6 +121,8 @@ class InvoiceDesignController extends Controller
             'header_content' => ['sometimes', 'required', Rule::in(['preset', 'logo', 'invoice', 'company'])],
             'header_background' => ['required', 'regex:/\A#[0-9a-fA-F]{6}\z/'],
             'header_text' => ['required', 'regex:/\A#[0-9a-fA-F]{6}\z/'],
+            'use_logo_color' => ['sometimes', 'boolean'],
+            'apply_text_color_to_sections' => ['sometimes', 'boolean'],
             'logo_alignment' => ['required', Rule::in(['left', 'center', 'right'])],
             'logo_height' => ['required', 'integer', 'between:24,100'],
         ]);

@@ -11,6 +11,8 @@ export interface InvoiceDesign {
   header_content?: InvoiceHeaderContent
   header_background: string
   header_text: string
+  use_logo_color?: boolean
+  apply_text_color_to_sections?: boolean
   logo_alignment: InvoiceDesignAlignment
   logo_height: number
 }
@@ -50,12 +52,16 @@ export function createDesignApi(client: AxiosInstance) {
       await client.put(`${ENDPOINT}/default`, { name })
     },
 
-    async previewInvoiceDesign(payload: InvoiceDesign | { template: string }, signal?: AbortSignal): Promise<Blob> {
-      const { data } = await client.post(`${ENDPOINT}/preview`, payload, {
+    async previewInvoiceDesign(payload: InvoiceDesign | { template: string }, signal?: AbortSignal) {
+      const { data, headers } = await client.post(`${ENDPOINT}/preview`, payload, {
         responseType: 'blob',
         signal,
       })
-      return data
+      return {
+        pdf: data as Blob,
+        logoColor: (headers['x-invoice-logo-color'] as string | undefined) || null,
+        lowContrast: headers['x-invoice-low-contrast'] === '1',
+      }
     },
   }
 }

@@ -1,49 +1,53 @@
-const { Fragment: e, computed: t, createBlock: n, createCommentVNode: r, createElementBlock: i, createElementVNode: a, createTextVNode: o, createVNode: s, defineComponent: c, h: l, normalizeClass: u, onMounted: d, onUnmounted: f, openBlock: p, ref: m, renderList: h, resolveComponent: g, toDisplayString: _, vModelSelect: v, vModelText: y, watch: b, withCtx: x, withDirectives: S, withModifiers: C } = window.__invoiceshelf_vue;
+const { Fragment: e, computed: t, createBlock: n, createCommentVNode: r, createElementBlock: i, createElementVNode: a, createTextVNode: o, createVNode: s, defineComponent: c, h: l, normalizeClass: u, normalizeStyle: d, onMounted: f, onUnmounted: p, openBlock: m, ref: h, renderList: g, resolveComponent: _, toDisplayString: v, vModelCheckbox: y, vModelSelect: b, vModelText: x, watch: S, withCtx: C, withDirectives: w, withModifiers: T } = window.__invoiceshelf_vue;
 //#region \0rolldown/runtime.js
-var w = Object.defineProperty, T = (e, t, n) => () => {
+var E = Object.defineProperty, D = (e, t, n) => () => {
 	if (n) throw n[0];
 	try {
 		return e && (t = e(e = 0)), t;
 	} catch (e) {
 		throw n = [e], e;
 	}
-}, E = (e, t) => {
+}, O = (e, t) => {
 	let n = {};
-	for (var r in e) w(n, r, {
+	for (var r in e) E(n, r, {
 		get: e[r],
 		enumerable: !0
 	});
-	return t || w(n, Symbol.toStringTag, { value: "Module" }), n;
-}, D = "/api/v1/super-admin/invoice-designs";
-function O(e) {
+	return t || E(n, Symbol.toStringTag, { value: "Module" }), n;
+}, k = "/api/v1/super-admin/invoice-designs";
+function ee(e) {
 	return {
 		async getInvoiceDesigns() {
-			let { data: t } = await e.get(D);
+			let { data: t } = await e.get(k);
 			return t;
 		},
 		async publishInvoiceDesign(t, n) {
-			let { data: r } = await e.post(D, {
+			let { data: r } = await e.post(k, {
 				...t,
 				source: n
 			});
 			return r;
 		},
 		async deleteInvoiceDesign(t) {
-			await e.delete(`${D}/${encodeURIComponent(t)}`);
+			await e.delete(`${k}/${encodeURIComponent(t)}`);
 		},
 		async setDefaultInvoiceDesign(t) {
-			await e.put(`${D}/default`, { name: t });
+			await e.put(`${k}/default`, { name: t });
 		},
 		async previewInvoiceDesign(t, n) {
-			let { data: r } = await e.post(`${D}/preview`, t, {
+			let { data: r, headers: i } = await e.post(`${k}/preview`, t, {
 				responseType: "blob",
 				signal: n
 			});
-			return r;
+			return {
+				pdf: r,
+				logoColor: i["x-invoice-logo-color"] || null,
+				lowContrast: i["x-invoice-low-contrast"] === "1"
+			};
 		}
 	};
 }
-var ee = {
+var te = {
 	preview_page: "PDF preview, page {number}",
 	pdf_preview: "PDF preview",
 	updating_preview: "Updating preview…",
@@ -77,6 +81,12 @@ var ee = {
 	file_template: "This file-based template can be previewed. Choose a built-in base to create a new editable design.",
 	name: "Template name",
 	base: "Base design",
+	use_logo_color: "Use the dominant logo color",
+	logo_color_help: "The preview uses the sample logo. Invoice PDFs use the issuing company’s logo. The manual color is used when no color can be detected.",
+	detected_logo_color: "Sample logo color: {color}",
+	logo_color_unavailable: "The sample logo color is unavailable. Using the manual color.",
+	apply_text_color_to_sections: "Apply the text color to item headings and totals",
+	low_contrast: "The text color has low contrast against the header or the table background.",
 	logo_height: "Logo height (px)",
 	logo_alignment: "Logo alignment",
 	left: "Left",
@@ -92,7 +102,7 @@ var ee = {
 	cancel: "Cancel",
 	close: "Close",
 	menu_title: "Invoice Designs"
-}, te = {
+}, ne = {
 	preview_page: "Vista previa del PDF, página {number}",
 	pdf_preview: "Vista previa del PDF",
 	updating_preview: "Actualizando vista previa…",
@@ -126,6 +136,12 @@ var ee = {
 	file_template: "Puedes previsualizar esta plantilla de archivo. Elige un diseño base para crear una plantilla editable.",
 	name: "Nombre de la plantilla",
 	base: "Diseño base",
+	use_logo_color: "Usar el color dominante del logo",
+	logo_color_help: "La vista previa usa el logo de ejemplo. El PDF usa el logo de la empresa emisora. Si no se detecta un color, se usa el color manual.",
+	detected_logo_color: "Color del logo de ejemplo: {color}",
+	logo_color_unavailable: "No se detectó un color en el logo de ejemplo. Se usa el color manual.",
+	apply_text_color_to_sections: "Aplicar el color del texto a los títulos de artículos y los totales",
+	low_contrast: "El color del texto tiene poco contraste con el fondo del encabezado o de la tabla.",
 	logo_height: "Altura del logo (px)",
 	logo_alignment: "Alineación del logo",
 	left: "Izquierda",
@@ -141,89 +157,89 @@ var ee = {
 	cancel: "Cancelar",
 	close: "Cerrar",
 	menu_title: "Diseños de facturas"
-}, ne = /* @__PURE__ */ E({
-	AbortException: () => pn,
-	AnnotationEditorLayer: () => oo,
+}, re = /* @__PURE__ */ O({
+	AbortException: () => hn,
+	AnnotationEditorLayer: () => co,
 	AnnotationEditorParamsType: () => H,
 	AnnotationEditorType: () => V,
-	AnnotationEditorUIManager: () => Vn,
-	AnnotationLayer: () => Na,
-	AnnotationMode: () => Yt,
+	AnnotationEditorUIManager: () => Un,
+	AnnotationLayer: () => Fa,
+	AnnotationMode: () => Zt,
 	AnnotationType: () => W,
-	CSSConstants: () => Mn,
-	ColorPicker: () => Zi,
-	DOMSVGFactory: () => ta,
-	DrawLayer: () => so,
+	CSSConstants: () => Pn,
+	ColorPicker: () => $i,
+	DOMSVGFactory: () => ra,
+	DrawLayer: () => lo,
 	FeatureTest: () => G,
-	GlobalWorkerOptions: () => mi,
-	ImageKind: () => $t,
-	InvalidPDFException: () => un,
+	GlobalWorkerOptions: () => gi,
+	ImageKind: () => tn,
+	InvalidPDFException: () => fn,
 	MathClamp: () => I,
-	OPS: () => nn,
-	OutputScale: () => Sn,
-	PDFDataRangeTransport: () => Hi,
-	PDFDateString: () => kn,
-	PDFWorker: () => Gi,
-	PasswordException: () => cn,
-	PasswordResponses: () => an,
-	PermissionFlag: () => Qt,
-	PixelsPerInch: () => bn,
-	RenderingCancelledException: () => xn,
-	ResponseException: () => dn,
-	SignatureExtractor: () => to,
-	SupportedImageMimeTypes: () => An,
-	TextLayer: () => zi,
-	TextLayerImages: () => co,
-	TouchManager: () => Gn,
+	OPS: () => an,
+	OutputScale: () => wn,
+	PDFDataRangeTransport: () => Wi,
+	PDFDateString: () => jn,
+	PDFWorker: () => qi,
+	PasswordException: () => un,
+	PasswordResponses: () => sn,
+	PermissionFlag: () => en,
+	PixelsPerInch: () => Sn,
+	RenderingCancelledException: () => Cn,
+	ResponseException: () => pn,
+	SignatureExtractor: () => ro,
+	SupportedImageMimeTypes: () => Mn,
+	TextLayer: () => Vi,
+	TextLayerImages: () => uo,
+	TouchManager: () => qn,
 	Util: () => K,
-	VerbosityLevel: () => tn,
-	XfaLayer: () => On,
-	applyOpacity: () => ge,
-	build: () => Xi,
-	createValidAbsoluteUrl: () => N,
-	fetchData: () => Ce,
-	findContrastColor: () => xe,
-	getDocument: () => jt,
-	getFilenameFromUrl: () => Ee,
-	getPdfFilenameFromUrl: () => De,
-	getRGB: () => me,
-	getRGBA: () => pe,
-	getUuid: () => de,
-	isDataScheme: () => we,
-	isPdfFile: () => Te,
-	isValidExplicitDest: () => nr,
-	makeArr: () => gn,
-	makeMap: () => _n,
-	makeObj: () => vn,
-	makeSet: () => yn,
-	noContextMenu: () => ke,
-	normalizeUnicode: () => ue,
-	renderRichText: () => Me,
-	setLayerDimensions: () => je,
-	shadow: () => P,
+	VerbosityLevel: () => rn,
+	XfaLayer: () => An,
+	applyOpacity: () => ve,
+	build: () => Qi,
+	createValidAbsoluteUrl: () => se,
+	fetchData: () => Te,
+	findContrastColor: () => Ce,
+	getDocument: () => Nt,
+	getFilenameFromUrl: () => Oe,
+	getPdfFilenameFromUrl: () => ke,
+	getRGB: () => ge,
+	getRGBA: () => he,
+	getUuid: () => pe,
+	isDataScheme: () => Ee,
+	isPdfFile: () => De,
+	isValidExplicitDest: () => ir,
+	makeArr: () => vn,
+	makeMap: () => yn,
+	makeObj: () => bn,
+	makeSet: () => xn,
+	noContextMenu: () => je,
+	normalizeUnicode: () => fe,
+	renderRichText: () => Pe,
+	setLayerDimensions: () => Ne,
+	shadow: () => F,
 	stopEvent: () => R,
-	updateUrlHash: () => oe,
-	version: () => Yi
+	updateUrlHash: () => ce,
+	version: () => Zi
 });
-function re(e) {
-	Number.isInteger(e) && (on = e);
-}
-function k() {
-	return on;
-}
 function ie(e) {
-	on >= tn.INFOS && console.info(`Info: ${e}`);
+	Number.isInteger(e) && (cn = e);
 }
-function A(e) {
-	on >= tn.WARNINGS && console.warn(`Warning: ${e}`);
-}
-function j(e) {
-	throw Error(e);
-}
-function M(e, t) {
-	e || j(t);
+function A() {
+	return cn;
 }
 function ae(e) {
+	cn >= rn.INFOS && console.info(`Info: ${e}`);
+}
+function j(e) {
+	cn >= rn.WARNINGS && console.warn(`Warning: ${e}`);
+}
+function M(e) {
+	throw Error(e);
+}
+function N(e, t) {
+	e || M(t);
+}
+function oe(e) {
 	switch (e?.protocol) {
 		case "http:":
 		case "https:":
@@ -233,22 +249,22 @@ function ae(e) {
 		default: return !1;
 	}
 }
-function N(e, t = null, n = null) {
+function se(e, t = null, n = null) {
 	if (!e) return null;
 	if (n && typeof e == "string" && (n.addDefaultProtocol && e.startsWith("www.") && e.match(/\./g)?.length >= 2 && (e = `http://${e}`), n.tryConvertEncoding)) try {
-		e = le(e);
+		e = de(e);
 	} catch {}
 	let r = t ? URL.parse(e, t) : URL.parse(e);
-	return ae(r) ? r : null;
+	return oe(r) ? r : null;
 }
-function oe(e, t, n = !1) {
+function ce(e, t, n = !1) {
 	let r = URL.parse(e);
-	return r ? (r.hash = t, r.href) : n && N(e, "http://example.com") ? e.split("#", 1)[0] + `${t ? `#${t}` : ""}` : "";
+	return r ? (r.hash = t, r.href) : n && se(e, "http://example.com") ? e.split("#", 1)[0] + `${t ? `#${t}` : ""}` : "";
 }
-function se(e) {
+function P(e) {
 	return e.substring(e.lastIndexOf("/") + 1);
 }
-function P(e, t, n, r = !1) {
+function F(e, t, n, r = !1) {
 	return Object.defineProperty(e, t, {
 		value: n,
 		enumerable: !r,
@@ -256,8 +272,8 @@ function P(e, t, n, r = !1) {
 		writable: !1
 	}), n;
 }
-function F(e) {
-	(typeof e != "object" || e?.length === void 0) && j("Invalid argument for bytesToString");
+function le(e) {
+	(typeof e != "object" || e?.length === void 0) && M("Invalid argument for bytesToString");
 	let t = e.length, n = 8192;
 	if (t < n) return String.fromCharCode.apply(null, e);
 	let r = [];
@@ -267,24 +283,24 @@ function F(e) {
 	}
 	return r.join("");
 }
-function ce(e) {
-	typeof e != "string" && j("Invalid argument for stringToBytes");
+function ue(e) {
+	typeof e != "string" && M("Invalid argument for stringToBytes");
 	let t = e.length, n = new Uint8Array(t);
 	for (let r = 0; r < t; ++r) n[r] = e.charCodeAt(r) & 255;
 	return n;
 }
-function le(e) {
+function de(e) {
 	return decodeURIComponent(escape(e));
 }
-function ue(e) {
-	return mn || (mn = /([\u00a0\u00b5\u037e\u0eb3\u2000-\u200a\u202f\u2126\ufb00-\ufb04\ufb06\ufb20-\ufb36\ufb38-\ufb3c\ufb3e\ufb40\ufb41\ufb43\ufb44\ufb46-\ufba1\ufba4-\ufba9\ufbae-\ufbb1\ufbd3-\ufbdc\ufbde-\ufbe7\ufbea-\ufbf8\ufbfc\ufbfd\ufc00-\ufc5d\ufc64-\ufcf1\ufcf5-\ufd3d\ufd88\ufdf4\ufdfa\ufdfb\ufe71\ufe77\ufe79\ufe7b\ufe7d]+)|(\ufb05+)/gu, hn = /* @__PURE__ */ new Map([["ﬅ", "ſt"]])), e.replaceAll(mn, (e, t, n) => t ? t.normalize("NFKC") : hn.get(n));
+function fe(e) {
+	return gn || (gn = /([\u00a0\u00b5\u037e\u0eb3\u2000-\u200a\u202f\u2126\ufb00-\ufb04\ufb06\ufb20-\ufb36\ufb38-\ufb3c\ufb3e\ufb40\ufb41\ufb43\ufb44\ufb46-\ufba1\ufba4-\ufba9\ufbae-\ufbb1\ufbd3-\ufbdc\ufbde-\ufbe7\ufbea-\ufbf8\ufbfc\ufbfd\ufc00-\ufc5d\ufc64-\ufcf1\ufcf5-\ufd3d\ufd88\ufdf4\ufdfa\ufdfb\ufe71\ufe77\ufe79\ufe7b\ufe7d]+)|(\ufb05+)/gu, _n = /* @__PURE__ */ new Map([["ﬅ", "ſt"]])), e.replaceAll(gn, (e, t, n) => t ? t.normalize("NFKC") : _n.get(n));
 }
-function de() {
+function pe() {
 	if (typeof crypto.randomUUID == "function") return crypto.randomUUID();
 	let e = /* @__PURE__ */ new Uint8Array(32);
-	return crypto.getRandomValues(e), F(e);
+	return crypto.getRandomValues(e), le(e);
 }
-function fe(e, t, n) {
+function me(e, t, n) {
 	if (!Array.isArray(n) || n.length < 2) return !1;
 	let [r, i, ...a] = n;
 	if (!e(r) && !Number.isInteger(r) || !t(i)) return !1;
@@ -313,7 +329,7 @@ function fe(e, t, n) {
 function I(e, t, n) {
 	return Math.min(Math.max(e, t), n);
 }
-function pe(e) {
+function he(e) {
 	if (e.startsWith("#")) {
 		let t = e.slice(1);
 		return [
@@ -349,9 +365,9 @@ function pe(e) {
 		t[4] !== void 0 && t[4] !== "none" ? parseFloat(t[4]) : 1
 	] : null;
 }
-function me(e) {
-	let t = pe(e);
-	return t ? t.slice(0, 3) : (A(`Not a valid color format: "${e}"`), [
+function ge(e) {
+	let t = he(e);
+	return t ? t.slice(0, 3) : (j(`Not a valid color format: "${e}"`), [
 		0,
 		0,
 		0
@@ -368,7 +384,7 @@ function L(e) {
 		o
 	];
 }
-function he(e) {
+function _e(e) {
 	let { a: t, b: n, c: r, d: i, e: a, f: o } = e.getTransform().invertSelf();
 	return [
 		t,
@@ -379,12 +395,12 @@ function he(e) {
 		o
 	];
 }
-function ge(e, t) {
+function ve(e, t) {
 	t = I(t ?? 1, 0, 1);
 	let n = 255 * (1 - t);
 	return e.map((e) => Math.round(e * t + n));
 }
-function _e(e, t) {
+function ye(e, t) {
 	let n = e[0] / 255, r = e[1] / 255, i = e[2] / 255, a = Math.max(n, r, i), o = Math.min(n, r, i), s = (a + o) / 2;
 	if (a === o) t[0] = t[1] = 0;
 	else {
@@ -401,7 +417,7 @@ function _e(e, t) {
 	}
 	t[2] = s;
 }
-function ve(e, t) {
+function be(e, t) {
 	let n = e[0], r = e[1], i = e[2], a = (1 - Math.abs(2 * i - 1)) * r, o = a * (1 - Math.abs(n / 60 % 2 - 1)), s = i - a / 2;
 	switch (Math.floor(n / 60)) {
 		case 0:
@@ -423,59 +439,59 @@ function ve(e, t) {
 		case 6: t[0] = a + s, t[1] = s, t[2] = o + s;
 	}
 }
-function ye(e) {
+function xe(e) {
 	return e <= .03928 ? e / 12.92 : ((e + .055) / 1.055) ** 2.4;
 }
-function be(e, t, n) {
-	ve(e, n), n.map(ye);
+function Se(e, t, n) {
+	be(e, n), n.map(xe);
 	let r = .2126 * n[0] + .7152 * n[1] + .0722 * n[2];
-	ve(t, n), n.map(ye);
+	be(t, n), n.map(xe);
 	let i = .2126 * n[0] + .7152 * n[1] + .0722 * n[2];
 	return r > i ? (r + .05) / (i + .05) : (i + .05) / (r + .05);
 }
-function xe(e, t) {
-	let n = e[0] + e[1] * 256 + e[2] * 65536 + t[0] * 16777216 + t[1] * 4294967296 + t[2] * 1099511627776, r = Cn.get(n);
+function Ce(e, t) {
+	let n = e[0] + e[1] * 256 + e[2] * 65536 + t[0] * 16777216 + t[1] * 4294967296 + t[2] * 1099511627776, r = Tn.get(n);
 	if (r) return r;
 	let i = /* @__PURE__ */ new Float32Array(9), a = i.subarray(0, 3), o = i.subarray(3, 6);
-	_e(e, o);
+	ye(e, o);
 	let s = i.subarray(6, 9);
-	_e(t, s);
+	ye(t, s);
 	let c = s[2] < .5, l = c ? 12 : 4.5;
-	if (o[2] = c ? Math.sqrt(o[2]) : 1 - Math.sqrt(1 - o[2]), be(o, s, a) < l) {
+	if (o[2] = c ? Math.sqrt(o[2]) : 1 - Math.sqrt(1 - o[2]), Se(o, s, a) < l) {
 		let e, t;
 		for (c ? (e = o[2], t = 1) : (e = 0, t = o[2]); t - e > .005;) {
 			let n = o[2] = (e + t) / 2;
-			c === be(o, s, a) < l ? e = n : t = n;
+			c === Se(o, s, a) < l ? e = n : t = n;
 		}
 		o[2] = c ? t : e;
 	}
-	return ve(o, a), r = K.makeHexColor(Math.round(a[0] * 255), Math.round(a[1] * 255), Math.round(a[2] * 255)), Cn.set(n, r), r;
+	return be(o, a), r = K.makeHexColor(Math.round(a[0] * 255), Math.round(a[1] * 255), Math.round(a[2] * 255)), Tn.set(n, r), r;
 }
-function Se(e) {
+function we(e) {
 	let t = new Path2D();
 	if (!e) return t;
 	for (let n = 0, r = e.length; n < r;) switch (e[n++]) {
-		case rn.moveTo:
+		case on.moveTo:
 			t.moveTo(e[n++], e[n++]);
 			break;
-		case rn.lineTo:
+		case on.lineTo:
 			t.lineTo(e[n++], e[n++]);
 			break;
-		case rn.curveTo:
+		case on.curveTo:
 			t.bezierCurveTo(e[n++], e[n++], e[n++], e[n++], e[n++], e[n++]);
 			break;
-		case rn.quadraticCurveTo:
+		case on.quadraticCurveTo:
 			t.quadraticCurveTo(e[n++], e[n++], e[n++], e[n++]);
 			break;
-		case rn.closePath:
+		case on.closePath:
 			t.closePath();
 			break;
-		default: A(`Unrecognized drawing path operator: ${e[n - 1]}`);
+		default: j(`Unrecognized drawing path operator: ${e[n - 1]}`);
 	}
 	return t;
 }
-async function Ce(e, t = "text") {
-	if (Oe(e, document.baseURI)) {
+async function Te(e, t = "text") {
+	if (Ae(e, document.baseURI)) {
 		let n = await fetch(e);
 		if (!n.ok) throw Error(n.statusText);
 		switch (t) {
@@ -507,20 +523,20 @@ async function Ce(e, t = "text") {
 		}, i.send(null);
 	});
 }
-function we(e) {
+function Ee(e) {
 	let t = e.length, n = 0;
 	for (; n < t && e[n].trim() === "";) n++;
 	return e.substring(n, n + 5).toLowerCase() === "data:";
 }
-function Te(e) {
+function De(e) {
 	return typeof e == "string" && /\.pdf$/i.test(e);
 }
-function Ee(e) {
-	return [e] = e.split(/[#?]/, 1), se(e);
+function Oe(e) {
+	return [e] = e.split(/[#?]/, 1), P(e);
 }
-function De(e, t = "document.pdf") {
+function ke(e, t = "document.pdf") {
 	if (typeof e != "string") return t;
-	if (we(e)) return A("getPdfFilenameFromUrl: ignore \"data:\"-URL for performance reasons."), t;
+	if (Ee(e)) return j("getPdfFilenameFromUrl: ignore \"data:\"-URL for performance reasons."), t;
 	let n = ((e) => {
 		try {
 			return new URL(e);
@@ -540,11 +556,11 @@ function De(e, t = "document.pdf") {
 	let r = (e) => {
 		try {
 			let t = decodeURIComponent(e);
-			return t.includes("/") && (t = se(t), t.length === 4 && i.test(t)) ? e : t;
+			return t.includes("/") && (t = P(t), t.length === 4 && i.test(t)) ? e : t;
 		} catch {
 			return e;
 		}
-	}, i = /\.pdf$/i, a = se(n.pathname);
+	}, i = /\.pdf$/i, a = P(n.pathname);
 	if (i.test(a)) return r(a);
 	if (n.searchParams.size > 0) {
 		let e = (e) => [...e].findLast((e) => i.test(e)), t = e(n.searchParams.values()) ?? e(n.searchParams.keys());
@@ -561,34 +577,34 @@ function De(e, t = "document.pdf") {
 	}
 	return t;
 }
-function Oe(e, t) {
+function Ae(e, t) {
 	let n = t ? URL.parse(e, t) : URL.parse(e);
 	return /https?:/.test(n?.protocol ?? "");
 }
-function ke(e) {
+function je(e) {
 	e.preventDefault();
 }
 function R(e) {
 	e.preventDefault(), e.stopPropagation();
 }
-function Ae(e) {
+function Me(e) {
 	let t = document.createElement("span");
 	t.style.visibility = "hidden", t.style.colorScheme = "only light", document.body.append(t);
 	for (let n of e.keys()) {
 		t.style.color = n;
 		let r = window.getComputedStyle(t).color;
-		e.set(n, me(r));
+		e.set(n, ge(r));
 	}
 	t.remove();
 }
-function je(e, t, n = !1, r = !0) {
-	if (t instanceof wn) {
+function Ne(e, t, n = !1, r = !0) {
+	if (t instanceof En) {
 		let { pageWidth: r, pageHeight: i } = t.rawDims, { style: a } = e, o = `round(down, var(--total-scale-factor) * ${r}px, var(--scale-round-x))`, s = `round(down, var(--total-scale-factor) * ${i}px, var(--scale-round-y))`;
 		!n || t.rotation % 180 == 0 ? (a.width = o, a.height = s) : (a.width = s, a.height = o);
 	}
 	r && e.setAttribute("data-main-rotation", t.rotation);
 }
-function Me({ html: e, dir: t, className: n }, r) {
+function Pe({ html: e, dir: t, className: n }, r) {
 	let i = document.createDocumentFragment();
 	if (typeof e == "string") {
 		let n = document.createElement("p");
@@ -599,26 +615,26 @@ function Me({ html: e, dir: t, className: n }, r) {
 			n.append(document.createTextNode(i)), e < t - 1 && n.append(document.createElement("br"));
 		}
 		i.append(n);
-	} else On.render({
+	} else An.render({
 		xfaHtml: e,
 		div: i,
 		intent: "richText"
 	});
 	i.firstElementChild.classList.add("richText", n), r.append(i);
 }
-function Ne(e, t, n) {
+function Fe(e, t, n) {
 	for (let r of n) t.addEventListener(r, e[r].bind(e));
 }
-function Pe(e) {
+function Ie(e) {
 	e.preventDefault();
 }
-function Fe(e) {
+function Le(e) {
 	return e.cancelable ? (R(e), !0) : (e.stopPropagation(), !1);
 }
-function Ie(e) {
+function Re(e) {
 	if (e instanceof URL) return e;
 	if (typeof e == "string") {
-		if (Wt) {
+		if (Kt) {
 			if (/^[a-z][a-z0-9\-+.]+:/i.test(e)) return new URL(e);
 			let t = process.getBuiltinModule("url");
 			return new URL(t.pathToFileURL(e));
@@ -628,75 +644,75 @@ function Ie(e) {
 	}
 	throw Error("Invalid PDF url data: either string or URL-object is expected in the url property.");
 }
-function Le(e) {
-	if (Wt && typeof Buffer < "u" && e instanceof Buffer) throw Error("Please provide binary data as `Uint8Array`, rather than `Buffer`.");
+function ze(e) {
+	if (Kt && typeof Buffer < "u" && e instanceof Buffer) throw Error("Please provide binary data as `Uint8Array`, rather than `Buffer`.");
 	if (e instanceof Uint8Array && e.byteLength === e.buffer.byteLength) return e;
-	if (typeof e == "string") return ce(e);
+	if (typeof e == "string") return ue(e);
 	if (e instanceof ArrayBuffer || ArrayBuffer.isView(e) || typeof e == "object" && !isNaN(e?.length)) return new Uint8Array(e);
 	throw Error("Invalid PDF binary data: either TypedArray, string, or array-like object is expected in the data property.");
 }
-function Re(e) {
+function Be(e) {
 	if (typeof e != "string") return null;
 	if (e.endsWith("/")) return e;
 	throw Error(`Invalid factory url: "${e}" must include trailing slash.`);
 }
-function ze(e, t) {
+function Ve(e, t) {
 	let n = URL.parse(e);
 	if (!n?.origin || n.origin === "null") return !1;
 	let r = new URL(t, n);
 	return n.origin === r.origin;
 }
-function Be(e) {
-	if (!ze(window.location, e)) {
+function He(e) {
+	if (!Ve(window.location, e)) {
 		let t = `await import("${new URL(e, window.location).href}");`;
 		return URL.createObjectURL(new Blob([t], { type: "text/javascript" }));
 	}
 	return e;
 }
-function Ve() {
-	return sr.init();
-}
-function He() {
-	return sr.isReady;
-}
 function Ue() {
-	sr.loadMeshShader();
+	return lr.init();
 }
-function We(e, t, n, r, i, a, o, s) {
-	return sr.draw(e, t, n, r, i, a, o, s);
+function We() {
+	return lr.isReady;
 }
-function Ge() {}
+function Ge() {
+	lr.loadMeshShader();
+}
+function Ke(e, t, n, r, i, a, o, s) {
+	return lr.draw(e, t, n, r, i, a, o, s);
+}
+function qe() {}
 function z(e) {
-	if (e instanceof pn || e instanceof un || e instanceof cn || e instanceof dn || e instanceof ln) return e;
-	if (typeof e != "object" || !e) return new ln(String(e), String(e));
+	if (e instanceof hn || e instanceof fn || e instanceof un || e instanceof pn || e instanceof dn) return e;
+	if (typeof e != "object" || !e) return new dn(String(e), String(e));
 	switch (e.name) {
-		case "AbortException": return new pn(e.message);
-		case "InvalidPDFException": return new un(e.message);
-		case "PasswordException": return new cn(e.message, e.code);
-		case "ResponseException": return new dn(e.message, e.status, e.missing);
-		case "UnknownErrorException": return new ln(e.message, e.details);
+		case "AbortException": return new hn(e.message);
+		case "InvalidPDFException": return new fn(e.message);
+		case "PasswordException": return new un(e.message, e.code);
+		case "ResponseException": return new pn(e.message, e.status, e.missing);
+		case "UnknownErrorException": return new dn(e.message, e.details);
 	}
-	return new ln(e.message, e.toString());
+	return new dn(e.message, e.toString());
 }
-async function Ke(e) {
+async function Je(e) {
 	let t = await process.getBuiltinModule("fs/promises").readFile(e);
 	return new Uint8Array(t);
 }
-function qe(e, t, n, r, i, a) {
+function Ye(e, t, n, r, i, a) {
 	e[t * 4 + 0] = Math.min(e[t * 4 + 0], n), e[t * 4 + 1] = Math.min(e[t * 4 + 1], r), e[t * 4 + 2] = Math.max(e[t * 4 + 2], i), e[t * 4 + 3] = Math.max(e[t * 4 + 3], a);
 }
-function Je(e, t, n, r, i) {
+function Xe(e, t, n, r, i) {
 	let a;
 	e ? (e < 0 && (a = i[0], i[0] = i[2], i[2] = a), i[0] *= e, i[2] *= e, t < 0 && (a = i[1], i[1] = i[3], i[3] = a), i[1] *= t, i[3] *= t) : i.fill(0), i[0] += n, i[1] += r, i[2] += n, i[3] += r;
 }
-function Ye(e, t, { recordOperations: n = !1, recordImages: r = !1, recordDebugMetadata: i = !1 }) {
-	let a = n || r ? new Cr(e, t) : null;
+function Ze(e, t, { recordOperations: n = !1, recordImages: r = !1, recordDebugMetadata: i = !1 }) {
+	let a = n || r ? new Tr(e, t) : null;
 	return {
-		dependencyTracker: n ? new wr(a, i) : a,
-		imagesTracker: r ? new Dr(e) : null
+		dependencyTracker: n ? new Er(a, i) : a,
+		imagesTracker: r ? new kr(e) : null
 	};
 }
-function Xe({ src: e, srcPos: t = 0, dest: n, width: r, height: i, nonBlackColor: a = 4294967295, inverseDecode: o = !1 }) {
+function Qe({ src: e, srcPos: t = 0, dest: n, width: r, height: i, nonBlackColor: a = 4294967295, inverseDecode: o = !1 }) {
 	let s = G.isLittleEndian ? 4278190080 : 255, [c, l] = o ? [a, s] : [s, a], u = r >> 3, d = r & 7, f = c ^ l, p = e.length;
 	n = new Uint32Array(n.buffer);
 	let m = 0;
@@ -714,7 +730,7 @@ function Xe({ src: e, srcPos: t = 0, dest: n, width: r, height: i, nonBlackColor
 		destPos: m
 	};
 }
-function Ze({ src: e, srcPos: t = 0, dest: n, destPos: r = 0, width: i, height: a }) {
+function $e({ src: e, srcPos: t = 0, dest: n, destPos: r = 0, width: i, height: a }) {
 	let o = 0, s = i * a * 3, c = e.byteOffset + t, l = c % 4 == 0 ? Math.floor(I(e.length - t, 0, s) / 4) : 0, u = l > 0 ? new Uint32Array(e.buffer, c, l) : null, d = G.isLittleEndian ? 4278190080 : 255;
 	if (G.isLittleEndian) {
 		for (; o < l - 2; o += 3, r += 4) {
@@ -734,40 +750,40 @@ function Ze({ src: e, srcPos: t = 0, dest: n, destPos: r = 0, width: i, height: 
 		destPos: r
 	};
 }
-function Qe(e, t) {
+function et(e, t) {
 	if (!t) return;
 	let n = t[2] - t[0], r = t[3] - t[1], i = new Path2D();
 	i.rect(t[0], t[1], n, r), e.clip(i);
 }
-function $e(e, t, n, r, i, a, o, s) {
+function tt(e, t, n, r, i, a, o, s) {
 	let c = t.coords, l = t.colors, u = e.data, d = e.width * 4, f;
 	c[n * 2 + 1] > c[r * 2 + 1] && (f = n, n = r, r = f, f = a, a = o, o = f), c[r * 2 + 1] > c[i * 2 + 1] && (f = r, r = i, i = f, f = o, o = s, s = f), c[n * 2 + 1] > c[r * 2 + 1] && (f = n, n = r, r = f, f = a, a = o, o = f);
 	let p = (c[n * 2] + t.offsetX) * t.scaleX, m = (c[n * 2 + 1] + t.offsetY) * t.scaleY, h = (c[r * 2] + t.offsetX) * t.scaleX, g = (c[r * 2 + 1] + t.offsetY) * t.scaleY, _ = (c[i * 2] + t.offsetX) * t.scaleX, v = (c[i * 2 + 1] + t.offsetY) * t.scaleY;
 	if (m >= v) return;
-	let y = l[a * 4], b = l[a * 4 + 1], x = l[a * 4 + 2], S = l[o * 4], C = l[o * 4 + 1], w = l[o * 4 + 2], T = l[s * 4], E = l[s * 4 + 1], D = l[s * 4 + 2], O = Math.round(m), ee = Math.round(v), te, ne, re, k, ie, A, j, M;
-	for (let e = O; e <= ee; e++) {
+	let y = l[a * 4], b = l[a * 4 + 1], x = l[a * 4 + 2], S = l[o * 4], C = l[o * 4 + 1], w = l[o * 4 + 2], T = l[s * 4], E = l[s * 4 + 1], D = l[s * 4 + 2], O = Math.round(m), k = Math.round(v), ee, te, ne, re, ie, A, ae, j;
+	for (let e = O; e <= k; e++) {
 		if (e < g) {
 			let t = e < m ? 0 : (m - e) / (m - g);
-			te = p - (p - h) * t, ne = y - (y - S) * t, re = b - (b - C) * t, k = x - (x - w) * t;
+			ee = p - (p - h) * t, te = y - (y - S) * t, ne = b - (b - C) * t, re = x - (x - w) * t;
 		} else {
 			let t;
-			t = e > v ? 1 : g === v ? 0 : (g - e) / (g - v), te = h - (h - _) * t, ne = S - (S - T) * t, re = C - (C - E) * t, k = w - (w - D) * t;
+			t = e > v ? 1 : g === v ? 0 : (g - e) / (g - v), ee = h - (h - _) * t, te = S - (S - T) * t, ne = C - (C - E) * t, re = w - (w - D) * t;
 		}
 		let t;
-		t = e < m ? 0 : e > v ? 1 : (m - e) / (m - v), ie = p - (p - _) * t, A = y - (y - T) * t, j = b - (b - E) * t, M = x - (x - D) * t;
-		let n = Math.round(Math.min(te, ie)), r = Math.round(Math.max(te, ie)), i = d * e + n * 4;
-		for (let e = n; e <= r; e++) t = (te - e) / (te - ie), t < 0 ? t = 0 : t > 1 && (t = 1), u[i++] = ne - (ne - A) * t | 0, u[i++] = re - (re - j) * t | 0, u[i++] = k - (k - M) * t | 0, u[i++] = 255;
+		t = e < m ? 0 : e > v ? 1 : (m - e) / (m - v), ie = p - (p - _) * t, A = y - (y - T) * t, ae = b - (b - E) * t, j = x - (x - D) * t;
+		let n = Math.round(Math.min(ee, ie)), r = Math.round(Math.max(ee, ie)), i = d * e + n * 4;
+		for (let e = n; e <= r; e++) t = (ee - e) / (ee - ie), t < 0 ? t = 0 : t > 1 && (t = 1), u[i++] = te - (te - A) * t | 0, u[i++] = ne - (ne - ae) * t | 0, u[i++] = re - (re - j) * t | 0, u[i++] = 255;
 	}
 }
-function et(e) {
+function nt(e) {
 	switch (e[0]) {
-		case "RadialAxial": return new kr(e);
-		case "Mesh": return new Ar(e);
-		case "Dummy": return new jr();
+		case "RadialAxial": return new jr(e);
+		case "Mesh": return new Mr(e);
+		case "Dummy": return new Nr();
 	}
 	throw Error(`Unknown IR type: ${e[0]}`);
 }
-function tt(e, t) {
+function rt(e, t) {
 	if (e._removeMirroring) throw Error("Context is already forwarding operations.");
 	let n = /* @__PURE__ */ new Map();
 	for (let r of [
@@ -802,7 +818,7 @@ function tt(e, t) {
 		delete e._removeMirroring;
 	};
 }
-function nt(e, t, n, r, i, a, o, s, c, l) {
+function it(e, t, n, r, i, a, o, s, c, l) {
 	let [u, d, f, p, m, h] = L(e);
 	if (d === 0 && f === 0) {
 		let g = o * u + m, _ = Math.round(g), v = s * p + h, y = Math.round(v), b = (o + c) * u + m, x = Math.abs(Math.round(b) - _) || 1, S = (s + l) * p + h, C = Math.abs(Math.round(S) - y) || 1;
@@ -816,20 +832,20 @@ function nt(e, t, n, r, i, a, o, s, c, l) {
 	let g = Math.hypot(u, d), _ = Math.hypot(f, p);
 	return [g * c, _ * l];
 }
-function rt(e, t) {
+function at(e, t) {
 	let { width: n, height: r, kind: i } = t, a = r % Z, o = (r - a) / Z, s = a === 0 ? o : o + 1, c = e.createImageData(n, Z), l = 0, u = t.data, d = c.data, f;
-	if (i === $t.GRAYSCALE_1BPP) for (f = 0; f < s; f++) ({srcPos: l} = Xe({
+	if (i === tn.GRAYSCALE_1BPP) for (f = 0; f < s; f++) ({srcPos: l} = Qe({
 		src: u,
 		srcPos: l,
 		dest: d,
 		width: n,
 		height: f < o ? Z : a
 	})), e.putImageData(c, 0, f * Z);
-	else if (i === $t.RGBA_32BPP) {
+	else if (i === tn.RGBA_32BPP) {
 		let t = 0, r = n * Z * 4;
 		for (f = 0; f < o; f++) d.set(u.subarray(l, l + r)), l += r, e.putImageData(c, 0, t), t += Z;
 		f < s && (r = n * a * 4, d.set(u.subarray(l, l + r)), e.putImageData(c, 0, t));
-	} else if (i === $t.RGB_24BPP) for (f = 0; f < s; f++) ({srcPos: l} = Ze({
+	} else if (i === tn.RGB_24BPP) for (f = 0; f < s; f++) ({srcPos: l} = $e({
 		src: u,
 		srcPos: l,
 		dest: new Uint32Array(d.buffer),
@@ -838,13 +854,13 @@ function rt(e, t) {
 	})), e.putImageData(c, 0, f * Z);
 	else throw Error(`bad image kind: ${i}`);
 }
-function it(e, t) {
+function ot(e, t) {
 	if (t.bitmap) {
 		e.drawImage(t.bitmap, 0, 0);
 		return;
 	}
 	let { width: n, height: r } = t, i = r % Z, a = (r - i) / Z, o = i === 0 ? a : a + 1, s = e.createImageData(n, Z), c = 0, l = t.data, u = s.data;
-	for (let t = 0; t < o; t++) ({srcPos: c} = Xe({
+	for (let t = 0; t < o; t++) ({srcPos: c} = Qe({
 		src: l,
 		srcPos: c,
 		dest: u,
@@ -853,7 +869,7 @@ function it(e, t) {
 		nonBlackColor: 0
 	})), e.putImageData(s, 0, t * Z);
 }
-function at(e, t) {
+function st(e, t) {
 	for (let n of [
 		"strokeStyle",
 		"fillStyle",
@@ -869,40 +885,40 @@ function at(e, t) {
 	]) e[n] !== void 0 && (t[n] = e[n]);
 	e.setLineDash !== void 0 && (t.setLineDash(e.getLineDash()), t.lineDashOffset = e.lineDashOffset);
 }
-function ot(e, t) {
+function ct(e, t) {
 	e.setAttribute?.("data-canvas-name", t), e._pdfjsCanvasName = t;
 }
-function st(e) {
+function lt(e) {
 	return e._pdfjsCanvasName ?? null;
 }
-function ct(e) {
+function ut(e) {
 	e.strokeStyle = e.fillStyle = "#000000", e.fillRule = "nonzero", e.globalAlpha = 1, e.lineWidth = 1, e.lineCap = "butt", e.lineJoin = "miter", e.miterLimit = 10, e.globalCompositeOperation = "source-over", e.font = "10px sans-serif", e.setLineDash !== void 0 && (e.setLineDash([]), e.lineDashOffset = 0);
 	let { filter: t } = e;
 	t !== "none" && t !== "" && (e.filter = "none");
 }
-function lt(e, t, n) {
+function dt(e, t, n) {
 	if (t) return !0;
-	K.singularValueDecompose2dScale(e, Rr);
-	let r = Math.fround(n * bn.PDF_TO_CSS_UNITS);
-	return Rr[0] <= r && Rr[1] <= r;
+	K.singularValueDecompose2dScale(e, Br);
+	let r = Math.fround(n * Sn.PDF_TO_CSS_UNITS);
+	return Br[0] <= r && Br[1] <= r;
 }
-function ut(e, t, n) {
+function ft(e, t, n) {
 	return Math.round(n * e + (1 - n) * t);
 }
-function dt(e) {
+function pt(e) {
 	let t = e[0];
 	if (e.length < 2 || t !== "\"" && t !== "'" || e.at(-1) !== t) return !1;
 	let n = e.length - 1;
 	for (let r = 1; r < n; r++) {
 		let i = e[r];
-		if (i === t || Jr.test(i) || i === "\\" && (++r >= n || Jr.test(e[r]))) return !1;
+		if (i === t || Xr.test(i) || i === "\\" && (++r >= n || Xr.test(e[r]))) return !1;
 	}
 	return !0;
 }
-function ft(e) {
-	return dt(e) ? e : `"${e.replaceAll(/["\\\p{Cc}]/gu, (e) => e === "\"" || e === "\\" ? `\\${e}` : `\\${e.codePointAt(0).toString(16)} `)}"`;
+function mt(e) {
+	return pt(e) ? e : `"${e.replaceAll(/["\\\p{Cc}]/gu, (e) => e === "\"" || e === "\\" ? `\\${e}` : `\\${e.codePointAt(0).toString(16)} `)}"`;
 }
-function pt(e) {
+function ht(e) {
 	let t = !0, n = r("filename\\*", "i").exec(e);
 	if (n) {
 		n = n[1];
@@ -922,7 +938,7 @@ function pt(e) {
 		if (e) {
 			if (!/^[\x00-\xFF]+$/.test(n)) return n;
 			try {
-				let r = new TextDecoder(e, { fatal: !0 }), i = ce(n);
+				let r = new TextDecoder(e, { fatal: !0 }), i = ue(n);
 				n = r.decode(i), t = !1;
 			} catch {}
 		}
@@ -974,7 +990,7 @@ function pt(e) {
 	}
 	return "";
 }
-function mt(e, t) {
+function gt(e, t) {
 	let n = new Headers();
 	if (!e || !t || typeof t != "object") return n;
 	for (let e in t) {
@@ -983,39 +999,39 @@ function mt(e, t) {
 	}
 	return n;
 }
-function ht(e) {
+function _t(e) {
 	let t = e.length;
 	for (; t > 0 && e[t - 1] !== " " && /\s/.test(e[t - 1]);) t--;
 	return e.slice(0, t);
 }
-function gt(e) {
+function vt(e) {
 	return URL.parse(e)?.origin ?? null;
 }
-function _t({ responseHeaders: e, isHttp: t, rangeChunkSize: n, disableRange: r }) {
+function yt({ responseHeaders: e, isHttp: t, rangeChunkSize: n, disableRange: r }) {
 	let i = {
 		contentLength: 0,
 		isRangeSupported: !1
 	}, a = parseInt(e.get("Content-Length"), 10);
 	return !Number.isInteger(a) || (i.contentLength = a, a <= 2 * n) || r || !t || e.get("Accept-Ranges") !== "bytes" || (e.get("Content-Encoding") || "identity") === "identity" && (i.isRangeSupported = !0), i;
 }
-function vt(e) {
+function bt(e) {
 	let t = e.get("Content-Disposition");
 	if (t) {
-		let e = pt(t);
+		let e = ht(t);
 		if (e.includes("%")) try {
 			e = decodeURIComponent(e);
 		} catch {}
-		if (Te(e)) return e;
+		if (De(e)) return e;
 	}
 	return null;
 }
-function yt(e, t) {
-	return new dn(`Unexpected server response (${e}) while retrieving PDF "${t.href}".`, e, e === 404 || e === 0 && t.protocol === "file:");
+function xt(e, t) {
+	return new pn(`Unexpected server response (${e}) while retrieving PDF "${t.href}".`, e, e === 404 || e === 0 && t.protocol === "file:");
 }
-function bt(e, t) {
+function St(e, t) {
 	if (e !== t) throw Error(`Expected range response-origin "${e}" to match "${t}".`);
 }
-function xt(e, t, n, r) {
+function Ct(e, t, n, r) {
 	return fetch(e, {
 		method: "GET",
 		headers: t,
@@ -1025,83 +1041,83 @@ function xt(e, t, n, r) {
 		redirect: "follow"
 	});
 }
-function St(e, t) {
-	if (e !== 200 && e !== 206) throw yt(e, t);
+function wt(e, t) {
+	if (e !== 200 && e !== 206) throw xt(e, t);
 }
-function Ct(e) {
+function Tt(e) {
 	if (e instanceof Uint8Array) return e.buffer;
 	if (e instanceof ArrayBuffer) return e;
 	throw Error(`getArrayBuffer - unexpected data: ${e}`);
 }
-function wt(e) {
+function Et(e) {
 	return e instanceof Uint8Array && e.byteLength === e.buffer.byteLength ? e.buffer : new Uint8Array(e).buffer;
 }
-function Tt() {
+function Dt() {
 	for (let e of this._requests) e.resolve({
 		value: void 0,
 		done: !0
 	});
 	this._requests.length = 0;
 }
-function Et(e) {
-	return typeof e == "string" ? ce(e).buffer : e;
+function Ot(e) {
+	return typeof e == "string" ? ue(e).buffer : e;
 }
-function Dt(e, t = null) {
+function kt(e, t = null) {
 	let n = process.getBuiltinModule("fs"), { Readable: r } = process.getBuiltinModule("stream"), i = n.createReadStream(e, t);
 	return r.toWeb(i);
 }
-function Ot(e) {
-	return Oe(e) ? ei : Wt ? di : ci;
+function At(e) {
+	return Ae(e) ? ni : Kt ? pi : ui;
 }
-function kt(e, t, n, r = 0) {
-	let { decoder: i } = bi;
+function jt(e, t, n, r = 0) {
+	let { decoder: i } = Si;
 	for (let e = 0; e < n; e++) r += t.getUint32(r) + 4;
 	let a = t.getUint32(r);
 	return i.decode(new Uint8Array(e, r + 4, a));
 }
-function At({ bitmap: e, annotationBitmaps: t }) {
+function Mt({ bitmap: e, annotationBitmaps: t }) {
 	if (e?.close(), t) for (let [, , e] of t) e.close();
 }
-function jt(e = {}) {
-	let t = new Vi(), { docId: n } = t, r = e.url ? Ie(e.url) : null, i = e.data ? Le(e.data) : null, a = e.httpHeaders || null, o = e.withCredentials === !0, s = e.password ?? null, c = e.range instanceof Hi ? e.range : null, l = Number.isInteger(e.rangeChunkSize) && e.rangeChunkSize > 0 ? e.rangeChunkSize : 2 ** 16, u = e.worker instanceof Gi ? e.worker : null, d = e.verbosity, f = typeof e.docBaseUrl == "string" && !we(e.docBaseUrl) ? e.docBaseUrl : null, p = Re(e.cMapUrl), m = e.cMapPacked !== !1, h = Re(e.iccUrl), g = Re(e.standardFontDataUrl), _ = Re(e.wasmUrl), v = e.stopAtErrors !== !0, y = Number.isInteger(e.maxImageSize) && e.maxImageSize > -1 ? e.maxImageSize : -1, b = typeof e.isOffscreenCanvasSupported == "boolean" ? e.isOffscreenCanvasSupported : !Wt, x = typeof e.isImageDecoderSupported == "boolean" ? e.isImageDecoderSupported : !Wt, S = Number.isInteger(e.canvasMaxAreaInBytes) ? e.canvasMaxAreaInBytes : -1, C = typeof e.disableFontFace == "boolean" ? e.disableFontFace : Wt, w = e.fontExtraProperties === !0, T = e.enableXfa === !0, E = e.ownerDocument || globalThis.document, D = e.disableRange === !0, O = e.disableStream === !0, ee = e.disableAutoFetch === !0, te = e.pdfBug === !0, ne = e.CanvasFactory || (Wt ? hr : Kr), k = e.FilterFactory || (Wt ? mr : qr), ie = e.BinaryDataFactory || (Wt ? gr : dr), j = e.enableHWA === !0, M = e.enableWebGPU === !0;
-	M && Ve();
-	let ae = e.useWasm !== !1, N = e.pagesMapper || new Ni(), oe = typeof e.useSystemFonts == "boolean" ? e.useSystemFonts : !Wt && !C, se = typeof e.useWorkerFetch == "boolean" ? e.useWorkerFetch : !!(ie === dr && p && m && g && _ && Oe(p, document.baseURI) && Oe(g, document.baseURI) && Oe(_, document.baseURI)), P = e.disableWorkerRendering === !0 || !b || E !== globalThis.document || !Ii.isAvailable;
-	re(d);
-	let F = {
-		canvasFactory: new ne({
+function Nt(e = {}) {
+	let t = new Ui(), { docId: n } = t, r = e.url ? Re(e.url) : null, i = e.data ? ze(e.data) : null, a = e.httpHeaders || null, o = e.withCredentials === !0, s = e.password ?? null, c = e.range instanceof Wi ? e.range : null, l = Number.isInteger(e.rangeChunkSize) && e.rangeChunkSize > 0 ? e.rangeChunkSize : 2 ** 16, u = e.worker instanceof qi ? e.worker : null, d = e.verbosity, f = typeof e.docBaseUrl == "string" && !Ee(e.docBaseUrl) ? e.docBaseUrl : null, p = Be(e.cMapUrl), m = e.cMapPacked !== !1, h = Be(e.iccUrl), g = Be(e.standardFontDataUrl), _ = Be(e.wasmUrl), v = e.stopAtErrors !== !0, y = Number.isInteger(e.maxImageSize) && e.maxImageSize > -1 ? e.maxImageSize : -1, b = typeof e.isOffscreenCanvasSupported == "boolean" ? e.isOffscreenCanvasSupported : !Kt, x = typeof e.isImageDecoderSupported == "boolean" ? e.isImageDecoderSupported : !Kt, S = Number.isInteger(e.canvasMaxAreaInBytes) ? e.canvasMaxAreaInBytes : -1, C = typeof e.disableFontFace == "boolean" ? e.disableFontFace : Kt, w = e.fontExtraProperties === !0, T = e.enableXfa === !0, E = e.ownerDocument || globalThis.document, D = e.disableRange === !0, O = e.disableStream === !0, k = e.disableAutoFetch === !0, ee = e.pdfBug === !0, te = e.CanvasFactory || (Kt ? _r : Jr), ne = e.FilterFactory || (Kt ? gr : Yr), re = e.BinaryDataFactory || (Kt ? vr : pr), A = e.enableHWA === !0, ae = e.enableWebGPU === !0;
+	ae && Ue();
+	let M = e.useWasm !== !1, N = e.pagesMapper || new Fi(), oe = typeof e.useSystemFonts == "boolean" ? e.useSystemFonts : !Kt && !C, se = typeof e.useWorkerFetch == "boolean" ? e.useWorkerFetch : !!(re === pr && p && m && g && _ && Ae(p, document.baseURI) && Ae(g, document.baseURI) && Ae(_, document.baseURI)), ce = e.disableWorkerRendering === !0 || !b || E !== globalThis.document || !Ri.isAvailable;
+	ie(d);
+	let P = {
+		canvasFactory: new te({
 			ownerDocument: E,
-			enableHWA: j
+			enableHWA: A
 		}),
-		filterFactory: new k({
+		filterFactory: new ne({
 			docId: n,
 			ownerDocument: E
 		}),
-		binaryDataFactory: se ? null : new ie({
+		binaryDataFactory: se ? null : new re({
 			cMapUrl: p,
 			standardFontDataUrl: g,
 			wasmUrl: _
 		})
 	};
-	if (u || (u = Gi.create({
+	if (u || (u = qi.create({
 		verbosity: d,
-		port: mi.workerPort
-	}), t._worker = u), !P) {
-		let e = Ii.create({
+		port: gi.workerPort
+	}), t._worker = u), !ce) {
+		let e = Ri.create({
 			verbosity: d,
-			enableHWA: j,
-			enableWebGPU: M,
-			ports: mi.rendererPorts
+			enableHWA: A,
+			enableWebGPU: ae,
+			ports: gi.rendererPorts
 		});
 		e.promise.catch((t) => {
-			e.destroyed || (A(`Renderer worker disabled: ${t.message}`), e.destroy());
+			e.destroyed || (j(`Renderer worker disabled: ${t.message}`), e.destroy());
 		}), t._rendererWorker = e;
 	}
-	let ce = {
+	let F = {
 		docId: n,
 		apiVersion: "6.5.438",
 		data: i,
 		password: s,
-		disableAutoFetch: ee,
+		disableAutoFetch: k,
 		rangeChunkSize: l,
 		docBaseUrl: f,
 		enableXfa: T,
@@ -1114,7 +1130,7 @@ function jt(e = {}) {
 			canvasMaxAreaInBytes: S,
 			fontExtraProperties: w,
 			useSystemFonts: oe,
-			useWasm: ae,
+			useWasm: M,
 			useWorkerFetch: se,
 			cMapUrl: p,
 			cMapPacked: m,
@@ -1124,24 +1140,24 @@ function jt(e = {}) {
 		}
 	}, le = {
 		ownerDocument: E,
-		pdfBug: te,
+		pdfBug: ee,
 		styleElement: null,
 		rendererWorker: t._rendererWorker,
-		enableWebGPU: M,
+		enableWebGPU: ae,
 		loadingParams: {
-			disableAutoFetch: ee,
+			disableAutoFetch: k,
 			enableXfa: T
 		}
 	};
 	return u.promise.then(function() {
 		if (u.destroyed) throw Error("Worker was destroyed");
-		let e = u.messageHandler.sendWithPromise("GetDocRequest", ce, i ? [i.buffer] : null), s;
-		if (!i) if (c) s = new ri({
+		let e = u.messageHandler.sendWithPromise("GetDocRequest", F, i ? [i.buffer] : null), s;
+		if (!i) if (c) s = new ai({
 			pdfDataRangeTransport: c,
 			disableRange: D,
 			disableStream: O
 		});
-		else if (r) s = new (Ot(r))({
+		else if (r) s = new (At(r))({
 			url: r,
 			httpHeaders: a,
 			withCredentials: o,
@@ -1152,19 +1168,19 @@ function jt(e = {}) {
 		else throw Error("getDocument - expected either `data`, `range`, or `url` parameter.");
 		return e.then((e) => {
 			if (u.destroyed) throw Error("Worker was destroyed");
-			let r = new lr(n, e, u.port), i = new Ki(r, t, s, le, F, N);
+			let r = new dr(n, e, u.port), i = new Ji(r, t, s, le, P, N);
 			if (t._transport = i, t.destroyed) throw Error("Loading aborted");
 			r.send("Ready", null);
 		});
 	}).catch(t._capability.reject).finally(t._setupCapability.resolve), t;
 }
-function Mt(e) {
+function Pt(e) {
 	return Math.floor(I(e, 0, 1) * 255).toString(16).padStart(2, "0");
 }
-function Nt(e) {
+function Ft(e) {
 	return I(e, 0, 1) * 255;
 }
-function Pt(e) {
+function It(e) {
 	return {
 		bbox: e.box,
 		root: { viewBox: "0 0 1 1" },
@@ -1175,7 +1191,7 @@ function Pt(e) {
 		path: { d: e.toSVGPath() }
 	};
 }
-function Ft(e, t) {
+function Lt(e, t) {
 	let { focusOutline: n } = e;
 	return {
 		bbox: $._rotateBox(n.box, t),
@@ -1187,31 +1203,31 @@ function Ft(e, t) {
 		path: { d: n.toSVGPath() }
 	};
 }
-function It(e, t) {
+function Rt(e, t) {
 	return `${$.svgRound(e[t])} ${$.svgRound(e[t + 1])}`;
 }
-function Lt(e, t, n) {
-	for (let r = n, i = t.length; r < i; r += 6) e.push(`C${It(t, r)} ${It(t, r + 2)} ${It(t, r + 4)}`);
-}
-function Rt(e) {
-	let t = `M${It(e, 4)}`;
-	if (e.length === 6) return `${t}Z`;
-	if (e.length === 12 && isNaN(e[6])) return `${t}L${It(e, 10)}`;
-	let n = [t];
-	return Lt(n, e, 6), n.join("");
-}
-function zt(e, t) {
-	return e === t ? 0 : e.compareDocumentPosition(t) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
+function zt(e, t, n) {
+	for (let r = n, i = t.length; r < i; r += 6) e.push(`C${Rt(t, r)} ${Rt(t, r + 2)} ${Rt(t, r + 4)}`);
 }
 function Bt(e) {
+	let t = `M${Rt(e, 4)}`;
+	if (e.length === 6) return `${t}Z`;
+	if (e.length === 12 && isNaN(e[6])) return `${t}L${Rt(e, 10)}`;
+	let n = [t];
+	return zt(n, e, 6), n.join("");
+}
+function Vt(e, t) {
+	return e === t ? 0 : e.compareDocumentPosition(t) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
+}
+function Ht(e) {
 	return e ? e.nodeType === Node.ELEMENT_NODE ? e.closest(".textLayer") : e.parentElement?.closest(".textLayer") || null : null;
 }
-function Vt(e, t, n, r) {
+function Ut(e, t, n, r) {
 	if (e === n) return t <= r;
 	let i = e.compareDocumentPosition(n);
 	return i & Node.DOCUMENT_POSITION_FOLLOWING ? !0 : i & Node.DOCUMENT_POSITION_PRECEDING ? !1 : null;
 }
-function Ht(e, t, n) {
+function Wt(e, t, n) {
 	if (e.nodeType !== Node.ELEMENT_NODE || !e.classList.contains("textLayer") || t !== e.childNodes.length) return {
 		container: e,
 		offset: t
@@ -1225,23 +1241,23 @@ function Ht(e, t, n) {
 		offset: r.childNodes.length
 	};
 }
-function Ut(e) {
+function Gt(e) {
 	return `${(e * 100).toFixed(2)}%`;
 }
-var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, on, sn, cn, ln, un, dn, fn, pn, G, K, mn, hn, gn, _n, vn, yn, bn, xn, Sn, Cn, wn, Tn, En, Dn, On, kn, An, jn, Mn, Nn, Pn, Fn, q, In, Ln, Rn, zn, Bn, Vn, Hn, Un, Wn, Gn, J, Kn, qn, Jn, Yn, Xn, Zn, Qn, $n, er, tr, nr, rr, ir, ar, or, sr, cr, Y, lr, ur, dr, fr, pr, mr, hr, gr, _r, vr, yr, br, xr, Sr, Cr, wr, Tr, Er, Dr, X, Or, kr, Ar, jr, Mr, Nr, Pr, Fr, Ir, Lr, Z, Rr, zr, Br, Vr, Hr, Ur, Wr, Gr, Kr, qr, Jr, Yr, Xr, Zr, Qr, $r, ei, ti, ni, ri, ii, ai, oi, si, ci, li, ui, di, fi, pi, mi, hi, gi, _i, vi, yi, bi, xi, Si, Ci, wi, Ti, Ei, Di, Oi, ki, Ai, ji, Mi, Ni, Pi, Fi, Ii, Li, Ri, zi, Bi, Vi, Hi, Ui, Wi, Gi, Ki, qi, Ji, Yi, Xi, Zi, Qi, $i, ea, ta, na, ra, ia, aa, Q, oa, sa, ca, la, ua, da, fa, pa, ma, ha, ga, _a, va, ya, ba, xa, Sa, Ca, wa, Ta, Ea, Da, Oa, ka, Aa, ja, Ma, Na, Pa, Fa, Ia, La, $, Ra, za, Ba, Va, Ha, Ua, Wa, Ga, Ka, qa, Ja, Ya, Xa, Za, Qa, $a, eo, to, no, ro, io, ao, oo, so, co, lo = T((() => {
-	Wt = typeof process == "object" && process + "" == "[object process]" && !process.versions.nw && !(process.versions.electron && process.type && process.type !== "browser"), Gt = [
+var Kt, qt, Jt, Yt, B, Xt, Zt, Qt, $t, V, H, en, U, tn, W, nn, rn, an, on, sn, cn, ln, un, dn, fn, pn, mn, hn, G, K, gn, _n, vn, yn, bn, xn, Sn, Cn, wn, Tn, En, Dn, On, kn, An, jn, Mn, Nn, Pn, Fn, In, Ln, q, Rn, zn, Bn, Vn, Hn, Un, Wn, Gn, Kn, qn, J, Jn, Yn, Xn, Zn, Qn, $n, er, tr, nr, rr, ir, ar, or, sr, cr, lr, ur, Y, dr, fr, pr, mr, hr, gr, _r, vr, yr, br, xr, Sr, Cr, wr, Tr, Er, Dr, Or, kr, X, Ar, jr, Mr, Nr, Pr, Fr, Ir, Lr, Rr, zr, Z, Br, Vr, Hr, Ur, Wr, Gr, Kr, qr, Jr, Yr, Xr, Zr, Qr, $r, ei, ti, ni, ri, ii, ai, oi, si, ci, li, ui, di, fi, pi, mi, hi, gi, _i, vi, yi, bi, xi, Si, Ci, wi, Ti, Ei, Di, Oi, ki, Ai, ji, Mi, Ni, Pi, Fi, Ii, Li, Ri, zi, Bi, Vi, Hi, Ui, Wi, Gi, Ki, qi, Ji, Yi, Xi, Zi, Qi, $i, ea, ta, na, ra, ia, aa, oa, sa, Q, ca, la, ua, da, fa, pa, ma, ha, ga, _a, va, ya, ba, xa, Sa, Ca, wa, Ta, Ea, Da, Oa, ka, Aa, ja, Ma, Na, Pa, Fa, Ia, La, Ra, za, $, Ba, Va, Ha, Ua, Wa, Ga, Ka, qa, Ja, Ya, Xa, Za, Qa, $a, eo, to, no, ro, io, ao, oo, so, co, lo, uo, fo = D((() => {
+	Kt = typeof process == "object" && process + "" == "[object process]" && !process.versions.nw && !(process.versions.electron && process.type && process.type !== "browser"), qt = [
 		Infinity,
 		Infinity,
 		-Infinity,
 		-Infinity
-	], Kt = new Float32Array(Gt), qt = [
+	], Jt = new Float32Array(qt), Yt = [
 		.001,
 		0,
 		0,
 		.001,
 		0,
 		0
-	], B = "http://www.w3.org/2000/svg", Jt = {
+	], B = "http://www.w3.org/2000/svg", Xt = {
 		ANY: 1,
 		DISPLAY: 2,
 		PRINT: 4,
@@ -1251,12 +1267,12 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		ANNOTATIONS_DISABLE: 64,
 		IS_EDITING: 128,
 		OPLIST: 256
-	}, Yt = {
+	}, Zt = {
 		DISABLE: 0,
 		ENABLE: 1,
 		ENABLE_FORMS: 2,
 		ENABLE_STORAGE: 3
-	}, Xt = "pdfjs_internal_id_", Zt = "pdfjs_internal_editor_", V = {
+	}, Qt = "pdfjs_internal_id_", $t = "pdfjs_internal_editor_", V = {
 		DISABLE: -1,
 		NONE: 0,
 		FREETEXT: 3,
@@ -1281,7 +1297,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		HIGHLIGHT_FREE: 33,
 		HIGHLIGHT_SHOW_ALL: 34,
 		DRAW_STEP: 41
-	}, Qt = {
+	}, en = {
 		PRINT: 4,
 		MODIFY_CONTENTS: 8,
 		COPY: 16,
@@ -1301,7 +1317,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		ADD_TO_PATH: 7,
 		FILL_STROKE_MASK: 3,
 		ADD_TO_PATH_FLAG: 4
-	}, $t = {
+	}, tn = {
 		GRAYSCALE_1BPP: 1,
 		RGB_24BPP: 2,
 		RGBA_32BPP: 3
@@ -1333,17 +1349,17 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		THREED: 25,
 		REDACT: 26,
 		RICHMEDIA: 27
-	}, en = {
+	}, nn = {
 		SOLID: 1,
 		DASHED: 2,
 		BEVELED: 3,
 		INSET: 4,
 		UNDERLINE: 5
-	}, tn = {
+	}, rn = {
 		ERRORS: 0,
 		WARNINGS: 1,
 		INFOS: 5
-	}, nn = {
+	}, an = {
 		dependency: 1,
 		setLineWidth: 2,
 		setLineCap: 3,
@@ -1435,41 +1451,41 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		setStrokeTransparent: 92,
 		setFillTransparent: 93,
 		rawFillPath: 94
-	}, rn = {
+	}, on = {
 		moveTo: 0,
 		lineTo: 1,
 		curveTo: 2,
 		quadraticCurveTo: 3,
 		closePath: 4
-	}, an = {
+	}, sn = {
 		NEED_PASSWORD: 1,
 		INCORRECT_PASSWORD: 2
-	}, on = tn.WARNINGS, sn = function() {
+	}, cn = rn.WARNINGS, ln = function() {
 		function e(e, t) {
 			this.message = e, this.name = t;
 		}
 		return e.prototype = /* @__PURE__ */ Error(), e.constructor = e, e;
-	}(), cn = class extends sn {
+	}(), un = class extends ln {
 		constructor(e, t) {
 			super(e, "PasswordException"), this.code = t;
 		}
-	}, ln = class extends sn {
+	}, dn = class extends ln {
 		constructor(e, t) {
 			super(e, "UnknownErrorException"), this.details = t;
 		}
-	}, un = class extends sn {
+	}, fn = class extends ln {
 		constructor(e) {
 			super(e, "InvalidPDFException");
 		}
-	}, dn = class extends sn {
+	}, pn = class extends ln {
 		constructor(e, t, n) {
 			super(e, "ResponseException"), this.status = t, this.missing = n;
 		}
-	}, fn = class extends sn {
+	}, mn = class extends ln {
 		constructor(e) {
 			super(e, "FormatError");
 		}
-	}, pn = class extends sn {
+	}, hn = class extends ln {
 		constructor(e) {
 			super(e, "AbortException");
 		}
@@ -1478,26 +1494,26 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			let e = /* @__PURE__ */ new Uint8Array(4);
 			e[0] = 1;
 			let t = new Uint32Array(e.buffer, 0, 1);
-			return P(this, "isLittleEndian", t[0] === 1);
+			return F(this, "isLittleEndian", t[0] === 1);
 		}
 		static get isOffscreenCanvasSupported() {
-			return P(this, "isOffscreenCanvasSupported", typeof OffscreenCanvas < "u");
+			return F(this, "isOffscreenCanvasSupported", typeof OffscreenCanvas < "u");
 		}
 		static get isImageDecoderSupported() {
-			return P(this, "isImageDecoderSupported", typeof ImageDecoder < "u");
+			return F(this, "isImageDecoderSupported", typeof ImageDecoder < "u");
 		}
 		static get isVideoFrameSupported() {
-			return P(this, "isVideoFrameSupported", typeof VideoFrame < "u");
+			return F(this, "isVideoFrameSupported", typeof VideoFrame < "u");
 		}
 		static get isFloat16ArraySupported() {
-			return P(this, "isFloat16ArraySupported", typeof Float16Array < "u");
+			return F(this, "isFloat16ArraySupported", typeof Float16Array < "u");
 		}
 		static get isSanitizerSupported() {
-			return P(this, "isSanitizerSupported", typeof Sanitizer < "u");
+			return F(this, "isSanitizerSupported", typeof Sanitizer < "u");
 		}
 		static get platform() {
 			let { platform: e, userAgent: t } = navigator;
-			return P(this, "platform", {
+			return F(this, "platform", {
 				isAndroid: t.includes("Android"),
 				isLinux: e.includes("Linux"),
 				isMac: e.includes("Mac"),
@@ -1507,25 +1523,25 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		}
 		static get isCanvasFilterSupported() {
 			let e;
-			return this.isOffscreenCanvasSupported ? e = new OffscreenCanvas(1, 1).getContext("2d") : typeof document < "u" && (e = document.createElement("canvas").getContext("2d")), P(this, "isCanvasFilterSupported", e?.filter !== void 0);
+			return this.isOffscreenCanvasSupported ? e = new OffscreenCanvas(1, 1).getContext("2d") : typeof document < "u" && (e = document.createElement("canvas").getContext("2d")), F(this, "isCanvasFilterSupported", e?.filter !== void 0);
 		}
 		static get isAlphaColorInputSupported() {
-			if (typeof document > "u") return P(this, "isAlphaColorInputSupported", !1);
+			if (typeof document > "u") return F(this, "isAlphaColorInputSupported", !1);
 			let e = document.createElement("input");
-			return e.type = "color", e.setAttribute("alpha", ""), e.value = "#ff000080", P(this, "isAlphaColorInputSupported", e.value !== "#ff0000");
+			return e.type = "color", e.setAttribute("alpha", ""), e.value = "#ff000080", F(this, "isAlphaColorInputSupported", e.value !== "#ff0000");
 		}
 		static get isBackdropFilterSupported() {
-			return P(this, "isBackdropFilterSupported", typeof CSS < "u" && CSS.supports("backdrop-filter", "blur(1px)"));
+			return F(this, "isBackdropFilterSupported", typeof CSS < "u" && CSS.supports("backdrop-filter", "blur(1px)"));
 		}
 	}, K = class {
 		static get hexNums() {
-			return P(this, "hexNums", Array.from({ length: 256 }, (e, t) => t.toString(16).padStart(2, "0")));
+			return F(this, "hexNums", Array.from({ length: 256 }, (e, t) => t.toString(16).padStart(2, "0")));
 		}
 		static makeHexColor(e, t, n) {
 			return `#${this.hexNums[e]}${this.hexNums[t]}${this.hexNums[n]}`;
 		}
 		static get identity0to256Map() {
-			return P(this, "identity0to256Map", Uint8Array.from({ length: 256 }, (e, t) => t));
+			return F(this, "identity0to256Map", Uint8Array.from({ length: 256 }, (e, t) => t));
 		}
 		static transform(e, t) {
 			return [
@@ -1624,17 +1640,17 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		static bezierBoundingBox(e, t, n, r, i, a, o, s, c) {
 			c[0] = Math.min(c[0], e, o), c[1] = Math.min(c[1], t, s), c[2] = Math.max(c[2], e, o), c[3] = Math.max(c[3], t, s), this.#t(e, n, i, o, t, r, a, s, 3 * (-e + 3 * (n - i) + o), 6 * (e - 2 * n + i), 3 * (n - e), c), this.#t(e, n, i, o, t, r, a, s, 3 * (-t + 3 * (r - a) + s), 6 * (t - 2 * r + a), 3 * (r - t), c);
 		}
-	}, mn = null, hn = null, gn = () => [], _n = () => /* @__PURE__ */ new Map(), vn = () => Object.create(null), yn = () => /* @__PURE__ */ new Set(), typeof Iterator.prototype.join != "function" && (Iterator.prototype.join = function(e) {
+	}, gn = null, _n = null, vn = () => [], yn = () => /* @__PURE__ */ new Map(), bn = () => Object.create(null), xn = () => /* @__PURE__ */ new Set(), typeof Iterator.prototype.join != "function" && (Iterator.prototype.join = function(e) {
 		return [...this].join(e);
-	}), bn = class {
+	}), Sn = class {
 		static CSS = 96;
 		static PDF = 72;
 		static PDF_TO_CSS_UNITS = this.CSS / this.PDF;
-	}, xn = class extends sn {
+	}, Cn = class extends ln {
 		constructor(e, t = 0) {
 			super(e, "RenderingCancelledException"), this.extraDelay = t;
 		}
-	}, Sn = class e {
+	}, wn = class e {
 		constructor() {
 			let { pixelRatio: t } = e;
 			this.sx = t, this.sy = t;
@@ -1661,7 +1677,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			}
 			return e;
 		}
-	}, Cn = /* @__PURE__ */ new Map(), wn = class e {
+	}, Tn = /* @__PURE__ */ new Map(), En = class e {
 		constructor({ viewBox: e, userUnit: t, scale: n, rotation: r, offsetX: i = 0, offsetY: a = 0, dontFlip: o = !1 }) {
 			this.viewBox = e, this.userUnit = t, this.scale = n, this.rotation = r, this.offsetX = i, this.offsetY = a, n *= t;
 			let s = (e[2] + e[0]) / 2, c = (e[3] + e[1]) / 2, l, u, d, f;
@@ -1693,7 +1709,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		}
 		get rawDims() {
 			let e = this.viewBox;
-			return P(this, "rawDims", {
+			return F(this, "rawDims", {
 				pageWidth: e[2] - e[0],
 				pageHeight: e[3] - e[1],
 				pageX: e[0],
@@ -1719,7 +1735,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			let n = [e, t];
 			return K.applyInverseTransform(n, this.transform), n;
 		}
-	}, Tn = class e {
+	}, Dn = class e {
 		static textContent(t) {
 			let n = [], r = {
 				items: n,
@@ -1738,9 +1754,9 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		static shouldBuildText(e) {
 			return e !== "textarea" && e !== "input" && e !== "option" && e !== "select";
 		}
-	}, En = /url\(|image-set\(/i, Dn = /^on/i, On = class {
+	}, On = /url\(|image-set\(/i, kn = /^on/i, An = class {
 		static get _allowedHtmlElements() {
-			return P(this, "_allowedHtmlElements", /* @__PURE__ */ new Set([
+			return F(this, "_allowedHtmlElements", /* @__PURE__ */ new Set([
 				"a",
 				"b",
 				"br",
@@ -1763,7 +1779,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			]));
 		}
 		static get _allowedSvgElements() {
-			return P(this, "_allowedSvgElements", /* @__PURE__ */ new Set([
+			return F(this, "_allowedSvgElements", /* @__PURE__ */ new Set([
 				"ellipse",
 				"line",
 				"path",
@@ -1772,7 +1788,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			]));
 		}
 		static get _allowedRichTextElements() {
-			return P(this, "_allowedRichTextElements", /* @__PURE__ */ new Set([
+			return F(this, "_allowedRichTextElements", /* @__PURE__ */ new Set([
 				"a",
 				"b",
 				"br",
@@ -1788,14 +1804,14 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			]));
 		}
 		static get _allowedRichTextAttributes() {
-			return P(this, "_allowedRichTextAttributes", /* @__PURE__ */ new Set([
+			return F(this, "_allowedRichTextAttributes", /* @__PURE__ */ new Set([
 				"class",
 				"dir",
 				"style"
 			]));
 		}
 		static get _allowedRichTextStyles() {
-			return P(this, "_allowedRichTextStyles", /* @__PURE__ */ new Set(/* @__PURE__ */ "color.font.fontFamily.fontSize.fontStretch.fontStyle.fontWeight.kerningMode.letterSpacing.lineHeight.margin.marginBottom.marginLeft.marginRight.marginTop.orphans.paddingLeft.paddingRight.breakAfter.breakBefore.breakInside.tabInterval.tabStop.textAlign.textDecoration.textIndent.transform.verticalAlign.widows".split(".")));
+			return F(this, "_allowedRichTextStyles", /* @__PURE__ */ new Set(/* @__PURE__ */ "color.font.fontFamily.fontSize.fontStretch.fontStyle.fontWeight.kerningMode.letterSpacing.lineHeight.margin.marginBottom.marginLeft.marginRight.marginTop.orphans.paddingLeft.paddingRight.breakAfter.breakBefore.breakInside.tabInterval.tabStop.textAlign.textDecoration.textIndent.transform.verticalAlign.widows".split(".")));
 		}
 		static setupStorage(e, t, n, r, i) {
 			let a = r.getValue(t, { value: null });
@@ -1833,7 +1849,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		static setAttributes({ html: e, element: t, storage: n = null, intent: r, linkService: i }) {
 			let { attributes: a } = t, o = e instanceof HTMLAnchorElement;
 			a.type === "radio" && (a.name = `${a.name}-${r}`);
-			for (let [t, n] of Object.entries(a)) if (!(n == null || Dn.test(t)) && !(r === "richText" && !this._allowedRichTextAttributes.has(t))) switch (t) {
+			for (let [t, n] of Object.entries(a)) if (!(n == null || kn.test(t)) && !(r === "richText" && !this._allowedRichTextAttributes.has(t))) switch (t) {
 				case "class":
 					n.length && e.setAttribute(t, n.join(" "));
 					break;
@@ -1844,7 +1860,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 				case "style":
 					if (r === "richText") {
 						let t = this._allowedRichTextStyles;
-						for (let [r, i] of Object.entries(n)) t.has(r) && !En.test(i) && (e.style[r] = i);
+						for (let [r, i] of Object.entries(n)) t.has(r) && !On.test(i) && (e.style[r] = i);
 					} else Object.assign(e.style, n);
 					break;
 				case "textContent":
@@ -1875,7 +1891,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			if (r.children.length === 0) {
 				if (r.value) {
 					let e = document.createTextNode(r.value);
-					a.append(e), o && Tn.shouldBuildText(r.name) && c.push(e);
+					a.append(e), o && Dn.shouldBuildText(r.name) && c.push(e);
 				}
 				return { textDivs: c };
 			}
@@ -1913,7 +1929,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 					]);
 					else if (s.value) {
 						let e = document.createTextNode(s.value);
-						o && Tn.shouldBuildText(u) && c.push(e), d.append(e);
+						o && Dn.shouldBuildText(u) && c.push(e), d.append(e);
 					}
 				}
 			}
@@ -1926,7 +1942,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		}
 		static getPageViewport(e, { scale: t = 1, rotation: n = 0 }) {
 			let { width: r, height: i } = e.attributes.style;
-			return new wn({
+			return new En({
 				viewBox: [
 					0,
 					0,
@@ -1938,7 +1954,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 				rotation: n
 			});
 		}
-	}, kn = class {
+	}, jn = class {
 		static #e;
 		static toDateObject(e) {
 			if (e instanceof Date) return e;
@@ -1961,7 +1977,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			let u = parseInt(t[9], 10) || 0;
 			return u = u >= 0 && u <= 59 ? u : 0, c === "-" ? (a += l, o += u) : c === "+" && (a -= l, o -= u), new Date(Date.UTC(n, r, i, a, o, s));
 		}
-	}, An = /* @__PURE__ */ new Set([
+	}, Mn = /* @__PURE__ */ new Set([
 		"image/apng",
 		"image/avif",
 		"image/bmp",
@@ -1971,20 +1987,20 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		"image/svg+xml",
 		"image/webp",
 		"image/x-icon"
-	]), jn = class {
+	]), Nn = class {
 		static get isDarkMode() {
-			return P(this, "isDarkMode", !!window?.matchMedia?.("(prefers-color-scheme: dark)").matches);
+			return F(this, "isDarkMode", !!window?.matchMedia?.("(prefers-color-scheme: dark)").matches);
 		}
-	}, Mn = class {
+	}, Pn = class {
 		static get commentForegroundColor() {
 			let e = document.createElement("span");
 			e.classList.add("comment", "sidebar");
 			let { style: t } = e;
 			t.width = t.height = "0", t.display = "none", t.color = "var(--comment-fg-color)", document.body.append(e);
 			let { color: n } = window.getComputedStyle(e);
-			return e.remove(), P(this, "commentForegroundColor", me(n));
+			return e.remove(), F(this, "commentForegroundColor", ge(n));
 		}
-	}, Nn = class e {
+	}, Fn = class e {
 		#e = null;
 		#t = null;
 		#n;
@@ -2007,7 +2023,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			let t = this.#e = document.createElement("div");
 			t.classList.add("editToolbar", "hidden"), t.setAttribute("role", "toolbar");
 			let n = this.#n._uiManager._signal;
-			n instanceof AbortSignal && !n.aborted && (t.addEventListener("contextmenu", ke, { signal: n }), t.addEventListener("pointerdown", e.#l, { signal: n }));
+			n instanceof AbortSignal && !n.aborted && (t.addEventListener("contextmenu", je, { signal: n }), t.addEventListener("pointerdown", e.#l, { signal: n }));
 			let r = this.#r = document.createElement("div");
 			r.className = "buttons", t.append(r);
 			let i = this.#n.toolbarPosition;
@@ -2037,7 +2053,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			}), e.addEventListener("focusout", this.#d.bind(this), {
 				capture: !0,
 				signal: t
-			}), e.addEventListener("contextmenu", ke, { signal: t }), !0);
+			}), e.addEventListener("contextmenu", je, { signal: t }), !0);
 		}
 		hide() {
 			this.#e.classList.add("hidden"), this.#t?.hideDropdown();
@@ -2108,7 +2124,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		remove() {
 			this.#e.remove(), this.#t?.destroy(), this.#t = null;
 		}
-	}, Pn = class {
+	}, In = class {
 		#e = null;
 		#t = null;
 		#n;
@@ -2119,7 +2135,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			let e = this.#t = document.createElement("div");
 			e.className = "editToolbar", e.setAttribute("role", "toolbar"), e.dir = this.#n.direction;
 			let t = this.#n._signal;
-			t instanceof AbortSignal && !t.aborted && e.addEventListener("contextmenu", ke, { signal: t });
+			t instanceof AbortSignal && !t.aborted && e.addEventListener("contextmenu", je, { signal: t });
 			let n = this.#e = document.createElement("div");
 			return n.className = "buttons", e.append(n), this.#n.hasCommentManager() && this.#a("commentButton", "pdfjs-comment-floating-button", "pdfjs-comment-floating-button-label", () => {
 				this.#n.commentSelection("floating_button");
@@ -2154,9 +2170,9 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			let a = document.createElement("span");
 			i.append(a), a.className = "visuallyHidden", a.setAttribute("data-l10n-id", n);
 			let o = this.#n._signal;
-			o instanceof AbortSignal && !o.aborted && (i.addEventListener("contextmenu", ke, { signal: o }), i.addEventListener("click", r, { signal: o })), this.#e.append(i);
+			o instanceof AbortSignal && !o.aborted && (i.addEventListener("contextmenu", je, { signal: o }), i.addEventListener("click", r, { signal: o })), this.#e.append(i);
 		}
-	}, Fn = Object.freeze({ internal: "0a475cb6-573c-46ed-869d-fa7c5839d995" }), q = class e {
+	}, Ln = Object.freeze({ internal: "0a475cb6-573c-46ed-869d-fa7c5839d995" }), q = class e {
 		static #e = NaN;
 		static #t = null;
 		static #n = NaN;
@@ -2197,20 +2213,20 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		static clearTimeStamp() {
 			e.#n = NaN;
 		}
-	}, In = class {
+	}, Rn = class {
 		#e = 0;
 		get id() {
-			return `${Zt}${this.#e++}`;
+			return `${$t}${this.#e++}`;
 		}
-	}, Ln = class e {
-		#e = de();
+	}, zn = class e {
+		#e = pe();
 		#t = 0;
 		#n = null;
 		static get _isSVGFittingCanvas() {
 			let e = `data:image/svg+xml;charset=UTF-8,<svg viewBox="0 0 1 1" width="1" height="1" xmlns="${B}"><rect width="1" height="1" style="fill:red;"/></svg>`, t = new OffscreenCanvas(1, 3).getContext("2d", { willReadFrequently: !0 }), n = new Image();
 			n.src = e;
 			let r = n.decode().then(() => (t.drawImage(n, 0, 0, 1, 1, 0, 0, 1, 3), new Uint32Array(t.getImageData(0, 0, 1, 1).data.buffer)[0] === 0));
-			return P(this, "_isSVGFittingCanvas", r);
+			return F(this, "_isSVGFittingCanvas", r);
 		}
 		async #r(t, n) {
 			this.#n ||= /* @__PURE__ */ new Map();
@@ -2225,7 +2241,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 					isSvg: !1
 				};
 				let t;
-				if (typeof n == "string" ? (r.url = n, t = await Ce(n, "blob")) : n instanceof File ? t = r.file = n : n instanceof Blob && (t = n), t.type === "image/svg+xml") {
+				if (typeof n == "string" ? (r.url = n, t = await Te(n, "blob")) : n instanceof File ? t = r.file = n : n instanceof Blob && (t = n), t.type === "image/svg+xml") {
 					let n = e._isSVGFittingCanvas, i = new FileReader(), a = new Image(), o = new Promise((e, t) => {
 						a.onload = () => {
 							r.bitmap = a, r.isSvg = !0, e();
@@ -2238,7 +2254,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 				} else r.bitmap = await createImageBitmap(t);
 				r.refCounter = 1;
 			} catch (e) {
-				A(e), r = null;
+				j(e), r = null;
 			}
 			return this.#n.set(t, r), r && this.#n.set(r.id, r), r;
 		}
@@ -2295,7 +2311,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		isValidId(e) {
 			return e.startsWith(`image_${this.#e}_`);
 		}
-	}, Rn = class {
+	}, Bn = class {
 		#e = [];
 		#t = !1;
 		#n;
@@ -2353,7 +2369,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		destroy() {
 			this.#e = null;
 		}
-	}, zn = class e {
+	}, Vn = class e {
 		static ALT = 1;
 		static CTRL = 2;
 		static META = 4;
@@ -2371,7 +2387,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 						e && (r = o.slice(4));
 					}
 					let [s, c] = e.#e(r);
-					s !== null && this.callbacks.getOrInsertComputed(s, gn).push({
+					s !== null && this.callbacks.getOrInsertComputed(s, vn).push({
 						callback: i,
 						options: a,
 						modifiers: c
@@ -2389,12 +2405,12 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 					continue;
 				}
 				if (n !== null) {
-					A(`KeyboardManager: multiple keys in shortcut "${t}"`);
+					j(`KeyboardManager: multiple keys in shortcut "${t}"`);
 					break;
 				}
 				n = a === "SPACE" ? " " : i;
 			}
-			return n === null && A(`KeyboardManager: no key found in shortcut "${t}"`), [n, r];
+			return n === null && j(`KeyboardManager: no key found in shortcut "${t}"`), [n, r];
 		}
 		static #t(e) {
 			let t = /^(?:Key([A-Z])|(?:Digit|Numpad)(\d))$/.exec(e);
@@ -2412,7 +2428,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			let { callback: o, options: { bubbles: s = !1, args: c = [], checker: l = null } } = a;
 			l && !l(t, n) || (o.bind(t, ...c, n)(), s || R(n));
 		}
-	}, Bn = class e {
+	}, Hn = class e {
 		static _colorsMapping = /* @__PURE__ */ new Map([["CanvasText", [
 			0,
 			0,
@@ -2424,10 +2440,10 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		]]]);
 		get _colors() {
 			let e = /* @__PURE__ */ new Map([["CanvasText", null], ["Canvas", null]]);
-			return Ae(e), P(this, "_colors", e);
+			return Me(e), F(this, "_colors", e);
 		}
 		convert(t) {
-			let n = me(t);
+			let n = ge(t);
 			if (!window.matchMedia("(forced-colors: active)").matches) return n;
 			for (let [t, r] of this._colors) if (r.every((e, t) => e === n[t])) return e._colorsMapping.get(t);
 			return n;
@@ -2436,7 +2452,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			let t = this._colors.get(e);
 			return t ? K.makeHexColor(...t) : e;
 		}
-	}, Vn = class e {
+	}, Un = class e {
 		#e = new AbortController();
 		#t = null;
 		#n = null;
@@ -2447,7 +2463,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		#s = null;
 		#c = null;
 		#l = null;
-		#u = new Rn();
+		#u = new Bn();
 		#d = null;
 		#f = null;
 		#p = null;
@@ -2466,7 +2482,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		#T = null;
 		#E = !1;
 		#D = null;
-		#O = new In();
+		#O = new Rn();
 		#k = !1;
 		#A = !1;
 		#j = !1;
@@ -2506,7 +2522,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 				}
 				return !0;
 			}, i = this.TRANSLATE_SMALL, a = this.TRANSLATE_BIG;
-			return P(this, "_keyboardManager", new zn([
+			return F(this, "_keyboardManager", new Vn([
 				[
 					["ctrl+a", "mac+meta+a"],
 					t.selectAll,
@@ -2627,7 +2643,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			this.#q = e, this.#J = t, this.#Y = n, this.#s = r, this.#d = i, this.#B = a, this.#U = s, this._eventBus = o;
 			let v = {
 				signal: _,
-				...Fn
+				...Ln
 			};
 			o.on("editingaction", this.onEditingAction.bind(this), v), o.on("pagechanging", this.onPageChanging.bind(this), v), o.on("scalechanging", this.onScaleChanging.bind(this), v), o.on("rotationchanging", this.onRotationChanging.bind(this), v), o.on("setpreference", this.onSetPreference.bind(this), v), o.on("switchannotationeditorparams", (e) => this.updateParams(e.type, e.value), v), window.addEventListener("pointerdown", () => {
 				this.#A = !0;
@@ -2643,7 +2659,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 				capture: !0,
 				signal: _
 			}), this.#ne(), this.#le(), this.#ae(), this.#c = s.annotationStorage, this.#S = s.filterFactory, this.#V = c, this.#T = l || null, this.#y = u, this.#b = d, this.#x = f, this.#I = p || null, this.viewParameters = {
-				realScale: bn.PDF_TO_CSS_UNITS,
+				realScale: Sn.PDF_TO_CSS_UNITS,
 				rotation: 0
 			}, this.isShiftKeyDown = !1, this._editorUndoBar = m || null, this._supportsPinchToZoom = h !== !1, this._keepToolbarInPage = g === !0, i?.setSidebarUiManager(this);
 		}
@@ -2665,17 +2681,17 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			return this.#x;
 		}
 		get hcmFilter() {
-			return P(this, "hcmFilter", this.#V ? this.#S.addHCMFilter(this.#V.foreground, this.#V.background) : "none");
+			return F(this, "hcmFilter", this.#V ? this.#S.addHCMFilter(this.#V.foreground, this.#V.background) : "none");
 		}
 		get direction() {
-			return P(this, "direction", getComputedStyle(this.#q).direction);
+			return F(this, "direction", getComputedStyle(this.#q).direction);
 		}
 		get _highlightColors() {
-			return P(this, "_highlightColors", this.#T ? new Map(this.#T.split(",").map((e) => (e = e.split("=").map((e) => e.trim()), e[1] = e[1].toUpperCase(), e))) : null);
+			return F(this, "_highlightColors", this.#T ? new Map(this.#T.split(",").map((e) => (e = e.split("=").map((e) => e.trim()), e[1] = e[1].toUpperCase(), e))) : null);
 		}
 		get highlightColors() {
 			let { _highlightColors: e } = this;
-			if (!e) return P(this, "highlightColors", null);
+			if (!e) return F(this, "highlightColors", null);
 			let t = /* @__PURE__ */ new Map(), n = !!this.#V;
 			for (let [r, i] of e) {
 				let e = r.endsWith("_HCM");
@@ -2685,10 +2701,10 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 				}
 				!n && !e && t.set(r, i);
 			}
-			return P(this, "highlightColors", t);
+			return F(this, "highlightColors", t);
 		}
 		get highlightColorNames() {
-			return P(this, "highlightColorNames", this.highlightColors ? new Map(Array.from(this.highlightColors, (e) => e.reverse())) : null);
+			return F(this, "highlightColorNames", this.highlightColors ? new Map(Array.from(this.highlightColors, (e) => e.reverse())) : null);
 		}
 		getNonHCMColor(e) {
 			if (!this._highlightColors) return e;
@@ -2751,7 +2767,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			let { resolve: t, promise: n } = Promise.withResolvers(), r = (n) => {
 				n.pageNumber === e && (this._eventBus.off("editorsrendered", r), t());
 			};
-			this._eventBus.on("editorsrendered", r, Fn), await n;
+			this._eventBus.on("editorsrendered", r, Ln), await n;
 		}
 		getSignature(e) {
 			this.#B?.getSignature({
@@ -2766,7 +2782,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			this._eventBus.on("annotationeditormodechanged", t, {
 				once: !0,
 				signal: this._signal,
-				...Fn
+				...Ln
 			}), this._eventBus.dispatch("showannotationeditorui", {
 				source: this,
 				mode: e
@@ -2809,7 +2825,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			this.#v.delete(e);
 		}
 		onScaleChanging({ scale: e }) {
-			this.commitOrRemove(), this.viewParameters.realScale = e * bn.PDF_TO_CSS_UNITS;
+			this.commitOrRemove(), this.viewParameters.realScale = e * Sn.PDF_TO_CSS_UNITS;
 			for (let e of this.#v) e.onScaleChanging();
 			this.#p?.onScaleChanging();
 		}
@@ -2862,11 +2878,11 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			let e = document.getSelection();
 			if (!e || e.isCollapsed) return;
 			let t = this.#Z(e).closest(".textLayer"), n = this.getSelectionBoxes(t);
-			n && (this.#D ||= new Pn(this), this.#D.show(t, n, this.direction === "ltr"));
+			n && (this.#D ||= new In(this), this.#D.show(t, n, this.direction === "ltr"));
 		}
 		getAndRemoveDataFromAnnotationStorage(e) {
 			if (!this.#c) return null;
-			let t = `${Zt}${e}`, n = this.#c.getRawValue(t);
+			let t = `${$t}${e}`, n = this.#c.getRawValue(t);
 			return n && this.#c.remove(t), n;
 		}
 		addToAnnotationStorage(e) {
@@ -2996,7 +3012,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			try {
 				n = JSON.parse(n);
 			} catch (e) {
-				A(`paste: "${e.message}".`);
+				j(`paste: "${e.message}".`);
 				return;
 			}
 			if (!Array.isArray(n)) return;
@@ -3020,7 +3036,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 					mustExec: !0
 				});
 			} catch (e) {
-				A(`paste: "${e.message}".`);
+				j(`paste: "${e.message}".`);
 			}
 		}
 		keydown(t) {
@@ -3051,10 +3067,10 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		startUpdatePages() {
 			this.#a = new Map(this.#i), this.#i.clear();
 			let e = this.#o = /* @__PURE__ */ new Map(), t = (t) => {
-				e.getOrInsertComputed(t.pageIndex, gn).push(t);
+				e.getOrInsertComputed(t.pageIndex, vn).push(t);
 			};
 			for (let e of this.#r.values()) t(e);
-			for (let [e, n] of this.#c) e.startsWith(Zt) && !this.#r.has(e) && Number.isInteger(n?.pageIndex) && t(n);
+			for (let [e, n] of this.#c) e.startsWith($t) && !this.#r.has(e) && Number.isInteger(n?.pageIndex) && t(n);
 		}
 		endUpdatePages() {
 			this.#a = null, this.#o = null;
@@ -3419,7 +3435,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			return this.#L !== V.NONE;
 		}
 		get imageManager() {
-			return P(this, "imageManager", new Ln());
+			return F(this, "imageManager", new zn());
 		}
 		getSelectionBoxes(e) {
 			if (!e) return null;
@@ -3484,7 +3500,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		addMissingCanvas(e, t) {
 			(this.#F ||= /* @__PURE__ */ new Map()).set(e, t);
 		}
-	}, Hn = class e {
+	}, Wn = class e {
 		#e = null;
 		#t = !1;
 		#n = null;
@@ -3518,7 +3534,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			let n = this.#r = document.createElement("span");
 			t.append(n), this.#d ? (t.classList.add("new"), t.setAttribute("data-l10n-id", e.#f.missing), n.setAttribute("data-l10n-id", e.#f["missing-label"])) : (t.setAttribute("data-l10n-id", "pdfjs-editor-alt-text-button"), n.setAttribute("data-l10n-id", "pdfjs-editor-alt-text-button-label"));
 			let r = this.#c._uiManager._signal;
-			t.addEventListener("contextmenu", ke, { signal: r }), t.addEventListener("pointerdown", (e) => e.stopPropagation(), { signal: r });
+			t.addEventListener("contextmenu", je, { signal: r }), t.addEventListener("pointerdown", (e) => e.stopPropagation(), { signal: r });
 			let i = (e) => {
 				e.preventDefault(), this.#c._uiManager.editAltText(this.#c), this.#d && this.#c._reportTelemetry({
 					action: "pdfjs.image.alt_text.image_status_label_clicked",
@@ -3622,7 +3638,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			}
 			this.#t ? n.setAttribute("data-l10n-id", "pdfjs-editor-alt-text-decorative-tooltip") : (n.removeAttribute("data-l10n-id"), n.textContent = this.#e), n.parentNode || t.append(n), this.#c.getElementForAltText()?.setAttribute("aria-describedby", n.id);
 		}
-	}, Un = class {
+	}, Gn = class {
 		#e = null;
 		#t = null;
 		#n = !1;
@@ -3691,7 +3707,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			e.tabIndex = "0", e.ariaHasPopup = "dialog", t ? (e.ariaControls = "commentPopup", e.setAttribute("data-l10n-id", "pdfjs-show-comment-button")) : (e.ariaControlsElements = [this.#r._uiManager.getCommentDialogElement()], e.setAttribute("data-l10n-id", "pdfjs-editor-add-comment-button"));
 			let n = this.#r._uiManager._signal;
 			if (!(n instanceof AbortSignal) || n.aborted) return e;
-			e.addEventListener("contextmenu", ke, { signal: n }), t && (e.addEventListener("focusin", (e) => {
+			e.addEventListener("contextmenu", je, { signal: n }), t && (e.addEventListener("focusin", (e) => {
 				this.#r._focusEventsAllowed = !1, R(e);
 			}, {
 				capture: !0,
@@ -3770,7 +3786,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		destroy() {
 			this.#t?.remove(), this.#t = null, this.#e?.remove(), this.#e = null, this.#o = "", this.#a = null, this.#s = null, this.#r = null, this.#n = !1, this.#c = !1;
 		}
-	}, Wn = 1e-4, Gn = class {
+	}, Kn = 1e-4, qn = class {
 		#e;
 		#t = !1;
 		#n = null;
@@ -3794,10 +3810,10 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			});
 		}
 		get MIN_TOUCH_DISTANCE_TO_PINCH() {
-			return 35 / Sn.pixelRatio;
+			return 35 / wn.pixelRatio;
 		}
 		get MIN_TOUCH_DISTANCE_TO_SCALE() {
-			return 4 / Sn.pixelRatio;
+			return 4 / wn.pixelRatio;
 		}
 		#g(e) {
 			if (this.#r?.()) return;
@@ -3817,9 +3833,9 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 				};
 				t.addEventListener("touchmove", this.#x.bind(this), n);
 				let r = this.#S.bind(this);
-				t.addEventListener("touchend", r, n), t.addEventListener("touchcancel", r, n), n.capture = !0, t.addEventListener("pointerdown", R, n), t.addEventListener("pointermove", R, n), t.addEventListener("pointercancel", Pe, n), t.addEventListener("pointerup", Pe, n), this.#i?.();
+				t.addEventListener("touchend", r, n), t.addEventListener("touchcancel", r, n), n.capture = !0, t.addEventListener("pointerdown", R, n), t.addEventListener("pointermove", R, n), t.addEventListener("pointercancel", Ie, n), t.addEventListener("pointerup", Ie, n), this.#i?.();
 			}
-			this.#c = Fe(e), this.#b(e);
+			this.#c = Le(e), this.#b(e);
 		}
 		#_() {
 			if (this.#l) return;
@@ -3868,7 +3884,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			let t = this.#y(e);
 			if (t.length !== 2) return;
 			let n = this.#c;
-			if (this.#c = Fe(e), !this.#c) return;
+			if (this.#c = Le(e), !this.#c) return;
 			if (!n) {
 				this.#b(e);
 				return;
@@ -3877,20 +3893,20 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			l.panX = b, l.panY = x;
 			let S = b - m, C = x - h, w = (a + s) / 2, T = (o + c) / 2, E = Math.hypot(w - l.screenPanX, T - l.screenPanY);
 			l.screenPanX = w, l.screenPanY = T;
-			let D = Math.hypot(v, y), O = Math.hypot(g, _), ee = this.#t ? this.MIN_TOUCH_DISTANCE_TO_SCALE : this.MIN_TOUCH_DISTANCE_TO_PINCH + 2 * E;
-			if (D < Wn || O < Wn || Math.abs(O - D) <= ee) {
+			let D = Math.hypot(v, y), O = Math.hypot(g, _), k = this.#t ? this.MIN_TOUCH_DISTANCE_TO_SCALE : this.MIN_TOUCH_DISTANCE_TO_PINCH + 2 * E;
+			if (D < Kn || O < Kn || Math.abs(O - D) <= k) {
 				(S || C) && this.#s?.(S, C);
 				return;
 			}
 			l.touch0X = a, l.touch0Y = o, l.touch1X = s, l.touch1Y = c;
-			let te = Math.sign(D - O);
+			let ee = Math.sign(D - O);
 			if (!this.#t) {
-				this.#t = !0, this.#h = te, (S || C) && this.#s?.(S, C);
+				this.#t = !0, this.#h = ee, (S || C) && this.#s?.(S, C);
 				return;
 			}
 			if (this.#h) {
 				let e = this.#h;
-				if (this.#h = 0, te !== e && Math.abs(D - O) <= 2 * E) {
+				if (this.#h = 0, ee !== e && Math.abs(D - O) <= 2 * E) {
 					this.#t = !1, (S || C) && this.#s?.(S, C);
 					return;
 				}
@@ -3903,7 +3919,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 				return;
 			}
 			let t = !!this.#f;
-			this.#C(), this.#d.size === 1 && this.#_(), t && Fe(e);
+			this.#C(), this.#d.size === 1 && this.#_(), t && Le(e);
 		}
 		#C() {
 			this.#f = null, this.#t = !1, this.#h = 0, this.#c = !1, this.#m && (this.#m.abort(), this.#m = null, this.#o?.());
@@ -3950,12 +3966,12 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		#w = !1;
 		#T = e._zIndex++;
 		static _borderLineWidth = -1;
-		static _colorManager = new Bn();
+		static _colorManager = new Hn();
 		static _zIndex = 1;
 		static _telemetryTimeout = 1e3;
 		static get _resizerKeyboardManager() {
-			let t = e.prototype._resizeWithKeyboard, n = Vn.TRANSLATE_SMALL, r = Vn.TRANSLATE_BIG;
-			return P(this, "_resizerKeyboardManager", new zn([
+			let t = e.prototype._resizeWithKeyboard, n = Un.TRANSLATE_SMALL, r = Un.TRANSLATE_BIG;
+			return F(this, "_resizerKeyboardManager", new Vn([
 				[
 					["ArrowLeft"],
 					t,
@@ -4019,10 +4035,10 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			return !1;
 		}
 		static get _defaultLineColor() {
-			return P(this, "_defaultLineColor", this._colorManager.getHexCode("CanvasText"));
+			return F(this, "_defaultLineColor", this._colorManager.getHexCode("CanvasText"));
 		}
 		static deleteAnnotationElement(e) {
-			let t = new Kn({
+			let t = new Jn({
 				id: e._uiManager.getId(),
 				parent: e.parent,
 				uiManager: e._uiManager
@@ -4057,7 +4073,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			return !1;
 		}
 		static paste(e, t) {
-			j("Not implemented");
+			M("Not implemented");
 		}
 		get propertiesToUpdate() {
 			return [];
@@ -4295,7 +4311,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			], t = this._uiManager._signal;
 			for (let n of e) {
 				let e = document.createElement("div");
-				this.#c.append(e), e.classList.add("resizer", n), e.setAttribute("data-resizer-name", n), e.addEventListener("pointerdown", this.#A.bind(this, n), { signal: t }), e.addEventListener("contextmenu", ke, { signal: t }), e.tabIndex = -1;
+				this.#c.append(e), e.classList.add("resizer", n), e.setAttribute("data-resizer-name", n), e.addEventListener("pointerdown", this.#A.bind(this, n), { signal: t }), e.addEventListener("contextmenu", je, { signal: t }), e.tabIndex = -1;
 			}
 			this.div.prepend(this.#c);
 		}
@@ -4314,7 +4330,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			}), window.addEventListener("touchmove", R, {
 				passive: !1,
 				signal: a
-			}), window.addEventListener("contextmenu", ke, { signal: a }), this.#u = {
+			}), window.addEventListener("contextmenu", je, { signal: a }), this.#u = {
 				savedX: this.x,
 				savedY: this.y,
 				savedWidth: this.width,
@@ -4381,15 +4397,15 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 				let e = Math.hypot(s, c);
 				w = T = Math.max(Math.min(Math.hypot(b[0] - y[0] - E, b[1] - y[1] - D) / e, 1 / s, 1 / c), l / s, u / c);
 			} else v ? w = I(Math.abs(b[0] - y[0] - E), l, 1) / s : T = I(Math.abs(b[1] - y[1] - D), u, 1) / c;
-			let O = e._round(s * w), ee = e._round(c * T);
-			x = f(...g(O, ee));
-			let te = S - x[0], ne = C - x[1];
+			let O = e._round(s * w), k = e._round(c * T);
+			x = f(...g(O, k));
+			let ee = S - x[0], te = C - x[1];
 			this.#h ||= [
 				this.x,
 				this.y,
 				this.width,
 				this.height
-			], this.width = O, this.height = ee, this.x = te, this.y = ne, this.setDims(), this.fixAndSetPosition(), this._onResizing();
+			], this.width = O, this.height = k, this.x = ee, this.y = te, this.setDims(), this.fixAndSetPosition(), this._onResizing();
 		}
 		_onResizing() {}
 		altTextFinish() {
@@ -4400,7 +4416,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		}
 		async addEditToolbar() {
 			if (this._editToolbar || this.#_) return this._editToolbar;
-			this._editToolbar = new Nn(this), this.div.append(this._editToolbar.render());
+			this._editToolbar = new Fn(this), this.div.append(this._editToolbar.render());
 			let { toolbarButtons: e } = this;
 			if (e) for (let [t, n] of e) await this._editToolbar.addButton(t, n);
 			return this.hasComment || this._editToolbar.addButton("comment", this.addCommentButton()), this._editToolbar.addButton("delete"), this._editToolbar;
@@ -4422,7 +4438,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			return this.div.getBoundingClientRect();
 		}
 		createAltText() {
-			return this.#n || (Hn.initialize(e._l10n), this.#n = new Hn(this), this.#e &&= (this.#n.data = this.#e, null)), this.#n;
+			return this.#n || (Wn.initialize(e._l10n), this.#n = new Wn(this), this.#e &&= (this.#n.data = this.#e, null)), this.#n;
 		}
 		get altTextData() {
 			return this.#n?.data;
@@ -4449,7 +4465,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			this.#r?.focusButton();
 		}
 		addCommentButton() {
-			return this.canAddComment ? this.#r ||= new Un(this) : null;
+			return this.canAddComment ? this.#r ||= new Gn(this) : null;
 		}
 		addStandaloneCommentButton() {
 			if (this._uiManager.hasCommentManager()) {
@@ -4479,10 +4495,10 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			};
 		}
 		set comment(e) {
-			this.#r ||= new Un(this), typeof e == "object" && e ? this.#r.restoreData(e) : this.#r.data = e, this.hasComment ? (this.removeCommentButtonFromToolbar(), this.addStandaloneCommentButton(), this._uiManager.updateComment(this)) : (this.addCommentButtonInToolbar(), this.removeStandaloneCommentButton(), this._uiManager.removeComment(this));
+			this.#r ||= new Gn(this), typeof e == "object" && e ? this.#r.restoreData(e) : this.#r.data = e, this.hasComment ? (this.removeCommentButtonFromToolbar(), this.addStandaloneCommentButton(), this._uiManager.updateComment(this)) : (this.addCommentButtonInToolbar(), this.removeStandaloneCommentButton(), this._uiManager.removeComment(this));
 		}
 		setCommentData({ comment: e, popupRef: t, richText: n }) {
-			if (!t || (this.#r ||= new Un(this), this.#r.setInitialText(e, n), !this.annotationElementId)) return;
+			if (!t || (this.#r ||= new Gn(this), this.#r.setInitialText(e, n), !this.annotationElementId)) return;
 			let r = this._uiManager.getAndRemoveDataFromAnnotationStorage(this.annotationElementId);
 			r && this.updateFromAnnotationLayer(r);
 		}
@@ -4496,7 +4512,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			return !!this.#r && !this.#r.isEmpty() && !this.#r.isDeleted();
 		}
 		async editComment(e) {
-			this.#r ||= new Un(this), this.#r.edit(e);
+			this.#r ||= new Gn(this), this.#r.edit(e);
 		}
 		toggleComment(e, t = void 0) {
 			this.hasComment && this._uiManager.toggleComment(this, e, t);
@@ -4531,7 +4547,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			let [t, n] = this.parentDimensions;
 			this.parentRotation % 180 != 0 && (e.style.maxWidth = `${(100 * n / t).toFixed(2)}%`, e.style.maxHeight = `${(100 * t / n).toFixed(2)}%`);
 			let [r, i] = this.getInitialTranslation();
-			return this.translate(r, i), Ne(this, e, [
+			return this.translate(r, i), Fe(this, e, [
 				"keydown",
 				"pointerdown",
 				"dblclick"
@@ -4735,7 +4751,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			this.div.addEventListener("focusin", this.focusin.bind(this), { signal: e }), this.div.addEventListener("focusout", this.focusout.bind(this), { signal: e });
 		}
 		#B() {
-			this.#C || !this.div || !this.isResizable || !this._uiManager._supportsPinchToZoom || (this.#C = new Gn({
+			this.#C || !this.div || !this.isResizable || !this._uiManager._supportsPinchToZoom || (this.#C = new qn({
 				container: this.div,
 				isPinchingDisabled: () => !this.isSelected,
 				onPinchStart: this.#P.bind(this),
@@ -5004,16 +5020,16 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			let { firstElementChild: t } = e.container;
 			t?.nodeName === "DIV" && t.classList.contains("annotationContent") && t.remove();
 		}
-	}, Kn = class extends J {
+	}, Jn = class extends J {
 		constructor(e) {
 			super(e), this.annotationElementId = e.annotationElementId, this.deleted = !0;
 		}
 		serialize() {
 			return this.serializeDeleted();
 		}
-	}, qn = 3285377520, Jn = 4294901760, Yn = 65535, Xn = class {
+	}, Yn = 3285377520, Xn = 4294901760, Zn = 65535, Qn = class {
 		constructor(e) {
-			this.h1 = e ? e & 4294967295 : qn, this.h2 = e ? e & 4294967295 : qn;
+			this.h1 = e ? e & 4294967295 : Yn, this.h2 = e ? e & 4294967295 : Yn;
 		}
 		update(e) {
 			let t, n;
@@ -5026,23 +5042,23 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			} else if (ArrayBuffer.isView(e)) t = e.slice(), n = t.byteLength;
 			else throw Error("Invalid data format, must be a string or TypedArray.");
 			let r = n >> 2, i = n - r * 4, a = new Uint32Array(t.buffer, 0, r), o = 0, s = 0, c = this.h1, l = this.h2, u = 3432918353, d = 461845907, f = 11601, p = 13715;
-			for (let e = 0; e < r; e++) e & 1 ? (o = a[e], o = o * u & Jn | o * f & Yn, o = o << 15 | o >>> 17, o = o * d & Jn | o * p & Yn, c ^= o, c = c << 13 | c >>> 19, c = c * 5 + 3864292196) : (s = a[e], s = s * u & Jn | s * f & Yn, s = s << 15 | s >>> 17, s = s * d & Jn | s * p & Yn, l ^= s, l = l << 13 | l >>> 19, l = l * 5 + 3864292196);
+			for (let e = 0; e < r; e++) e & 1 ? (o = a[e], o = o * u & Xn | o * f & Zn, o = o << 15 | o >>> 17, o = o * d & Xn | o * p & Zn, c ^= o, c = c << 13 | c >>> 19, c = c * 5 + 3864292196) : (s = a[e], s = s * u & Xn | s * f & Zn, s = s << 15 | s >>> 17, s = s * d & Xn | s * p & Zn, l ^= s, l = l << 13 | l >>> 19, l = l * 5 + 3864292196);
 			switch (o = 0, i) {
 				case 3: o ^= t[r * 4 + 2] << 16;
 				case 2: o ^= t[r * 4 + 1] << 8;
-				case 1: o ^= t[r * 4], o = o * u & Jn | o * f & Yn, o = o << 15 | o >>> 17, o = o * d & Jn | o * p & Yn, r & 1 ? c ^= o : l ^= o;
+				case 1: o ^= t[r * 4], o = o * u & Xn | o * f & Zn, o = o << 15 | o >>> 17, o = o * d & Xn | o * p & Zn, r & 1 ? c ^= o : l ^= o;
 			}
 			this.h1 = c, this.h2 = l;
 		}
 		hexdigest() {
 			let e = this.h1, t = this.h2;
-			return e ^= t >>> 1, e = e * 3981806797 & Jn | e * 36045 & Yn, t = t * 4283543511 & Jn | ((t << 16 | e >>> 16) * 2950163797 & Jn) >>> 16, e ^= t >>> 1, e = e * 444984403 & Jn | e * 60499 & Yn, t = t * 3301882366 & Jn | ((t << 16 | e >>> 16) * 3120437893 & Jn) >>> 16, e ^= t >>> 1, (e >>> 0).toString(16).padStart(8, "0") + (t >>> 0).toString(16).padStart(8, "0");
+			return e ^= t >>> 1, e = e * 3981806797 & Xn | e * 36045 & Zn, t = t * 4283543511 & Xn | ((t << 16 | e >>> 16) * 2950163797 & Xn) >>> 16, e ^= t >>> 1, e = e * 444984403 & Xn | e * 60499 & Zn, t = t * 3301882366 & Xn | ((t << 16 | e >>> 16) * 3120437893 & Xn) >>> 16, e ^= t >>> 1, (e >>> 0).toString(16).padStart(8, "0") + (t >>> 0).toString(16).padStart(8, "0");
 		}
-	}, Zn = Object.freeze({
+	}, $n = Object.freeze({
 		map: null,
 		hash: "",
 		transfer: void 0
-	}), Qn = class {
+	}), er = class {
 		#e = !1;
 		#t = null;
 		#n = null;
@@ -5080,11 +5096,11 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			this.#e && (this.#e = !1, this.onResetModified?.());
 		}
 		get print() {
-			return new $n(this);
+			return new tr(this);
 		}
 		get serializable() {
-			if (this.#r.size === 0) return Zn;
-			let e = /* @__PURE__ */ new Map(), t = new Xn(), n = [], r = Object.create(null), i = !1;
+			if (this.#r.size === 0) return $n;
+			let e = /* @__PURE__ */ new Map(), t = new Qn(), n = [], r = Object.create(null), i = !1;
 			for (let [n, a] of this.#r) {
 				let o = a instanceof J ? a.serialize(!1, r) : a;
 				a.page && (a.pageIndex = a.page._pageIndex, delete a.page), o && (e.set(n, o), t.update(`${n}:${JSON.stringify(o)}`), i ||= !!o.bitmap);
@@ -5094,7 +5110,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 				map: e,
 				hash: t.hexdigest(),
 				transfer: n
-			} : Zn;
+			} : $n;
 		}
 		get editorStats() {
 			let e = null, t = /* @__PURE__ */ new Map(), n = 0, r = 0;
@@ -5111,7 +5127,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 				let s = e[o] ||= /* @__PURE__ */ new Map();
 				for (let [e, t] of Object.entries(a)) {
 					if (e === "type") continue;
-					let n = s.getOrInsertComputed(e, _n);
+					let n = s.getOrInsertComputed(e, yn);
 					n.set(t, (n.get(t) ?? 0) + 1);
 				}
 			}
@@ -5138,7 +5154,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			if (this.#n) for (let t of this.#n.values()) t.serialize() && e.push(t.annotationElementId);
 			let t = "";
 			if (e.length) {
-				let n = new Xn();
+				let n = new Qn();
 				n.update(e.join(",")), t = n.hexdigest();
 			}
 			return this.#t = {
@@ -5149,12 +5165,12 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		[Symbol.iterator]() {
 			return this.#r.entries();
 		}
-	}, $n = class extends Qn {
-		#e = Zn;
+	}, tr = class extends er {
+		#e = $n;
 		constructor(e) {
 			super();
 			let { serializable: t } = e;
-			if (t === Zn) return;
+			if (t === $n) return;
 			let { map: n, hash: r, transfer: i } = t, a = structuredClone(n, i ? { transfer: i } : null);
 			this.#e = {
 				map: a,
@@ -5163,18 +5179,18 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			};
 		}
 		get print() {
-			j("Should not call PrintAnnotationStorage.print");
+			M("Should not call PrintAnnotationStorage.print");
 		}
 		get serializable() {
 			return this.#e;
 		}
 		get modifiedIds() {
-			return P(this, "modifiedIds", {
+			return F(this, "modifiedIds", {
 				ids: /* @__PURE__ */ new Set(),
 				hash: ""
 			});
 		}
-	}, er = (e) => typeof e == "object" && Number.isInteger(e?.num) && e.num >= 0 && Number.isInteger(e?.gen) && e.gen >= 0, tr = (e) => typeof e == "object" && typeof e?.name == "string", nr = fe.bind(null, er, tr), rr = class {
+	}, nr = (e) => typeof e == "object" && Number.isInteger(e?.num) && e.num >= 0 && Number.isInteger(e?.gen) && e.gen >= 0, rr = (e) => typeof e == "object" && typeof e?.name == "string", ir = me.bind(null, nr, rr), ar = class {
 		#e = /* @__PURE__ */ new Map();
 		#t = Promise.resolve();
 		postMessage(e, t) {
@@ -5188,7 +5204,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			if (n?.signal instanceof AbortSignal) {
 				let { signal: i } = n;
 				if (i.aborted) {
-					A("LoopbackPort - cannot use an `aborted` signal.");
+					j("LoopbackPort - cannot use an `aborted` signal.");
 					return;
 				}
 				let a = () => this.removeEventListener(e, t);
@@ -5203,14 +5219,14 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			for (let [, e] of this.#e) e?.();
 			this.#e.clear();
 		}
-	}, ir = class {
+	}, or = class {
 		#e = /* @__PURE__ */ new Map();
 		times = [];
 		time(e) {
-			this.#e.has(e) && A(`Timer is already running for ${e}`), this.#e.set(e, Date.now());
+			this.#e.has(e) && j(`Timer is already running for ${e}`), this.#e.set(e, Date.now());
 		}
 		timeEnd(e) {
-			this.#e.has(e) || A(`Timer has not been started for ${e}`), this.times.push({
+			this.#e.has(e) || j(`Timer has not been started for ${e}`), this.times.push({
 				name: e,
 				start: this.#e.get(e),
 				end: Date.now()
@@ -5220,7 +5236,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			let e = Math.max(...this.times.map((e) => e.name.length));
 			return this.times.map((t) => `${t.name.padEnd(e)} ${t.end - t.start}ms\n`).join("");
 		}
-	}, ar = "\nstruct Uniforms {\n  offsetX      : f32,\n  offsetY      : f32,\n  scaleX       : f32,\n  scaleY       : f32,\n  paddedWidth  : f32,\n  paddedHeight : f32,\n  borderSize   : f32,\n  _pad         : f32,\n};\n\n@group(0) @binding(0) var<uniform> u : Uniforms;\n\nstruct VertexInput {\n  @location(0) position : vec2<f32>,\n  @location(1) color    : vec4<f32>,\n};\n\nstruct VertexOutput {\n  @builtin(position) position : vec4<f32>,\n  @location(0)       color    : vec3<f32>,\n};\n\n@vertex\nfn vs_main(in : VertexInput) -> VertexOutput {\n  var out : VertexOutput;\n  let cx = (in.position.x + u.offsetX) * u.scaleX;\n  let cy = (in.position.y + u.offsetY) * u.scaleY;\n  out.position = vec4<f32>(\n    ((cx + u.borderSize) / u.paddedWidth) * 2.0 - 1.0,\n    1.0 - ((cy + u.borderSize) / u.paddedHeight) * 2.0,\n    0.0,\n    1.0\n  );\n  out.color = in.color.rgb;\n  return out;\n}\n\n@fragment\nfn fs_main(in : VertexOutput) -> @location(0) vec4<f32> {\n  return vec4<f32>(in.color, 1.0);\n}\n", or = class {
+	}, sr = "\nstruct Uniforms {\n  offsetX      : f32,\n  offsetY      : f32,\n  scaleX       : f32,\n  scaleY       : f32,\n  paddedWidth  : f32,\n  paddedHeight : f32,\n  borderSize   : f32,\n  _pad         : f32,\n};\n\n@group(0) @binding(0) var<uniform> u : Uniforms;\n\nstruct VertexInput {\n  @location(0) position : vec2<f32>,\n  @location(1) color    : vec4<f32>,\n};\n\nstruct VertexOutput {\n  @builtin(position) position : vec4<f32>,\n  @location(0)       color    : vec3<f32>,\n};\n\n@vertex\nfn vs_main(in : VertexInput) -> VertexOutput {\n  var out : VertexOutput;\n  let cx = (in.position.x + u.offsetX) * u.scaleX;\n  let cy = (in.position.y + u.offsetY) * u.scaleY;\n  out.position = vec4<f32>(\n    ((cx + u.borderSize) / u.paddedWidth) * 2.0 - 1.0,\n    1.0 - ((cy + u.borderSize) / u.paddedHeight) * 2.0,\n    0.0,\n    1.0\n  );\n  out.color = in.color.rgb;\n  return out;\n}\n\n@fragment\nfn fs_main(in : VertexOutput) -> @location(0) vec4<f32> {\n  return vec4<f32>(in.color, 1.0);\n}\n", cr = class {
 		#e = null;
 		#t = null;
 		#n = null;
@@ -5242,7 +5258,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		}
 		loadMeshShader() {
 			if (!this.#t || this.#n) return;
-			let e = this.#t.createShaderModule({ code: ar });
+			let e = this.#t.createShaderModule({ code: sr });
 			this.#n = this.#t.createRenderPipeline({
 				layout: "auto",
 				vertex: {
@@ -5328,7 +5344,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			}] });
 			return n > 0 && (x.setPipeline(this.#n), x.setBindGroup(0, g), x.setVertexBuffer(0, p), x.setVertexBuffer(1, m), x.draw(n)), x.end(), c.queue.submit([b.finish()]), p.destroy(), m.destroy(), h.destroy(), _.transferToImageBitmap();
 		}
-	}, sr = new or(), cr = {
+	}, lr = new cr(), ur = {
 		DATA: 1,
 		ERROR: 2
 	}, Y = {
@@ -5340,7 +5356,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		PULL: 6,
 		PULL_COMPLETE: 7,
 		START_COMPLETE: 8
-	}, lr = class {
+	}, dr = class {
 		#e = /* @__PURE__ */ new Map();
 		#t = /* @__PURE__ */ new Map();
 		#n = 1;
@@ -5363,8 +5379,8 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			if (e.callback) {
 				let { callbackId: t, callback: n } = e, r = this.#t.get(t);
 				if (!r) throw Error(`Cannot resolve callback ${t}`);
-				if (this.#t.delete(t), n === cr.DATA) r.resolve(e.data);
-				else if (n === cr.ERROR) r.reject(z(e.reason));
+				if (this.#t.delete(t), n === ur.DATA) r.resolve(e.data);
+				else if (n === ur.ERROR) r.reject(z(e.reason));
 				else throw Error("Unexpected callback case");
 				return;
 			}
@@ -5376,7 +5392,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 					i.postMessage({
 						sourceName: n,
 						targetName: r,
-						callback: cr.DATA,
+						callback: ur.DATA,
 						callbackId: e.callbackId,
 						data: t
 					});
@@ -5384,7 +5400,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 					i.postMessage({
 						sourceName: n,
 						targetName: r,
-						callback: cr.ERROR,
+						callback: ur.ERROR,
 						callbackId: e.callbackId,
 						reason: z(t)
 					});
@@ -5457,7 +5473,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 					}), t.promise;
 				},
 				cancel: (e) => {
-					M(e instanceof Error, "cancel must have a valid reason");
+					N(e instanceof Error, "cancel must have a valid reason");
 					let t = Promise.withResolvers();
 					return this.#o.get(i).cancelCall = t, this.#o.get(i).isClosed = !0, s.postMessage({
 						sourceName: a,
@@ -5544,7 +5560,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 						});
 						break;
 					}
-					o.desiredSize <= 0 && e.desiredSize > 0 && o.sinkCapability.resolve(), o.desiredSize = e.desiredSize, Promise.try(o.onPull || Ge).then(() => {
+					o.desiredSize <= 0 && e.desiredSize > 0 && o.sinkCapability.resolve(), o.desiredSize = e.desiredSize, Promise.try(o.onPull || qe).then(() => {
 						i.postMessage({
 							sourceName: n,
 							targetName: r,
@@ -5563,15 +5579,15 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 					});
 					break;
 				case Y.ENQUEUE:
-					if (M(a, "enqueue should have stream controller"), a.isClosed) break;
+					if (N(a, "enqueue should have stream controller"), a.isClosed) break;
 					a.controller.enqueue(e.chunk);
 					break;
 				case Y.CLOSE:
-					if (M(a, "close should have stream controller"), a.isClosed) break;
+					if (N(a, "close should have stream controller"), a.isClosed) break;
 					a.isClosed = !0, a.controller.close(), this.#p(a, t);
 					break;
 				case Y.ERROR:
-					M(a, "error should have stream controller"), a.controller.error(z(e.reason)), this.#p(a, t);
+					N(a, "error should have stream controller"), a.controller.error(z(e.reason)), this.#p(a, t);
 					break;
 				case Y.CANCEL_COMPLETE:
 					e.success ? a.cancelCall.resolve() : a.cancelCall.reject(z(e.reason)), this.#p(a, t);
@@ -5579,7 +5595,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 				case Y.CANCEL:
 					if (!o) break;
 					let s = z(e.reason);
-					Promise.try(o.onCancel || Ge, s).then(() => {
+					Promise.try(o.onCancel || qe, s).then(() => {
 						i.postMessage({
 							sourceName: n,
 							targetName: r,
@@ -5613,7 +5629,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		get destroyed() {
 			return !this.#i;
 		}
-	}, ur = class {
+	}, fr = class {
 		#e = Object.freeze({
 			cMapUrl: "CMap",
 			standardFontDataUrl: "font",
@@ -5627,7 +5643,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 				case "cMapUrl":
 				case "standardFontDataUrl":
 				case "wasmUrl": break;
-				default: j(`Not implemented: ${e}`);
+				default: M(`Not implemented: ${e}`);
 			}
 			let n = this[e];
 			if (!n) throw Error(`Ensure that the \`${e}\` API parameter is provided.`);
@@ -5637,14 +5653,14 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			});
 		}
 		async _fetch(e, t) {
-			j("Abstract method `_fetch` called.");
+			M("Abstract method `_fetch` called.");
 		}
-	}, dr = class extends ur {
+	}, pr = class extends fr {
 		async _fetch(e, t) {
-			let n = await Ce(e, t === "cMapUrl" && !e.endsWith(".bcmap") ? "text" : "bytes");
-			return n instanceof Uint8Array ? n : ce(n);
+			let n = await Te(e, t === "cMapUrl" && !e.endsWith(".bcmap") ? "text" : "bytes");
+			return n instanceof Uint8Array ? n : ue(n);
 		}
-	}, fr = class {
+	}, mr = class {
 		#e = !1;
 		constructor({ enableHWA: e = !1 }) {
 			this.#e = e;
@@ -5674,9 +5690,9 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			});
 		}
 		_createCanvas(e, t) {
-			j("Abstract method `_createCanvas` called.");
+			M("Abstract method `_createCanvas` called.");
 		}
-	}, pr = class {
+	}, hr = class {
 		addFilter(e) {
 			return "none";
 		}
@@ -5705,20 +5721,20 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			return null;
 		}
 		destroy(e = !1) {}
-	}, Wt && A("Please use the `legacy` build in Node.js environments."), mr = class extends pr {}, hr = class extends fr {
+	}, Kt && j("Please use the `legacy` build in Node.js environments."), gr = class extends hr {}, _r = class extends mr {
 		_createCanvas(e, t) {
 			return process.getBuiltinModule("module").createRequire(import.meta.url)("@napi-rs/canvas").createCanvas(e, t);
 		}
-	}, gr = class extends ur {
+	}, vr = class extends fr {
 		async _fetch(e, t) {
-			return Ke(e);
+			return Je(e);
 		}
-	}, _r = "__forcedDependency", {floor: vr, ceil: yr} = Math, br = new Uint32Array(new Uint8Array([
+	}, yr = "__forcedDependency", {floor: br, ceil: xr} = Math, Sr = new Uint32Array(new Uint8Array([
 		255,
 		255,
 		0,
 		0
-	]).buffer)[0], xr = class e {
+	]).buffer)[0], Cr = class e {
 		#e;
 		#t;
 		constructor(e, t) {
@@ -5734,7 +5750,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			return this.#e.length;
 		}
 		isEmpty(e) {
-			return this.#e[e] === br;
+			return this.#e[e] === Sr;
 		}
 		minX(e) {
 			return this.#t[e * 4 + 0] / 256;
@@ -5748,10 +5764,10 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		maxY(e) {
 			return (this.#t[e * 4 + 3] + 1) / 256;
 		}
-	}, Sr = (e, t) => e?.getOrInsertComputed(t, () => ({
+	}, wr = (e, t) => e?.getOrInsertComputed(t, () => ({
 		dependencies: /* @__PURE__ */ new Set(),
 		isRenderingOperation: !1
-	})), Cr = class {
+	})), Tr = class {
 		#e = [[
 			1,
 			0,
@@ -5766,7 +5782,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			Infinity,
 			Infinity
 		];
-		#n = new Float64Array(Gt);
+		#n = new Float64Array(qt);
 		_pendingBBoxIdx = -1;
 		#r;
 		#i;
@@ -5782,7 +5798,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		}
 		#s(e, t) {
 			let n = /* @__PURE__ */ new ArrayBuffer(e * 4);
-			this.#a = new Uint8ClampedArray(n), this.#o = new Uint32Array(n), t && t.length > 0 ? (this.#o.set(t), this.#o.fill(br, t.length)) : this.#o.fill(br);
+			this.#a = new Uint8ClampedArray(n), this.#o = new Uint32Array(n), t && t.length > 0 ? (this.#o.set(t), this.#o.fill(Sr, t.length)) : this.#o.fill(Sr);
 		}
 		get clipBox() {
 			return this.#t;
@@ -5821,10 +5837,10 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			return this.#e.length > 1 && this.#e.pop(), this;
 		}
 		resetBBox(e) {
-			return this._pendingBBoxIdx !== e && (this._pendingBBoxIdx = e, this.#n.set(Gt, 0)), this;
+			return this._pendingBBoxIdx !== e && (this._pendingBBoxIdx = e, this.#n.set(qt, 0)), this;
 		}
 		recordClipBox(e, t, n, r, i, a) {
-			let o = K.multiplyByDOMMatrix(this.#e.at(-1), t.getTransform()), s = Gt.slice();
+			let o = K.multiplyByDOMMatrix(this.#e.at(-1), t.getTransform()), s = qt.slice();
 			K.axialAlignedBoundingBox([
 				n,
 				i,
@@ -5844,7 +5860,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 				r,
 				a
 			], s, this.#n), this;
-			let c = Gt.slice();
+			let c = qt.slice();
 			return K.axialAlignedBoundingBox([
 				n,
 				i,
@@ -5857,15 +5873,15 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		}
 		recordOperation(e, t = !1, n) {
 			if (this._pendingBBoxIdx !== e) return this;
-			let r = vr(this.#n[0] * 256 / this.#r), i = vr(this.#n[1] * 256 / this.#i), a = yr(this.#n[2] * 256 / this.#r), o = yr(this.#n[3] * 256 / this.#i);
-			if (qe(this.#a, e, r, i, a, o), n) for (let t of n) for (let n of t) n !== e && qe(this.#a, n, r, i, a, o);
+			let r = br(this.#n[0] * 256 / this.#r), i = br(this.#n[1] * 256 / this.#i), a = xr(this.#n[2] * 256 / this.#r), o = xr(this.#n[3] * 256 / this.#i);
+			if (Ye(this.#a, e, r, i, a, o), n) for (let t of n) for (let n of t) n !== e && Ye(this.#a, n, r, i, a, o);
 			return t || (this._pendingBBoxIdx = -1), this;
 		}
 		bboxToClipBoxDropOperation(e) {
 			return this._pendingBBoxIdx === e && (this._pendingBBoxIdx = -1, this.#t[0] = Math.max(this.#t[0], this.#n[0]), this.#t[1] = Math.max(this.#t[1], this.#n[1]), this.#t[2] = Math.min(this.#t[2], this.#n[2]), this.#t[3] = Math.min(this.#t[3], this.#n[3])), this;
 		}
 		take() {
-			return new xr(this.#o, this.#a);
+			return new Cr(this.#o, this.#a);
 		}
 		takeDebugMetadata() {
 			throw Error("Unreachable");
@@ -5907,14 +5923,14 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		recordShowTextOperation(e, t = !1) {
 			return this;
 		}
-	}, wr = class {
+	}, Er = class {
 		#e = { __proto__: null };
 		#t = {
 			__proto__: null,
 			transform: [],
 			moveText: [],
 			sameLineText: [],
-			[_r]: []
+			[yr]: []
 		};
 		#n = /* @__PURE__ */ new Map();
 		#r = /* @__PURE__ */ new Set();
@@ -5924,7 +5940,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		#s;
 		constructor(e, t = !1) {
 			this.#s = e, t && (this.#a = /* @__PURE__ */ new Map(), this.#o = (e, t) => {
-				Sr(this.#a, t).dependencies.add(e);
+				wr(this.#a, t).dependencies.add(e);
 			});
 		}
 		get clipBox() {
@@ -5939,7 +5955,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 				transform: { __proto__: this.#t.transform },
 				moveText: { __proto__: this.#t.moveText },
 				sameLineText: { __proto__: this.#t.sameLineText },
-				[_r]: { __proto__: this.#t[_r] }
+				[yr]: { __proto__: this.#t[yr] }
 			}, this.#s.save(e), this;
 		}
 		restore(e) {
@@ -5984,14 +6000,14 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			this.#e[e] = this.#n.get(t) ?? n;
 		}
 		recordFutureForcedDependency(e, t) {
-			return this.recordIncrementalData(_r, t), this;
+			return this.recordIncrementalData(yr, t), this;
 		}
 		inheritSimpleDataAsFutureForcedDependencies(e) {
 			for (let t of e) t in this.#e && this.recordFutureForcedDependency(t, this.#e[t]);
 			return this;
 		}
 		inheritPendingDependenciesAsFutureForcedDependencies() {
-			for (let e of this.#r) this.recordFutureForcedDependency(_r, e);
+			for (let e of this.#r) this.recordFutureForcedDependency(yr, e);
 			return this;
 		}
 		resetBBox(e) {
@@ -6010,7 +6026,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 				0,
 				0,
 				0
-			], K.axialAlignedBoundingBox(s, n.fontMatrix, l), (r !== 1 || i !== 0 || a !== 0) && Je(r, -r, i, a, l), c))) return this.recordBBox(e, t, l[0], l[2], l[1], l[3]);
+			], K.axialAlignedBoundingBox(s, n.fontMatrix, l), (r !== 1 || i !== 0 || a !== 0) && Xe(r, -r, i, a, l), c))) return this.recordBBox(e, t, l[0], l[2], l[1], l[3]);
 			if (!o) return this.recordFullPageBBox(e);
 			let u = o();
 			return s && l && c === void 0 && (c = l[0] <= i - u.actualBoundingBoxLeft && l[2] >= i + u.actualBoundingBoxRight && l[1] <= a - u.actualBoundingBoxAscent && l[3] >= a + u.actualBoundingBoxDescent, this.#i.set(n, c), c) ? this.recordBBox(e, t, l[0], l[2], l[1], l[3]) : this.recordBBox(e, t, i - u.actualBoundingBoxLeft, i + u.actualBoundingBoxRight, a - u.actualBoundingBoxAscent, a + u.actualBoundingBoxDescent);
@@ -6030,8 +6046,8 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			return this.#n.has(t) && this.#r.add(this.#n.get(t)), this;
 		}
 		recordOperation(e, t = !1) {
-			if (this.recordDependencies(e, [_r]), this.#a) {
-				let t = Sr(this.#a, e), { dependencies: n } = t;
+			if (this.recordDependencies(e, [yr]), this.#a) {
+				let t = wr(this.#a, e), { dependencies: n } = t;
 				this.#r.forEach(n.add, n), this.#s._savesStack.forEach(n.add, n), this.#s._markedContentStack.forEach(n.add, n), n.delete(e), t.isRenderingOperation = !0;
 			}
 			let n = !t && e === this.#s._pendingBBoxIdx;
@@ -6057,7 +6073,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		takeDebugMetadata() {
 			return this.#a;
 		}
-	}, Tr = class e {
+	}, Dr = class e {
 		#e;
 		#t;
 		#n;
@@ -6163,7 +6179,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		takeDebugMetadata() {
 			throw Error("Unreachable");
 		}
-	}, Er = {
+	}, Or = {
 		stroke: [
 			"path",
 			"transform",
@@ -6224,7 +6240,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			"filter",
 			"fillColor"
 		]
-	}, Dr = class e {
+	}, kr = class e {
 		#e;
 		#t;
 		#n = 4;
@@ -6242,7 +6258,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			}
 			let a = L(t), o;
 			if (i[0] !== Infinity) {
-				let e = Gt.slice();
+				let e = qt.slice();
 				K.axialAlignedBoundingBox([
 					0,
 					-r,
@@ -6291,15 +6307,15 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		FILL: "Fill",
 		STROKE: "Stroke",
 		SHADING: "Shading"
-	}, Or = class {
+	}, Ar = class {
 		matrix = null;
 		isModifyingCurrentTransform() {
 			return !1;
 		}
 		getPattern() {
-			j("Abstract method `getPattern` called.");
+			M("Abstract method `getPattern` called.");
 		}
-	}, kr = class extends Or {
+	}, jr = class extends Ar {
 		constructor(e) {
 			super(), this._type = e[1], this._bbox = e[2], this._colorStops = e[3], this._p0 = e[4], this._p1 = e[5], this._r0 = e[6], this._r1 = e[7];
 		}
@@ -6349,7 +6365,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 				1,
 				r[0],
 				r[1]
-			]), l.transform(...i), Qe(l, this._bbox), this.areConic() && (l.fillStyle = this._createReversedGradient(l), l.fill()), l.fillStyle = this._createGradient(l), l.fill(), a?.applyToCanvas(l);
+			]), l.transform(...i), et(l, this._bbox), this.areConic() && (l.fillStyle = this._createReversedGradient(l), l.fill()), l.fillStyle = this._createGradient(l), l.fill(), a?.applyToCanvas(l);
 			let u = e.createPattern(c.canvas, "no-repeat");
 			return t.canvasFactory.destroy(c), u.setTransform(new DOMMatrix(n)), u;
 		}
@@ -6372,11 +6388,11 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 				], o = this.matrix ? K.transform(t.baseTransform, this.matrix) : t.baseTransform;
 				return this._createRasterPattern(e, t, n, a, o, i);
 			}
-			return i && n ? this._createRasterPattern(e, t, n, t.current.clipBox, L(e), i) : (this.areConic() && (e.save(), Qe(e, this._bbox), e.fillStyle = this._createReversedGradient(e), e.fillRect(-1e10, -1e10, 2e10, 2e10), e.restore()), Qe(e, this._bbox), this._createGradient(e));
+			return i && n ? this._createRasterPattern(e, t, n, t.current.clipBox, L(e), i) : (this.areConic() && (e.save(), et(e, this._bbox), e.fillStyle = this._createReversedGradient(e), e.fillRect(-1e10, -1e10, 2e10, 2e10), e.restore()), et(e, this._bbox), this._createGradient(e));
 		}
-	}, Ar = class extends Or {
+	}, Mr = class extends Ar {
 		constructor(e) {
-			super(), this._posData = e[2], this._colData = e[3], this._vertexCount = e[4], this._bounds = e[5], this._bbox = e[6], this._background = e[7], Ue();
+			super(), this._posData = e[2], this._colData = e[3], this._vertexCount = e[4], this._bounds = e[5], this._bbox = e[6], this._background = e[7], Ge();
 		}
 		_createMeshCanvas(e, t, n, r = null) {
 			let i = 1.1, a = 3e3, o = Math.floor(this._bounds[0]), s = Math.floor(this._bounds[1]), c = Math.ceil(this._bounds[2]) - o, l = Math.ceil(this._bounds[3]) - s, u = Math.min(Math.ceil(Math.abs(c * e[0] * i)), a) || 1, d = Math.min(Math.ceil(Math.abs(l * e[1] * i)), a) || 1, f = c ? c / u : 1, p = l ? l / d : 1, m = {
@@ -6387,14 +6403,14 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 				scaleX: 1 / f,
 				scaleY: 1 / p
 			}, h = u + 4, g = d + 4, _ = n.create(h, g);
-			if (He() && this._vertexCount > 48) _.context.drawImage(We(this._posData, this._colData, this._vertexCount, m, t, h, g, 2), 0, 0);
+			if (We() && this._vertexCount > 48) _.context.drawImage(Ke(this._posData, this._colData, this._vertexCount, m, t, h, g, 2), 0, 0);
 			else {
 				let e = _.context.createImageData(u, d);
 				if (t) {
 					let n = e.data;
 					for (let e = 0, r = n.length; e < r; e += 4) n[e] = t[0], n[e + 1] = t[1], n[e + 2] = t[2], n[e + 3] = 255;
 				}
-				for (let t = 0, n = this._vertexCount; t < n; t += 3) $e(e, m, t, t + 1, t + 2, t, t + 1, t + 2);
+				for (let t = 0, n = this._vertexCount; t < n; t += 3) tt(e, m, t, t + 1, t + 2, t, t + 1, t + 2);
 				_.context.putImageData(e, 2, 2);
 			}
 			return r?.applyToCanvas(_.context), {
@@ -6409,7 +6425,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			return !0;
 		}
 		getPattern(e, t, n, r) {
-			Qe(e, this._bbox);
+			et(e, this._bbox);
 			let i = /* @__PURE__ */ new Float32Array(2);
 			if (r === X.SHADING) K.singularValueDecompose2dScale(L(e), i);
 			else if (this.matrix) {
@@ -6422,14 +6438,14 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			let o = e.createPattern(a.canvas, "no-repeat");
 			return t.canvasFactory.destroy(a), o;
 		}
-	}, jr = class extends Or {
+	}, Nr = class extends Ar {
 		getPattern() {
 			return "hotpink";
 		}
-	}, Mr = {
+	}, Pr = {
 		COLORED: 1,
 		UNCOLORED: 2
-	}, Nr = class e {
+	}, Fr = class e {
 		static MAX_PATTERN_SIZE = 3e3;
 		constructor(e, t, n, r) {
 			this.color = e[1], this.operatorList = e[2], this.matrix = e[3], this.bbox = e[4], this.xstep = e[5], this.ystep = e[6], this.paintType = e[7], this.tilingType = e[8], this.needsIsolation = e[9] ?? !0, this.ctx = t, this.canvasGraphicsFactory = n, this.baseTransform = r, this.patternBaseMatrix = this.matrix ? K.transform(r, this.matrix) : r;
@@ -6441,7 +6457,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			return d <= u && p <= f ? [u, f] : null;
 		}
 		updatePatternDims(e, t) {
-			let n = Gt.slice();
+			let n = qt.slice();
 			K.axialAlignedBoundingBox(e, K.inverseTransform(this.patternBaseMatrix), n), t[0] = n[2] - n[0], t[1] = n[3] - n[1], t[2] = n[0], t[3] = n[1];
 		}
 		_renderTileCanvas(e, t, n, r) {
@@ -6456,7 +6472,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		}
 		drawPattern(e, t, n = !1, [r, i], a) {
 			let [o, s, c, l] = this.bbox, u = e.dependencyTracker;
-			u && (e.dependencyTracker = new Tr(u, a));
+			u && (e.dependencyTracker = new Dr(u, a));
 			try {
 				if (e.save(), n ? e.ctx.clip(t, "evenodd") : e.ctx.clip(t), e.ctx.setTransform(...this.patternBaseMatrix), e.ctx.translate(r * this.xstep, i * this.ystep), this.needsIsolation || e.ctx.globalAlpha !== 1 || e.ctx.globalCompositeOperation !== "source-over" || e.inSMaskMode) {
 					let t = c - o, n = l - s, [r, i] = this._getCombinedScales(), u = this.getSizeAndScale(t, this.ctx.canvas.width, r), d = this.getSizeAndScale(n, this.ctx.canvas.height, i), f = this._renderTileCanvas(e, a, u, d);
@@ -6469,7 +6485,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		}
 		createPatternCanvas(e, t) {
 			let [n, r, i, a] = this.bbox, o = i - n, s = a - r, { xstep: c, ystep: l } = this;
-			c = Math.abs(c), l = Math.abs(l), ie("TilingType: " + this.tilingType);
+			c = Math.abs(c), l = Math.abs(l), ae("TilingType: " + this.tilingType);
 			let [u, d] = this._getCombinedScales(), f = o, p = s, m = !1, h = !1;
 			Math.ceil(c * u) >= Math.ceil(o * u) ? f = c : m = !0, Math.ceil(l * d) >= Math.ceil(s * d) ? p = l : h = !0;
 			let g = this.getSizeAndScale(f, this.ctx.canvas.width, u), _ = this.getSizeAndScale(p, this.ctx.canvas.height, d), v = this._renderTileCanvas(e, t, g, _);
@@ -6520,11 +6536,11 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		}
 		setFillAndStrokeStyleToContext(e, t, n) {
 			switch (t) {
-				case Mr.COLORED:
+				case Pr.COLORED:
 					n = "#000000";
 					break;
-				case Mr.UNCOLORED: break;
-				default: throw new fn(`Unsupported paint type: ${t}`);
+				case Pr.UNCOLORED: break;
+				default: throw new mn(`Unsupported paint type: ${t}`);
 			}
 			let { ctx: r, current: i } = e;
 			i.patternFill = i.patternStroke = !1, r.fillStyle = r.strokeStyle = i.transferMapsFallback?.applyToColor(n) ?? n, i.fillColor = i.strokeColor = n;
@@ -6538,13 +6554,13 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			let c = e.createPattern(o.canvas, "repeat");
 			return t.canvasFactory.destroy(o.canvasEntry), c.setTransform(s), c;
 		}
-	}, Pr = 16, Fr = 100, Ir = 15, Lr = 10, Z = 16, Rr = /* @__PURE__ */ new Float32Array(2), zr = class {
+	}, Ir = 16, Lr = 100, Rr = 15, zr = 10, Z = 16, Br = /* @__PURE__ */ new Float32Array(2), Vr = class {
 		alphaIsShape = !1;
 		fontSize = 0;
 		fontSizeScale = 1;
 		textMatrix = null;
 		textMatrixScale = 1;
-		fontMatrix = qt;
+		fontMatrix = Yt;
 		leading = 0;
 		x = 0;
 		y = 0;
@@ -6566,7 +6582,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		activeSMask = null;
 		transferMaps = "none";
 		transferMapsFallback = null;
-		minMax = Kt.slice();
+		minMax = Jt.slice();
 		constructor(e, t) {
 			this.clipBox = new Float32Array([
 				0,
@@ -6582,8 +6598,8 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		getPathBoundingBox(e = X.FILL, t = null) {
 			let n = this.minMax.slice();
 			if (e === X.STROKE) {
-				t || j("Stroke bounding box must include transform."), K.singularValueDecompose2dScale(t, Rr);
-				let e = Rr[0] * this.lineWidth / 2, r = Rr[1] * this.lineWidth / 2;
+				t || M("Stroke bounding box must include transform."), K.singularValueDecompose2dScale(t, Br);
+				let e = Br[0] * this.lineWidth / 2, r = Br[1] * this.lineWidth / 2;
 				n[0] -= e, n[1] -= r, n[2] += e, n[3] += r;
 			}
 			return n;
@@ -6601,12 +6617,12 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			return this.minMax[0] === Infinity;
 		}
 		startNewPathAndClipBox(e) {
-			this.clipBox.set(e, 0), this.minMax.set(Kt, 0);
+			this.clipBox.set(e, 0), this.minMax.set(Jt, 0);
 		}
 		getClippedPathBoundingBox(e = X.FILL, t = null) {
 			return K.intersect(this.clipBox, this.getPathBoundingBox(e, t));
 		}
-	}, Br = class {
+	}, Hr = class {
 		#e;
 		constructor(e) {
 			let [t, n = t, r = t] = e, i = K.identity0to256Map.slice();
@@ -6618,7 +6634,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		}
 		applyToColor(e) {
 			if (typeof e != "string" || !e.startsWith("#")) return e;
-			let [t, n, r] = pe(e), [i, a, o] = this.#e;
+			let [t, n, r] = he(e), [i, a, o] = this.#e;
 			return K.makeHexColor(i[t], a[n], o[r]);
 		}
 		applyToImageData({ data: e }) {
@@ -6629,15 +6645,15 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			let { width: t, height: n } = e.canvas, r = e.getImageData(0, 0, t, n);
 			this.applyToImageData(r), e.putImageData(r, 0, 0);
 		}
-	}, Vr = [
+	}, Ur = [
 		"butt",
 		"round",
 		"square"
-	], Hr = [
+	], Wr = [
 		"miter",
 		"round",
 		"bevel"
-	], Ur = {}, Wr = {}, Gr = class e {
+	], Gr = {}, Kr = {}, qr = class e {
 		static #e = null;
 		static #t = /* @__PURE__ */ new WeakMap();
 		#n = 0;
@@ -6650,8 +6666,8 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		#l;
 		#u = null;
 		#d = [];
-		constructor(e, t, n, r, i, { optionalContentConfig: a, markedContentStack: o = null, pixelRatio: s = Sn.pixelRatio }, c, l, u, d) {
-			this.ctx = e, this.current = new zr(this.ctx.canvas.width, this.ctx.canvas.height), this.stateStack = [], this.pendingClip = null, this.pendingEOFill = !1, this.commonObjs = t, this.objs = n, this.canvasFactory = r, this.filterFactory = i, this.groupStack = [], this.baseTransform = null, this.baseTransformStack = [], this.groupLevel = 0, this.smaskStack = [], this.tempSMask = null, this.smaskGroupCanvases = [], this.smaskPreparedEntry = null, this.smaskPreparedFor = null, this.smaskPreparedOffsetX = 0, this.smaskPreparedOffsetY = 0, this.smaskPreparedOOBAlpha = null, this.suspendedCtx = null, this.contentVisible = !0, this.markedContentStack = o || [], this.optionalContentConfig = a, this.pixelRatio = s, this.cachedPatterns = /* @__PURE__ */ new Map(), this.annotationCanvasMap = c, this.viewportScale = 1, this.outputScaleX = 1, this.outputScaleY = 1, this.pageColors = l, this._cachedScaleForStroking = [-1, 0], this._cachedBitmapsMap = /* @__PURE__ */ new Map(), this.dependencyTracker = u ?? null, this.imagesTracker = d ?? null;
+		constructor(e, t, n, r, i, { optionalContentConfig: a, markedContentStack: o = null, pixelRatio: s = wn.pixelRatio }, c, l, u, d) {
+			this.ctx = e, this.current = new Vr(this.ctx.canvas.width, this.ctx.canvas.height), this.stateStack = [], this.pendingClip = null, this.pendingEOFill = !1, this.commonObjs = t, this.objs = n, this.canvasFactory = r, this.filterFactory = i, this.groupStack = [], this.baseTransform = null, this.baseTransformStack = [], this.groupLevel = 0, this.smaskStack = [], this.tempSMask = null, this.smaskGroupCanvases = [], this.smaskPreparedEntry = null, this.smaskPreparedFor = null, this.smaskPreparedOffsetX = 0, this.smaskPreparedOffsetY = 0, this.smaskPreparedOOBAlpha = null, this.suspendedCtx = null, this.contentVisible = !0, this.markedContentStack = o || [], this.optionalContentConfig = a, this.pixelRatio = s, this.cachedPatterns = /* @__PURE__ */ new Map(), this.annotationCanvasMap = c, this.viewportScale = 1, this.outputScaleX = 1, this.outputScaleY = 1, this.pageColors = l, this._cachedScaleForStroking = [-1, 0], this._cachedBitmapsMap = /* @__PURE__ */ new Map(), this.dependencyTracker = u ?? null, this.imagesTracker = d ?? null;
 		}
 		getObject(e, t, n = null) {
 			return typeof t == "string" ? (this.dependencyTracker?.recordNamedDependency(e, t), t.startsWith("g_") ? this.commonObjs.get(t) : this.objs.get(t)) : n;
@@ -6662,15 +6678,15 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 				let e = this.transparentCanvasEntry = this.canvasFactory.create(i, a);
 				this.compositeCtx = this.ctx, {canvas: this.transparentCanvas, context: this.ctx} = e, this.ctx.save(), this.ctx.transform(...L(this.compositeCtx));
 			}
-			this.ctx.save(), ct(this.ctx), e && (this.ctx.transform(...e), this.outputScaleX = e[0], this.outputScaleY = e[3]), this.ctx.transform(...t.transform), this.viewportScale = t.scale, this.baseTransform = L(this.ctx);
+			this.ctx.save(), ut(this.ctx), e && (this.ctx.transform(...e), this.outputScaleX = e[0], this.outputScaleY = e[3]), this.ctx.transform(...t.transform), this.viewportScale = t.scale, this.baseTransform = L(this.ctx);
 		}
 		executeOperatorList(t, n, r, i, a, o) {
 			let s = t.argsArray, c = t.fnArray, l = this._pathCache;
-			this._pathCache = t.pathCache ?? e.#t.getOrInsertComputed(t, _n);
+			this._pathCache = t.pathCache ?? e.#t.getOrInsertComputed(t, yn);
 			try {
 				let e = n || 0, l = s.length;
 				if (l === e) return e;
-				let u = l - e > Lr && typeof r == "function", d = u ? Date.now() + Ir : 0, f = 0, p = this.commonObjs, m = this.objs, h, g;
+				let u = l - e > zr && typeof r == "function", d = u ? Date.now() + Rr : 0, f = 0, p = this.commonObjs, m = this.objs, h, g;
 				for (;;) {
 					if (a !== void 0) {
 						if (e === a.nextBreakPoint) return a.breakIt(e, r), e;
@@ -6679,14 +6695,14 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 							continue;
 						}
 					}
-					if (!o || o(e, t)) if (h = c[e], g = s[e] ?? null, h !== nn.dependency) g === null ? this[h](e) : this[h](e, ...g);
+					if (!o || o(e, t)) if (h = c[e], g = s[e] ?? null, h !== an.dependency) g === null ? this[h](e) : this[h](e, ...g);
 					else for (let t of g) {
 						this.dependencyTracker?.recordNamedData(t, e);
 						let n = t.startsWith("g_") ? p : m;
 						if (!n.has(t)) return n.get(t, r, i), e;
 					}
 					if (e++, e === l) return e;
-					if (u && ++f > Lr) {
+					if (u && ++f > zr) {
 						if (Date.now() > d) return r(), e;
 						f = 0;
 					}
@@ -6757,11 +6773,11 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			let n = this.ctx, { width: r, height: i } = t, a = this.current.patternFill, o = a ? this.current.fillColor : n.fillStyle, s = L(n), c, l, u, d;
 			if ((t.bitmap || t.data) && t.count > 1) {
 				let n = t.bitmap || t.data.buffer;
-				l = JSON.stringify(a ? s : [s.slice(0, 4), o]), c = this._cachedBitmapsMap.getOrInsertComputed(n, _n);
+				l = JSON.stringify(a ? s : [s.slice(0, 4), o]), c = this._cachedBitmapsMap.getOrInsertComputed(n, yn);
 				let r = c.get(l);
 				if (r && !a) {
 					let t = Math.round(Math.min(s[0], s[2]) + s[4]), n = Math.round(Math.min(s[1], s[3]) + s[5]);
-					return this.dependencyTracker?.recordDependencies(e, Er.transformAndFill), {
+					return this.dependencyTracker?.recordDependencies(e, Or.transformAndFill), {
 						canvas: r,
 						offsetX: t,
 						offsetY: n
@@ -6769,7 +6785,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 				}
 				u = r;
 			}
-			u || (d = this.canvasFactory.create(r, i), it(d.context, t));
+			u || (d = this.canvasFactory.create(r, i), ot(d.context, t));
 			let f = K.transform(s, [
 				1 / r,
 				0,
@@ -6786,7 +6802,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 				0,
 				-i
 			]);
-			let p = Kt.slice();
+			let p = Jt.slice();
 			K.axialAlignedBoundingBox([
 				0,
 				0,
@@ -6797,11 +6813,11 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			x.translate(-S, -C), x.transform(...f);
 			let w = null;
 			if (!u) {
-				let e = this._scaleImage(d.canvas, he(x));
+				let e = this._scaleImage(d.canvas, _e(x));
 				u = e.img, w = e.tmpCanvas, u !== d.canvas && (this.canvasFactory.destroy(d), d = null), c && a && (c.set(l, u), w = null, d = null);
 			}
-			x.imageSmoothingEnabled = lt(L(x), t.interpolate, this.pixelRatio), nt(x, u, 0, 0, u.width, u.height, 0, 0, r, i), w && this.canvasFactory.destroy(w), d && this.canvasFactory.destroy(d), x.globalCompositeOperation = "source-in";
-			let T = K.transform(he(x), [
+			x.imageSmoothingEnabled = dt(L(x), t.interpolate, this.pixelRatio), it(x, u, 0, 0, u.width, u.height, 0, 0, r, i), w && this.canvasFactory.destroy(w), d && this.canvasFactory.destroy(d), x.globalCompositeOperation = "source-in";
+			let T = K.transform(_e(x), [
 				1,
 				0,
 				0,
@@ -6809,7 +6825,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 				-S,
 				-C
 			]);
-			return x.fillStyle = a ? o.getPattern(n, this, T, X.FILL, e) : o, x.fillRect(0, 0, r, i), c && !a && c.set(l, b.canvas), this.dependencyTracker?.recordDependencies(e, Er.transformAndFill), {
+			return x.fillStyle = a ? o.getPattern(n, this, T, X.FILL, e) : o, x.fillRect(0, 0, r, i), c && !a && c.set(l, b.canvas), this.dependencyTracker?.recordDependencies(e, Or.transformAndFill), {
 				canvas: b.canvas,
 				canvasEntry: c && !a ? null : b,
 				offsetX: Math.round(S),
@@ -6820,10 +6836,10 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			this.dependencyTracker?.recordSimpleData("lineWidth", e), t !== this.current.lineWidth && (this._cachedScaleForStroking[0] = -1), this.current.lineWidth = t, this.ctx.lineWidth = t;
 		}
 		setLineCap(e, t) {
-			this.dependencyTracker?.recordSimpleData("lineCap", e), this.ctx.lineCap = Vr[t];
+			this.dependencyTracker?.recordSimpleData("lineCap", e), this.ctx.lineCap = Ur[t];
 		}
 		setLineJoin(e, t) {
-			this.dependencyTracker?.recordSimpleData("lineJoin", e), this.ctx.lineJoin = Hr[t];
+			this.dependencyTracker?.recordSimpleData("lineJoin", e), this.ctx.lineJoin = Wr[t];
 		}
 		setMiterLimit(e, t) {
 			this.dependencyTracker?.recordSimpleData("miterLimit", e), this.ctx.miterLimit = t;
@@ -6878,7 +6894,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 					let t = this.filterFactory.addFilter(r);
 					this.ctx.filter = t;
 					let n = null;
-					r && (t === "none" || !G.isCanvasFilterSupported || this.ctx.filter === "none" || this.ctx.filter === "") && (this.ctx.filter = t = "none", n = new Br(r)), this.current.transferMaps = t, (n || this.current.transferMapsFallback) && (this.current.transferMapsFallback = n, this.current.patternFill || (this.ctx.fillStyle = this.#x(this.current.fillColor)), this.current.patternStroke || (this.ctx.strokeStyle = this.#x(this.current.strokeColor)));
+					r && (t === "none" || !G.isCanvasFilterSupported || this.ctx.filter === "none" || this.ctx.filter === "") && (this.ctx.filter = t = "none", n = new Hr(r)), this.current.transferMaps = t, (n || this.current.transferMapsFallback) && (this.current.transferMapsFallback = n, this.current.patternFill || (this.ctx.fillStyle = this.#x(this.current.fillColor)), this.current.patternStroke || (this.ctx.strokeStyle = this.#x(this.current.strokeColor)));
 					break;
 				}
 			}
@@ -6904,7 +6920,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			}
 			let o;
 			if (n === "Luminosity" && r) {
-				let [e, t, n] = pe(r), a = Math.round(.3 * e + .59 * t + .11 * n);
+				let [e, t, n] = he(r), a = Math.round(.3 * e + .59 * t + .11 * n);
 				o = i?.[a] ?? a;
 			} else o = i?.[0] ?? 0;
 			let { width: s, height: c } = this.ctx.canvas, l = t.width * t.height, u = s * c < 4 * l, d = a ? {
@@ -6915,7 +6931,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			u ? (p = this._bakeSMaskCanvas(t, e.offsetX, e.offsetY, s, c, f, d), m = 0, h = 0) : (p = this._bakeSMaskCanvas(t, 0, 0, t.width, t.height, f, d), m = e.offsetX, h = e.offsetY), this.smaskPreparedEntry = p, this.smaskPreparedFor = e, this.smaskPreparedOffsetX = m, this.smaskPreparedOffsetY = h, this.smaskPreparedOOBAlpha = !u && o !== 0 ? o : null;
 		}
 		_bakeSMaskCanvas(e, t, n, r, i, a, o) {
-			!a && !o && j("_bakeSMaskCanvas with neither backdrop nor filter");
+			!a && !o && M("_bakeSMaskCanvas with neither backdrop nor filter");
 			let s = this.canvasFactory.create(r, i), c = s.context;
 			if (c.drawImage(e, t, n), a && (c.globalCompositeOperation = "destination-atop", c.fillStyle = a, c.fillRect(0, 0, r, i)), !o) return s;
 			let l = this.canvasFactory.create(r, i), u = l.context;
@@ -6937,11 +6953,11 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			let { width: t, height: n } = this.ctx.canvas, r = this.canvasFactory.create(t, n);
 			this.smaskScratchCanvas = r, this.suspendedCtx = this.ctx;
 			let i = this.ctx = r.context;
-			i.setTransform(this.suspendedCtx.getTransform()), at(this.suspendedCtx, i), tt(i, this.suspendedCtx), this._ensurePreparedSMask(this.current.activeSMask), this.setGState(e, [["BM", "source-over"]]);
+			i.setTransform(this.suspendedCtx.getTransform()), st(this.suspendedCtx, i), rt(i, this.suspendedCtx), this._ensurePreparedSMask(this.current.activeSMask), this.setGState(e, [["BM", "source-over"]]);
 		}
 		endSMaskMode() {
 			if (!this.inSMaskMode) throw Error("endSMaskMode called while not in smask mode");
-			this.ctx._removeMirroring(), at(this.ctx, this.suspendedCtx), this.ctx = this.suspendedCtx, this.suspendedCtx = null, this.canvasFactory.destroy(this.smaskScratchCanvas), this.smaskScratchCanvas = null, this._clearPreparedSMask();
+			this.ctx._removeMirroring(), st(this.ctx, this.suspendedCtx), this.ctx = this.suspendedCtx, this.suspendedCtx = null, this.canvasFactory.destroy(this.smaskScratchCanvas), this.smaskScratchCanvas = null, this._clearPreparedSMask();
 		}
 		#m(e, t = null, n = 1) {
 			let { width: r, height: i } = e, a = t ?? this.canvasFactory.create(r, i), o = a.context;
@@ -6981,12 +6997,12 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			let t = this.#d.at(-1), { canvas: n } = this.ctx, r = this.#h(t, "knockoutTempEntry", n.width, n.height);
 			this.#i = r;
 			let i = r.context;
-			return i.save(), i.setTransform(this.ctx.getTransform()), at(this.ctx, i), this.#s = i.globalCompositeOperation, i.globalCompositeOperation = "source-over", tt(i, this.ctx), this.#u = t, this.#a = this.ctx, this.#o = this.suspendedCtx, this.ctx = i, this.inSMaskMode && (this.suspendedCtx = i), !0;
+			return i.save(), i.setTransform(this.ctx.getTransform()), st(this.ctx, i), this.#s = i.globalCompositeOperation, i.globalCompositeOperation = "source-over", rt(i, this.ctx), this.#u = t, this.#a = this.ctx, this.#o = this.suspendedCtx, this.ctx = i, this.inSMaskMode && (this.suspendedCtx = i), !0;
 		}
 		#v(e) {
 			if (!e) return;
 			let t = this.#i, n = this.#a, r = this.#o, i = t.context;
-			this.#i = null, this.#a = null, this.#o = null, this.inSMaskMode && this.suspendedCtx === i && this.ctx !== i && this.endSMaskMode(), this.inSMaskMode && (this.suspendedCtx = r), this.ctx._removeMirroring(), this.ctx.globalCompositeOperation = this.#s, this.#s = null, at(this.ctx, n), this.ctx = n;
+			this.#i = null, this.#a = null, this.#o = null, this.inSMaskMode && this.suspendedCtx === i && this.ctx !== i && this.endSMaskMode(), this.inSMaskMode && (this.suspendedCtx = r), this.ctx._removeMirroring(), this.ctx.globalCompositeOperation = this.#s, this.#s = null, st(this.ctx, n), this.ctx = n;
 			let a = this.#u;
 			this.#u = null;
 			let o = this.#c;
@@ -7053,7 +7069,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			l.rect(i, a, n, r), t.clip(l), t.globalCompositeOperation = "destination-in", t.drawImage(o.canvas, i - s, a - c, n, r, i, a, n, r), t.restore();
 		}
 		save(e) {
-			this.inSMaskMode && at(this.ctx, this.suspendedCtx), this.ctx.save();
+			this.inSMaskMode && st(this.ctx, this.suspendedCtx), this.ctx.save();
 			let t = this.current;
 			this.stateStack.push(t), this.current = t.clone(), this.dependencyTracker?.save(e);
 		}
@@ -7062,10 +7078,10 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 				this.inSMaskMode && this.endSMaskMode();
 				return;
 			}
-			this.current = this.stateStack.pop(), this.ctx.restore(), this.inSMaskMode && (at(this.suspendedCtx, this.ctx), this.ctx.setTransform(this.suspendedCtx.getTransform())), this.checkSMaskState(e), this.pendingClip = null, this._cachedScaleForStroking[0] = -1;
+			this.current = this.stateStack.pop(), this.ctx.restore(), this.inSMaskMode && (st(this.suspendedCtx, this.ctx), this.ctx.setTransform(this.suspendedCtx.getTransform())), this.checkSMaskState(e), this.pendingClip = null, this._cachedScaleForStroking[0] = -1;
 		}
 		resetGraphicsState() {
-			let { clipBox: e, transferMaps: t, transferMapsFallback: n } = this.current, r = this.current = new zr(0, 0);
+			let { clipBox: e, transferMaps: t, transferMapsFallback: n } = this.current, r = this.current = new Vr(0, 0);
 			r.clipBox = e, r.transferMaps = t, r.transferMapsFallback = n;
 			let i = this.ctx;
 			i.lineWidth = 1, i.lineCap = "butt", i.lineJoin = "miter", i.miterLimit = 10, i.setLineDash !== void 0 && (i.setLineDash([]), i.lineDashOffset = 0), this._cachedScaleForStroking[0] = -1;
@@ -7076,16 +7092,16 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		constructPath(e, t, n, r) {
 			let i = this._pathCache.get(e);
 			if (!r) {
-				i || (i = new Path2D(), this._pathCache.set(e, i)), t !== nn.stroke && t !== nn.closeStroke && (this.current.tilingPatternDims = null), this[t](e, i);
+				i || (i = new Path2D(), this._pathCache.set(e, i)), t !== an.stroke && t !== an.closeStroke && (this.current.tilingPatternDims = null), this[t](e, i);
 				return;
 			}
 			if (this.dependencyTracker !== null) {
-				let n = t === nn.stroke ? this.current.lineWidth / 2 : 0;
+				let n = t === an.stroke ? this.current.lineWidth / 2 : 0;
 				this.dependencyTracker.resetBBox(e).recordBBox(e, this.ctx, r[0] - n, r[2] + n, r[1] - n, r[3] + n).recordDependencies(e, ["transform"]);
 			}
-			i || (i = Se(n[0]), this._pathCache.set(e, i)), K.axialAlignedBoundingBox(r, L(this.ctx), this.current.minMax);
+			i || (i = we(n[0]), this._pathCache.set(e, i)), K.axialAlignedBoundingBox(r, L(this.ctx), this.current.minMax);
 			let a = this.current.tilingPatternDims;
-			if (a && t !== nn.stroke && t !== nn.closeStroke && this.current.fillColor instanceof Nr) {
+			if (a && t !== an.stroke && t !== an.closeStroke && this.current.fillColor instanceof Fr) {
 				let e = K.intersect(this.current.clipBox, this.current.minMax);
 				e ? this.current.fillColor.updatePatternDims(e, a) : this.current.tilingPatternDims = null;
 			}
@@ -7098,20 +7114,20 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			let r = n && this.#_(this.current.strokeAlpha), i = this.ctx, a = this.current.strokeColor;
 			if (i.globalAlpha = this.current.strokeAlpha, this.contentVisible) if (typeof a == "object" && a?.getPattern) {
 				let n = a.isModifyingCurrentTransform() ? i.getTransform() : null;
-				if (i.save(), i.strokeStyle = a.getPattern(i, this, he(i), X.STROKE, e), n) {
+				if (i.save(), i.strokeStyle = a.getPattern(i, this, _e(i), X.STROKE, e), n) {
 					let e = new Path2D();
 					e.addPath(t, i.getTransform().invertSelf().multiplySelf(n)), t = e;
 				}
 				this.rescaleAndStroke(t, !1), i.restore();
 			} else this.rescaleAndStroke(t, !0);
-			this.dependencyTracker?.recordDependencies(e, Er.stroke), n && this.consumePath(e, t, this.current.getClippedPathBoundingBox(X.STROKE, L(this.ctx))), i.globalAlpha = this.current.fillAlpha, this.#v(r);
+			this.dependencyTracker?.recordDependencies(e, Or.stroke), n && this.consumePath(e, t, this.current.getClippedPathBoundingBox(X.STROKE, L(this.ctx))), i.globalAlpha = this.current.fillAlpha, this.#v(r);
 		}
 		closeStroke(e, t) {
 			this.stroke(e, t);
 		}
 		fill(e, t, n = !0) {
 			let r = n && this.#_(this.current.fillAlpha), i = this.ctx, a = this.current.fillColor, o = this.current.patternFill, s = !1, c = this.current.getClippedPathBoundingBox();
-			if (this.dependencyTracker?.recordDependencies(e, Er.fill), o) {
+			if (this.dependencyTracker?.recordDependencies(e, Or.fill), o) {
 				let o = this.current.tilingPatternDims, l = o && a.canSkipPatternCanvas(o);
 				if (l) {
 					let { pendingClip: i, pendingEOFill: o } = this;
@@ -7119,7 +7135,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 					return;
 				}
 				let u = a.isModifyingCurrentTransform() ? i.getTransform() : null;
-				if (this.dependencyTracker?.save(e), i.save(), i.fillStyle = a.getPattern(i, this, he(i), X.FILL, e), u) {
+				if (this.dependencyTracker?.save(e), i.save(), i.fillStyle = a.getPattern(i, this, _e(i), X.FILL, e), u) {
 					let e = new Path2D();
 					e.addPath(t, i.getTransform().invertSelf().multiplySelf(u)), t = e;
 				}
@@ -7148,13 +7164,13 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		}
 		rawFillPath(e, t) {
 			let n = this.#_(this.current.fillAlpha);
-			this.ctx.fill(t), this.dependencyTracker?.recordDependencies(e, Er.rawFillPath).recordOperation(e), this.#v(n);
+			this.ctx.fill(t), this.dependencyTracker?.recordDependencies(e, Or.rawFillPath).recordOperation(e), this.#v(n);
 		}
 		clip(e) {
-			this.dependencyTracker?.recordFutureForcedDependency("clipMode", e), this.pendingClip = Ur;
+			this.dependencyTracker?.recordFutureForcedDependency("clipMode", e), this.pendingClip = Gr;
 		}
 		eoClip(e) {
-			this.dependencyTracker?.recordFutureForcedDependency("clipMode", e), this.pendingClip = Wr;
+			this.dependencyTracker?.recordFutureForcedDependency("clipMode", e), this.pendingClip = Kr;
 		}
 		beginText(e) {
 			this.current.textMatrix = null, this.current.textMatrixScale = 1, this.current.x = this.current.lineX = 0, this.current.y = this.current.lineY = 0, this.dependencyTracker?.recordOpenMarker(e).resetIncrementalData("sameLineText").resetIncrementalData("moveText", e);
@@ -7188,10 +7204,10 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			this.dependencyTracker?.recordSimpleData("font", e).recordSimpleDataFromNamed("fontObj", t, e);
 			let r = this.commonObjs.get(t), i = this.current;
 			if (!r) throw Error(`Can't find font for ${t}`);
-			if (i.fontMatrix = r.fontMatrix || qt, (i.fontMatrix[0] === 0 || i.fontMatrix[3] === 0) && A("Invalid font matrix for font " + t), n < 0 ? (n = -n, i.fontDirection = -1) : i.fontDirection = 1, this.current.font = r, this.current.fontSize = n, r.isType3Font) return;
+			if (i.fontMatrix = r.fontMatrix || Yt, (i.fontMatrix[0] === 0 || i.fontMatrix[3] === 0) && j("Invalid font matrix for font " + t), n < 0 ? (n = -n, i.fontDirection = -1) : i.fontDirection = 1, this.current.font = r, this.current.fontSize = n, r.isType3Font) return;
 			let a = r.loadedName || "sans-serif", o = r.systemFontInfo?.css || `"${a}", ${r.fallbackName}`, s = "normal";
 			r.black ? s = "900" : r.bold && (s = "bold");
-			let c = r.italic ? "italic" : "normal", l = I(n, Pr, Fr);
+			let c = r.italic ? "italic" : "normal", l = I(n, Ir, Lr);
 			this.current.fontSizeScale = n / l, this.ctx.font = `${c} ${s} ${l}px ${o}`;
 		}
 		setTextRenderingMode(e, t) {
@@ -7238,10 +7254,10 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 						0,
 						0
 					], s);
-					K.singularValueDecompose2dScale(c, Rr), o.lineWidth *= Math.max(Rr[0], Rr[1]) / u, o.stroke(this.#y(h, t, a));
+					K.singularValueDecompose2dScale(c, Br), o.lineWidth *= Math.max(Br[0], Br[1]) / u, o.stroke(this.#y(h, t, a));
 				} else o.lineWidth /= u, o.stroke(h);
 				o.restore();
-			} else (d === U.FILL || d === U.FILL_STROKE) && (o.fillText(t, n, r), this.dependencyTracker?.recordCharacterBBox(e, o, c, u, n, r, () => o.measureText(t))), (d === U.STROKE || d === U.FILL_STROKE) && (this.dependencyTracker && this.dependencyTracker?.recordCharacterBBox(e, o, c, u, n, r, () => o.measureText(t)).recordDependencies(e, Er.stroke), o.strokeText(t, n, r));
+			} else (d === U.FILL || d === U.FILL_STROKE) && (o.fillText(t, n, r), this.dependencyTracker?.recordCharacterBBox(e, o, c, u, n, r, () => o.measureText(t))), (d === U.STROKE || d === U.FILL_STROKE) && (this.dependencyTracker && this.dependencyTracker?.recordCharacterBBox(e, o, c, u, n, r, () => o.measureText(t)).recordDependencies(e, Or.stroke), o.strokeText(t, n, r));
 			f && ((this.pendingTextPaths ||= []).push({
 				transform: L(o),
 				x: n,
@@ -7260,16 +7276,16 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 				r = !0;
 				break;
 			}
-			return P(this, "isFontSubpixelAAEnabled", r);
+			return F(this, "isFontSubpixelAAEnabled", r);
 		}
 		#b(e, t, n) {
 			let r = this.ctx;
 			r.save();
-			let i = e.getPattern(r, this, he(r), t, n), a = L(r);
+			let i = e.getPattern(r, this, _e(r), t, n), a = L(r);
 			return r.restore(), [i, a];
 		}
 		showText(e, t) {
-			this.dependencyTracker && (this.dependencyTracker.recordDependencies(e, Er.showText).resetBBox(e), this.current.textRenderingMode & U.ADD_TO_PATH_FLAG && this.dependencyTracker.recordFutureForcedDependency("textClip", e).inheritPendingDependenciesAsFutureForcedDependencies());
+			this.dependencyTracker && (this.dependencyTracker.recordDependencies(e, Or.showText).resetBBox(e), this.current.textRenderingMode & U.ADD_TO_PATH_FLAG && this.dependencyTracker.recordFutureForcedDependency("textClip", e).inheritPendingDependenciesAsFutureForcedDependencies());
 			let n = this.current, r = n.font;
 			if (r.isType3Font) {
 				let r = this.#_(n.fillAlpha);
@@ -7311,30 +7327,30 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 						x = S - (880 - 1e3 / 2) * e - t, S = (C.actualBoundingBoxAscent - C.actualBoundingBoxDescent) / 2 - n, d = !0, o.save(), o.rotate(Math.PI / 2);
 					}
 				} else x = w / s, S = 0;
-				let O = a.isRotated ? a.width : D, ee = 1;
+				let O = a.isRotated ? a.width : D, k = 1;
 				if ((r.remeasure || a.isRotated) && O > 0) {
 					C ??= o.measureText(y);
 					let e = C.width * 1e3 / i * s;
-					O < e && this.isFontSubpixelAAEnabled ? (ee = O / e, d || (d = !0, o.save()), o.scale(ee, 1), x /= ee) : O !== e && (x += (O - e) / 2e3 * i / s);
+					O < e && this.isFontSubpixelAAEnabled ? (k = O / e, d || (d = !0, o.save()), o.scale(k, 1), x /= k) : O !== e && (x += (O - e) / 2e3 * i / s);
 				}
-				if (d && r.missingFile && (_ || v) && (E ||= /* @__PURE__ */ new Map(), [o.fillStyle, o.strokeStyle] = E.getOrInsertComputed(a.isRotated ? -ee : ee, () => [_ ? this.#b(n.fillColor, X.FILL, e)[0] : o.fillStyle, v ? this.#b(n.strokeColor, X.STROKE, e)[0] : o.strokeStyle])), this.contentVisible && (a.isInFont || r.missingFile)) {
+				if (d && r.missingFile && (_ || v) && (E ||= /* @__PURE__ */ new Map(), [o.fillStyle, o.strokeStyle] = E.getOrInsertComputed(a.isRotated ? -k : k, () => [_ ? this.#b(n.fillColor, X.FILL, e)[0] : o.fillStyle, v ? this.#b(n.strokeColor, X.STROKE, e)[0] : o.strokeStyle])), this.contentVisible && (a.isInFont || r.missingFile)) {
 					if (g && !b) o.fillText(y, x, S), this.dependencyTracker?.recordCharacterBBox(e, o, C ? { bbox: null } : r, i / s, x, S, () => C ?? o.measureText(y));
 					else if (this.paintChar(e, y, x, S, _, v), b) {
 						let t = x + i * b.offset.x / s, n = S - i * b.offset.y / s;
 						this.paintChar(e, b.fontChar, t, n, _, v);
 					}
 				}
-				let te = p ? D * h - f * u : D * h + f * u;
-				w += te, d && o.restore();
+				let ee = p ? D * h - f * u : D * h + f * u;
+				w += ee, d && o.restore();
 			}
 			p ? n.y -= w : n.x += w * d, o.restore(), this.compose(), this.dependencyTracker?.recordShowTextOperation(e), this.#v(a);
 		}
 		showType3Text(e, t) {
-			let n = this.ctx, r = this.current, i = r.font, a = r.fontSize, o = r.fontDirection, s = i.vertical ? 1 : -1, c = r.charSpacing, l = r.wordSpacing, u = r.textHScale * o, d = r.fontMatrix || qt, f = t.length, p = r.textRenderingMode !== U.INVISIBLE, m, h, g, _;
+			let n = this.ctx, r = this.current, i = r.font, a = r.fontSize, o = r.fontDirection, s = i.vertical ? 1 : -1, c = r.charSpacing, l = r.wordSpacing, u = r.textHScale * o, d = r.fontMatrix || Yt, f = t.length, p = r.textRenderingMode !== U.INVISIBLE, m, h, g, _;
 			if (a === 0) return;
 			this._cachedScaleForStroking[0] = -1, n.save(), r.textMatrix && n.transform(...r.textMatrix), n.translate(r.x, r.y + r.textRise), n.scale(u, o);
 			let v = this.dependencyTracker;
-			this.dependencyTracker = v ? new Tr(v, e) : null;
+			this.dependencyTracker = v ? new Dr(v, e) : null;
 			try {
 				for (m = 0; m < f; ++m) {
 					if (h = t[m], typeof h == "number") {
@@ -7342,7 +7358,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 						continue;
 					}
 					let e = (h.isSpace ? l : 0) + c, f = i.charProcOperatorList.get(h.operatorListId);
-					f ? this.contentVisible && p && (this.save(), n.scale(a, a), n.transform(...d), this.executeOperatorList(f), this.restore()) : A(`Type3 character "${h.operatorListId}" is not available.`), g = h.width * d[0] * a + e * o, n.translate(g, 0), r.x += g * u;
+					f ? this.contentVisible && p && (this.save(), n.scale(a, a), n.transform(...d), this.executeOperatorList(f), this.restore()) : j(`Type3 character "${h.operatorListId}" is not available.`), g = h.width * d[0] * a + e * o, n.translate(g, 0), r.x += g * u;
 				}
 			} finally {
 				v && (this.dependencyTracker = v);
@@ -7358,11 +7374,11 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			let r;
 			if (n[0] === "TilingPattern") {
 				let t = this.baseTransform || L(this.ctx);
-				r = new Nr(n, this.ctx, { createCanvasGraphics: (t, n) => new e(t, this.commonObjs, this.objs, this.canvasFactory, this.filterFactory, {
+				r = new Fr(n, this.ctx, { createCanvasGraphics: (t, n) => new e(t, this.commonObjs, this.objs, this.canvasFactory, this.filterFactory, {
 					optionalContentConfig: this.optionalContentConfig,
 					markedContentStack: this.markedContentStack,
 					pixelRatio: this.pixelRatio
-				}, void 0, void 0, this.dependencyTracker ? new Tr(this.dependencyTracker, n, !0) : null) }, t);
+				}, void 0, void 0, this.dependencyTracker ? new Dr(this.dependencyTracker, n, !0) : null) }, t);
 			} else r = this._getPattern(t, n[1], n[2]);
 			return r;
 		}
@@ -7372,7 +7388,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		setFillColorN(e, ...t) {
 			this.dependencyTracker?.recordSimpleData("fillColor", e);
 			let n = this.current.fillColor = this.getColorN_Pattern(e, t);
-			this.current.patternFill = !0, this.current.tilingPatternDims = n instanceof Nr ? [
+			this.current.patternFill = !0, this.current.tilingPatternDims = n instanceof Fr ? [
 				0,
 				0,
 				0,
@@ -7395,16 +7411,16 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			this.dependencyTracker?.recordSimpleData("fillColor", e), this.ctx.fillStyle = this.current.fillColor = "transparent", this.current.patternFill = !1, this.current.tilingPatternDims = null;
 		}
 		_getPattern(e, t, n = null) {
-			let r = this.cachedPatterns.getOrInsertComputed(t, () => et(this.getObject(e, t)));
+			let r = this.cachedPatterns.getOrInsertComputed(t, () => nt(this.getObject(e, t)));
 			return n && (r.matrix = n), r;
 		}
 		shadingFill(e, t) {
 			if (!this.contentVisible) return;
 			let n = this.#_(this.current.fillAlpha), r = this.ctx;
-			this.save(e), r.fillStyle = this._getPattern(e, t).getPattern(r, this, he(r), X.SHADING, e);
-			let i = he(r);
+			this.save(e), r.fillStyle = this._getPattern(e, t).getPattern(r, this, _e(r), X.SHADING, e);
+			let i = _e(r);
 			if (i) {
-				let { width: e, height: t } = r.canvas, n = Kt.slice();
+				let { width: e, height: t } = r.canvas, n = Jt.slice();
 				K.axialAlignedBoundingBox([
 					0,
 					0,
@@ -7414,13 +7430,13 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 				let [a, o, s, c] = n;
 				this.ctx.fillRect(a, o, s - a, c - o);
 			} else this.ctx.fillRect(-1e10, -1e10, 2e10, 2e10);
-			this.dependencyTracker?.resetBBox(e).recordFullPageBBox(e).recordDependencies(e, Er.transform).recordDependencies(e, Er.fill).recordOperation(e), this.compose(this.current.getClippedPathBoundingBox()), this.restore(e), this.#v(n);
+			this.dependencyTracker?.resetBBox(e).recordFullPageBBox(e).recordDependencies(e, Or.transform).recordDependencies(e, Or.fill).recordOperation(e), this.compose(this.current.getClippedPathBoundingBox()), this.restore(e), this.#v(n);
 		}
 		beginInlineImage() {
-			j("Should not call beginInlineImage");
+			M("Should not call beginInlineImage");
 		}
 		beginImageData() {
-			j("Should not call beginImageData");
+			M("Should not call beginImageData");
 		}
 		paintFormXObjectBegin(e, t, n) {
 			if (this.contentVisible && (this.save(e), this.baseTransformStack.push(this.baseTransform), t && this.transform(e, ...t), this.baseTransform = L(this.ctx), n)) {
@@ -7450,7 +7466,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 				this.groupStack.push(null), this.#d.push(null), this.groupLevel++;
 				return;
 			}
-			!t.isolated && !t.knockout && this.#n === 0 && ie("TODO: Fully support non-isolated non-knockout groups.");
+			!t.isolated && !t.knockout && this.#n === 0 && ae("TODO: Fully support non-isolated non-knockout groups.");
 			let i = L(r);
 			t.matrix && r.transform(...t.matrix);
 			let a = [
@@ -7459,7 +7475,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 				r.canvas.width,
 				r.canvas.height
 			], o;
-			t.bbox ? (o = Kt.slice(), K.axialAlignedBoundingBox(t.bbox, L(r), o), o = K.intersect(o, a) || [
+			t.bbox ? (o = Jt.slice(), K.axialAlignedBoundingBox(t.bbox, L(r), o), o = K.intersect(o, a) || [
 				0,
 				0,
 				0,
@@ -7493,7 +7509,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 				subtype: t.smask.subtype,
 				backdrop: t.smask.backdrop,
 				transferMap: t.smask.transferMap || null
-			}), (!t.smask || this.dependencyTracker) && (r.setTransform(1, 0, 0, 1, 0, 0), r.translate(s, c), r.save()), at(r, f), this.ctx = f, this.dependencyTracker?.inheritSimpleDataAsFutureForcedDependencies([
+			}), (!t.smask || this.dependencyTracker) && (r.setTransform(1, 0, 0, 1, 0, 0), r.translate(s, c), r.save()), st(r, f), this.ctx = f, this.dependencyTracker?.inheritSimpleDataAsFutureForcedDependencies([
 				"fillAlpha",
 				"strokeAlpha",
 				"globalCompositeOperation"
@@ -7527,7 +7543,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 				this.ctx.restore();
 				let t = L(this.ctx);
 				this.restore(e), this.current.transferMapsFallback?.applyToCanvas(n), this.ctx.save(), this.ctx.setTransform(...t);
-				let a = Kt.slice();
+				let a = Jt.slice();
 				K.axialAlignedBoundingBox([
 					0,
 					0,
@@ -7582,27 +7598,27 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			e && (e.knockoutMaskEntry &&= (this.canvasFactory.destroy(e.knockoutMaskEntry), null), e.knockoutTempEntry &&= (this.canvasFactory.destroy(e.knockoutTempEntry), null), e.knockoutBackdropEntry &&= (this.canvasFactory.destroy(e.knockoutBackdropEntry), null));
 		}
 		beginAnnotation(e, t, n, r, i, a, o) {
-			if (this.#f(), ct(this.ctx), this.ctx.save(), this.save(e), this.baseTransform && this.ctx.setTransform(...this.baseTransform), n) {
+			if (this.#f(), ut(this.ctx), this.ctx.save(), this.save(e), this.baseTransform && this.ctx.setTransform(...this.baseTransform), n) {
 				let i = n[2] - n[0], s = n[3] - n[1];
 				if (a && this.annotationCanvasMap) {
-					r = r.slice(), r[4] -= n[0], r[5] -= n[1], K.singularValueDecompose2dScale(L(this.ctx), Rr);
+					r = r.slice(), r[4] -= n[0], r[5] -= n[1], K.singularValueDecompose2dScale(L(this.ctx), Br);
 					let { viewportScale: e } = this, a = Math.ceil(i * this.outputScaleX * e), c = Math.ceil(s * this.outputScaleY * e);
 					this.annotationCanvas = this.canvasFactory.create(a, c);
 					let { canvas: l, context: u } = this.annotationCanvas;
 					if (o) {
-						let e = this.annotationCanvasMap.getOrInsertComputed(t, gn);
-						ot(l, o);
-						let n = e.findIndex((e) => st(e) === o);
+						let e = this.annotationCanvasMap.getOrInsertComputed(t, vn);
+						ct(l, o);
+						let n = e.findIndex((e) => lt(e) === o);
 						n === -1 ? e.push(l) : e[n] = l;
 					} else this.annotationCanvasMap.set(t, l);
-					this.annotationCanvas.savedCtx = this.ctx, this.ctx = u, this.ctx.save(), this.ctx.setTransform(Rr[0], 0, 0, -Rr[1], 0, s * Rr[1]), ct(this.ctx);
+					this.annotationCanvas.savedCtx = this.ctx, this.ctx = u, this.ctx.save(), this.ctx.setTransform(Br[0], 0, 0, -Br[1], 0, s * Br[1]), ut(this.ctx);
 				} else {
-					ct(this.ctx), this.endPath(e);
+					ut(this.ctx), this.endPath(e);
 					let t = new Path2D();
 					t.rect(n[0], n[1], i, s), this.ctx.clip(t);
 				}
 			}
-			this.current = new zr(this.ctx.canvas.width, this.ctx.canvas.height), this.baseTransformStack.push(this.baseTransform), this.transform(e, ...r), this.transform(e, ...i), this.baseTransform = L(this.ctx);
+			this.current = new Vr(this.ctx.canvas.width, this.ctx.canvas.height), this.baseTransformStack.push(this.baseTransform), this.transform(e, ...r), this.transform(e, ...i), this.baseTransform = L(this.ctx);
 		}
 		endAnnotation(e) {
 			this.annotationCanvas && (this.ctx.restore(), this.#p(), this.ctx = this.annotationCanvas.savedCtx, delete this.annotationCanvas.savedCtx, delete this.annotationCanvas), this.baseTransform = this.baseTransformStack.pop();
@@ -7639,10 +7655,10 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		paintImageMaskXObjectGroup(e, t) {
 			if (!this.contentVisible) return;
 			let n = this.#_(this.current.fillAlpha), r = this.ctx, i = this.current.patternFill, a = i ? this.current.fillColor : r.fillStyle;
-			this.dependencyTracker?.resetBBox(e).recordDependencies(e, Er.transformAndFill);
+			this.dependencyTracker?.resetBBox(e).recordDependencies(e, Or.transformAndFill);
 			for (let n of t) {
 				let { data: t, width: o, height: s, transform: c } = n, l = this.canvasFactory.create(o, s), u = l.context;
-				u.save(), it(u, this.getObject(e, t, n)), u.globalCompositeOperation = "source-in", u.fillStyle = i ? a.getPattern(u, this, he(r), X.FILL, e) : a, u.fillRect(0, 0, o, s), u.restore(), r.save(), r.transform(...c), r.scale(1, -1), nt(r, l.canvas, 0, 0, o, s, 0, -1, 1, 1), this.canvasFactory.destroy(l), this.dependencyTracker?.recordBBox(e, r, 0, o, 0, s), r.restore();
+				u.save(), ot(u, this.getObject(e, t, n)), u.globalCompositeOperation = "source-in", u.fillStyle = i ? a.getPattern(u, this, _e(r), X.FILL, e) : a, u.fillRect(0, 0, o, s), u.restore(), r.save(), r.transform(...c), r.scale(1, -1), it(r, l.canvas, 0, 0, o, s, 0, -1, 1, 1), this.canvasFactory.destroy(l), this.dependencyTracker?.recordBBox(e, r, 0, o, 0, s), r.restore();
 			}
 			this.compose(), this.dependencyTracker?.recordOperation(e), this.#v(n);
 		}
@@ -7650,7 +7666,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			if (!this.contentVisible) return;
 			let n = this.getObject(e, t);
 			if (!n) {
-				A("Dependent image isn't ready yet");
+				j("Dependent image isn't ready yet");
 				return;
 			}
 			this.paintInlineImageXObject(e, n);
@@ -7659,7 +7675,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			if (!this.contentVisible) return;
 			let a = this.getObject(e, t);
 			if (!a) {
-				A("Dependent image isn't ready yet");
+				j("Dependent image isn't ready yet");
 				return;
 			}
 			let o = a.width, s = a.height, c = [];
@@ -7706,10 +7722,10 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 				s = e.img, c = e.canvasEntry;
 			} else {
 				let e = this.canvasFactory.create(n, r);
-				rt(e.context, t), s = this.applyTransferMapsToCanvas(e.context), c = e;
+				at(e.context, t), s = this.applyTransferMapsToCanvas(e.context), c = e;
 			}
-			let l = this._scaleImage(s, he(a));
-			a.imageSmoothingEnabled = lt(L(a), t.interpolate, this.pixelRatio), this.dependencyTracker && (this.dependencyTracker.resetBBox(e).recordBBox(e, a, 0, n, -r, 0).recordDependencies(e, Er.imageXObject).recordOperation(e), this.imagesTracker?.record(a, n, r, this.dependencyTracker.clipBox)), nt(a, l.img, 0, 0, l.paintWidth, l.paintHeight, 0, -r, n, r), l.tmpCanvas && this.canvasFactory.destroy(l.tmpCanvas), c && this.canvasFactory.destroy(c), this.compose(), this.restore(e), this.#v(i);
+			let l = this._scaleImage(s, _e(a));
+			a.imageSmoothingEnabled = dt(L(a), t.interpolate, this.pixelRatio), this.dependencyTracker && (this.dependencyTracker.resetBBox(e).recordBBox(e, a, 0, n, -r, 0).recordDependencies(e, Or.imageXObject).recordOperation(e), this.imagesTracker?.record(a, n, r, this.dependencyTracker.clipBox)), it(a, l.img, 0, 0, l.paintWidth, l.paintHeight, 0, -r, n, r), l.tmpCanvas && this.canvasFactory.destroy(l.tmpCanvas), c && this.canvasFactory.destroy(c), this.compose(), this.restore(e), this.#v(i);
 		}
 		paintInlineImageXObjectGroup(e, t, n) {
 			if (!this.contentVisible) return;
@@ -7718,16 +7734,16 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			else if (t.bitmap) ({img: a, canvasEntry: o} = this.applyTransferMapsToBitmap(t));
 			else {
 				let e = t.width, n = t.height, r = this.canvasFactory.create(e, n);
-				rt(r.context, t), a = this.applyTransferMapsToCanvas(r.context), o = r;
+				at(r.context, t), a = this.applyTransferMapsToCanvas(r.context), o = r;
 			}
 			this.dependencyTracker?.resetBBox(e);
-			for (let t of n) i.save(), i.transform(...t.transform), i.scale(1, -1), nt(i, a, t.x, t.y, t.w, t.h, 0, -1, 1, 1), this.dependencyTracker?.recordBBox(e, i, 0, 1, -1, 0), i.restore();
+			for (let t of n) i.save(), i.transform(...t.transform), i.scale(1, -1), it(i, a, t.x, t.y, t.w, t.h, 0, -1, 1, 1), this.dependencyTracker?.recordBBox(e, i, 0, 1, -1, 0), i.restore();
 			o && this.canvasFactory.destroy(o), this.dependencyTracker?.recordOperation(e), this.compose(), this.#v(r);
 		}
 		paintSolidColorImageMask(e) {
 			if (!this.contentVisible) return;
 			let t = this.#_(this.current.fillAlpha);
-			this.dependencyTracker?.resetBBox(e).recordBBox(e, this.ctx, 0, 1, 0, 1).recordDependencies(e, Er.fill).recordOperation(e), this.ctx.fillRect(0, 0, 1, 1), this.compose(), this.#v(t);
+			this.dependencyTracker?.resetBBox(e).recordBBox(e, this.ctx, 0, 1, 0, 1).recordDependencies(e, Or.fill).recordOperation(e), this.ctx.fillRect(0, 0, 1, 1), this.compose(), this.#v(t);
 		}
 		markPoint(e, t) {}
 		markPointProps(e, t, n) {}
@@ -7746,7 +7762,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			let r = this.current.isEmptyClip();
 			this.pendingClip && this.current.updateClipFromPath(), this.pendingClip || this.compose(n);
 			let i = this.ctx;
-			this.pendingClip ? (r || (this.pendingClip === Wr ? i.clip(t, "evenodd") : i.clip(t)), this.pendingClip = null, this.dependencyTracker?.bboxToClipBoxDropOperation(e).recordFutureForcedDependency("clipPath", e)) : this.dependencyTracker?.recordOperation(e), this.current.startNewPathAndClipBox(this.current.clipBox);
+			this.pendingClip ? (r || (this.pendingClip === Kr ? i.clip(t, "evenodd") : i.clip(t)), this.pendingClip = null, this.dependencyTracker?.bboxToClipBoxDropOperation(e).recordFutureForcedDependency("clipPath", e)) : this.dependencyTracker?.recordOperation(e), this.current.startNewPathAndClipBox(this.current.clipBox);
 		}
 		getSinglePixelWidth() {
 			let e = L(this.ctx);
@@ -7801,8 +7817,8 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			return !0;
 		}
 	};
-	for (let e in nn) Gr.prototype[e] !== void 0 && (Gr.prototype[nn[e]] = Gr.prototype[e]);
-	Kr = class extends fr {
+	for (let e in an) qr.prototype[e] !== void 0 && (qr.prototype[an[e]] = qr.prototype[e]);
+	Jr = class extends mr {
 		constructor({ ownerDocument: e = globalThis.document, enableHWA: t = !1 }) {
 			super({ enableHWA: t }), this._document = e;
 		}
@@ -7810,7 +7826,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			let n = this._document.createElement("canvas");
 			return n.width = e, n.height = t, n;
 		}
-	}, qr = class extends pr {
+	}, Yr = class extends hr {
 		#e;
 		#t;
 		#n;
@@ -7857,7 +7873,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			if (this.#e === void 0) {
 				this.#e = "";
 				let e = this.#i.URL;
-				e !== this.#i.baseURI && (we(e) ? A("#createUrl: ignore \"data:\"-URL for performance reasons.") : this.#e = oe(e, ""));
+				e !== this.#i.baseURI && (Ee(e) ? j("#createUrl: ignore \"data:\"-URL for performance reasons.") : this.#e = ce(e, ""));
 			}
 			return `url(${this.#e}#${e})`;
 		}
@@ -7883,7 +7899,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			e = K.makeHexColor(...a);
 			let o = this.#v(t);
 			if (t = K.makeHexColor(...o), this.#b(), e === "#000000" && t === "#ffffff" || e === t) return i.url;
-			let s = Array.from({ length: 256 }, (e, t) => ye(t / 255)).join(","), c = `g_${this.#r}_hcm_filter`, l = i.filter = this.#m(c);
+			let s = Array.from({ length: 256 }, (e, t) => xe(t / 255)).join(","), c = `g_${this.#r}_hcm_filter`, l = i.filter = this.#m(c);
 			this.#g(s, s, s, l), this.#p(l);
 			let u = (e, t) => {
 				let n = a[e] / 255, r = o[e] / 255, i = Array(t + 1);
@@ -7990,10 +8006,10 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			t.append(n), this.#h(n, "feFuncA", e);
 		}
 		#v(e) {
-			return this.#l.style.color = "CanvasText", this.#l.style.backgroundColor = e, me(getComputedStyle(this.#l).getPropertyValue("background-color"));
+			return this.#l.style.color = "CanvasText", this.#l.style.backgroundColor = e, ge(getComputedStyle(this.#l).getPropertyValue("background-color"));
 		}
 		#y(e) {
-			return this.#l.style.color = "CanvasText", this.#l.style.backgroundColor = e, pe(getComputedStyle(this.#l).getPropertyValue("background-color"));
+			return this.#l.style.color = "CanvasText", this.#l.style.backgroundColor = e, he(getComputedStyle(this.#l).getPropertyValue("background-color"));
 		}
 		#b() {
 			this.#l.style.color = "", this.#l.style.backgroundColor = "";
@@ -8007,12 +8023,12 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			];
 			let [a, o, s] = this.#v("Canvas");
 			return [
-				ut(t, a, i),
-				ut(n, o, i),
-				ut(r, s, i)
+				ft(t, a, i),
+				ft(n, o, i),
+				ft(r, s, i)
 			];
 		}
-	}, Jr = /\p{Cc}/u, Yr = class {
+	}, Xr = /\p{Cc}/u, Zr = class {
 		#e = /* @__PURE__ */ new Set();
 		#t = /* @__PURE__ */ new Set();
 		#n = null;
@@ -8051,17 +8067,17 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		}
 		async loadSystemFont({ systemFontInfo: e, disableFontFace: t, _inspectFont: n }) {
 			if (!(!e || this.#t.has(e.loadedName))) {
-				if (M(!t, "loadSystemFont shouldn't be called when `disableFontFace` is set."), this.isFontLoadingAPISupported) {
+				if (N(!t, "loadSystemFont shouldn't be called when `disableFontFace` is set."), this.isFontLoadingAPISupported) {
 					let { loadedName: t, src: r, style: i } = e, a = new FontFace(t, r, i);
 					this.addNativeFontFace(a);
 					try {
 						await a.load(), this.#t.add(t), n?.(e);
 					} catch {
-						A(`Cannot load system font: ${e.baseFontName}, installing it could help to improve PDF rendering.`), this.removeNativeFontFace(a);
+						j(`Cannot load system font: ${e.baseFontName}, installing it could help to improve PDF rendering.`), this.removeNativeFontFace(a);
 					}
 					return;
 				}
-				j("Not implemented: loadSystemFont without the Font Loading API.");
+				M("Not implemented: loadSystemFont without the Font Loading API.");
 			}
 		}
 		async bind(e) {
@@ -8077,7 +8093,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 					try {
 						await t.loaded;
 					} catch (n) {
-						throw A(`Failed to load font '${t.family}': '${n}'.`), e.disableFontFace = !0, n;
+						throw j(`Failed to load font '${t.family}': '${n}'.`), e.disableFontFace = !0, n;
 					}
 				}
 				return;
@@ -8089,14 +8105,14 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			}
 		}
 		get isFontLoadingAPISupported() {
-			return P(this, "isFontLoadingAPISupported", !!this._document?.fonts);
+			return F(this, "isFontLoadingAPISupported", !!this._document?.fonts);
 		}
 		get isSyncFontLoadingSupported() {
-			return P(this, "isSyncFontLoadingSupported", Wt || G.platform.isFirefox);
+			return F(this, "isSyncFontLoadingSupported", Kt || G.platform.isFirefox);
 		}
 		#i(e) {
 			function t() {
-				for (M(!a.done, "completeRequest() cannot be called twice."), a.done = !0; n.length > 0 && n[0].done;) {
+				for (N(!a.done, "completeRequest() cannot be called twice."), a.done = !0; n.length > 0 && n[0].done;) {
 					let e = n.shift();
 					setTimeout(e.resolve, 0);
 				}
@@ -8121,7 +8137,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			let f = d.getContext("2d"), p = 0;
 			function m(e, t) {
 				if (++p > 30) {
-					A("Load test font never loaded."), t();
+					j("Load test font never loaded."), t();
 					return;
 				}
 				if (f.font = "30px " + e, f.fillText(".", 0, 20), f.getImageData(0, 0, 1, 1).data[3] > 0) {
@@ -8147,7 +8163,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 				b.remove(), t();
 			}), r;
 		}
-	}, Xr = class {
+	}, Qr = class {
 		#e = /* @__PURE__ */ new Map();
 		#t;
 		constructor(e, t = null, n, r) {
@@ -8160,7 +8176,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			if (!this.cssFontInfo) t = new FontFace(this.loadedName, e, {});
 			else {
 				let n = { weight: this.cssFontInfo.fontWeight };
-				this.cssFontInfo.italicAngle && (n.style = `oblique ${this.cssFontInfo.italicAngle}deg`), t = new FontFace(ft(this.cssFontInfo.fontFamily), e, n);
+				this.cssFontInfo.italicAngle && (n.style = `oblique ${this.cssFontInfo.italicAngle}deg`), t = new FontFace(mt(this.cssFontInfo.fontFamily), e, n);
 			}
 			return this._inspectFont?.(this), t;
 		}
@@ -8171,7 +8187,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			if (!this.cssFontInfo) n = `@font-face {font-family:"${this.loadedName}";src:${t}}`;
 			else {
 				let e = `font-weight: ${this.cssFontInfo.fontWeight};`;
-				this.cssFontInfo.italicAngle && (e += `font-style: oblique ${this.cssFontInfo.italicAngle}deg;`), n = `@font-face {font-family:${ft(this.cssFontInfo.fontFamily)};${e}src:${t}}`;
+				this.cssFontInfo.italicAngle && (e += `font-style: oblique ${this.cssFontInfo.italicAngle}deg;`), n = `@font-face {font-family:${mt(this.cssFontInfo.fontFamily)};${e}src:${t}}`;
 			}
 			return this._inspectFont?.(this, t), n;
 		}
@@ -8182,9 +8198,9 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			try {
 				i = e.get(r);
 			} catch (e) {
-				A(`getPathGenerator - ignoring character: "${e}".`);
+				j(`getPathGenerator - ignoring character: "${e}".`);
 			}
-			return n = Se(i?.path), this.fontExtraProperties || e.delete(r), this.#e.set(t, n), n;
+			return n = we(i?.path), this.fontExtraProperties || e.delete(r), this.#e.set(t, n), n;
 		}
 		get black() {
 			return this.#t.black;
@@ -8196,7 +8212,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			return this.#t.disableFontFace;
 		}
 		set disableFontFace(e) {
-			P(this, "disableFontFace", !!e);
+			F(this, "disableFontFace", !!e);
 		}
 		get fontExtraProperties() {
 			return this.#t.fontExtraProperties;
@@ -8246,7 +8262,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		get systemFontInfo() {
 			return this.#t.systemFontInfo;
 		}
-	}, Zr = class {
+	}, $r = class {
 		#e = null;
 		#t = null;
 		_fullReader = null;
@@ -8259,7 +8275,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			return this._fullReader?._loaded ?? 0;
 		}
 		getFullReader() {
-			return M(!this._fullReader, "BasePDFStream.getFullReader can only be called once."), this._fullReader = new this.#e(this);
+			return N(!this._fullReader, "BasePDFStream.getFullReader can only be called once."), this._fullReader = new this.#e(this);
 		}
 		getRangeReader(e, t) {
 			if (t <= this._progressiveDataLength) return null;
@@ -8270,7 +8286,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			this._fullReader?.cancel(e);
 			for (let t of new Set(this._rangeReaders)) t.cancel(e);
 		}
-	}, Qr = class {
+	}, ei = class {
 		onProgress = null;
 		_contentLength = 0;
 		_filename = null;
@@ -8304,44 +8320,44 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			return this._isStreamingSupported;
 		}
 		async read() {
-			j("Abstract method `read` called");
+			M("Abstract method `read` called");
 		}
 		cancel(e) {
-			j("Abstract method `cancel` called");
+			M("Abstract method `cancel` called");
 		}
-	}, $r = class {
+	}, ti = class {
 		_stream = null;
 		constructor(e, t, n) {
 			this._stream = e;
 		}
 		async read() {
-			j("Abstract method `read` called");
+			M("Abstract method `read` called");
 		}
 		cancel(e) {
-			j("Abstract method `cancel` called");
+			M("Abstract method `cancel` called");
 		}
-	}, ei = class extends Zr {
+	}, ni = class extends $r {
 		_responseOrigin = null;
 		constructor(e) {
-			super(e, ti, ni);
+			super(e, ri, ii);
 			let { httpHeaders: t, url: n } = e;
-			M(/https?:/.test(n.protocol), "PDFFetchStream only supports http(s):// URLs."), this.headers = mt(!0, t);
+			N(/https?:/.test(n.protocol), "PDFFetchStream only supports http(s):// URLs."), this.headers = gt(!0, t);
 		}
-	}, ti = class extends Qr {
+	}, ri = class extends ei {
 		_abortController = new AbortController();
 		_reader = null;
 		constructor(e) {
 			super(e);
 			let { disableRange: t, disableStream: n, rangeChunkSize: r, url: i, withCredentials: a } = e._source;
-			this._isStreamingSupported = !n, xt(i, new Headers(e.headers), a, this._abortController).then((n) => {
-				e._responseOrigin = gt(n.url), St(n.status, i), this._reader = n.body.getReader();
-				let a = n.headers, { contentLength: o, isRangeSupported: s } = _t({
+			this._isStreamingSupported = !n, Ct(i, new Headers(e.headers), a, this._abortController).then((n) => {
+				e._responseOrigin = vt(n.url), wt(n.status, i), this._reader = n.body.getReader();
+				let a = n.headers, { contentLength: o, isRangeSupported: s } = yt({
 					responseHeaders: a,
 					isHttp: !0,
 					rangeChunkSize: r,
 					disableRange: t
 				});
-				this._contentLength = o, this._isRangeSupported = s, this._filename = vt(a), !this._isStreamingSupported && this._isRangeSupported && this.cancel(new pn("Streaming is disabled.")), this._headersCapability.resolve();
+				this._contentLength = o, this._isRangeSupported = s, this._filename = bt(a), !this._isStreamingSupported && this._isRangeSupported && this.cancel(new hn("Streaming is disabled.")), this._headersCapability.resolve();
 			}).catch(this._headersCapability.reject);
 		}
 		async read() {
@@ -8351,22 +8367,22 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 				value: e,
 				done: t
 			} : (this._loaded += e.byteLength, this._callOnProgress(), {
-				value: Ct(e),
+				value: Tt(e),
 				done: !1
 			});
 		}
 		cancel(e) {
 			this._reader?.cancel(e).catch(() => {}), this._abortController.abort();
 		}
-	}, ni = class extends $r {
+	}, ii = class extends ti {
 		_abortController = new AbortController();
 		_readCapability = Promise.withResolvers();
 		_reader = null;
 		constructor(e, t, n) {
 			super(e, t, n);
 			let { url: r, withCredentials: i } = e._source, a = new Headers(e.headers);
-			a.append("Range", `bytes=${t}-${n - 1}`), xt(r, a, i, this._abortController).then((t) => {
-				bt(gt(t.url), e._responseOrigin), St(t.status, r), this._reader = t.body.getReader(), this._readCapability.resolve();
+			a.append("Range", `bytes=${t}-${n - 1}`), Ct(r, a, i, this._abortController).then((t) => {
+				St(vt(t.url), e._responseOrigin), wt(t.status, r), this._reader = t.body.getReader(), this._readCapability.resolve();
 			}).catch(this._readCapability.reject), this._readCapability.promise.catch(() => {});
 		}
 		async read() {
@@ -8376,21 +8392,21 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 				value: e,
 				done: t
 			} : {
-				value: Ct(e),
+				value: Tt(e),
 				done: !1
 			};
 		}
 		cancel(e) {
 			this._reader?.cancel(e).catch(() => {}), this._abortController.abort();
 		}
-	}, ri = class extends Zr {
+	}, ai = class extends $r {
 		_progressiveDone = !1;
 		_queuedChunks = [];
 		constructor(e) {
-			super(e, ii, ai);
+			super(e, oi, si);
 			let { pdfDataRangeTransport: t } = e, { initialData: n, progressiveDone: r } = t;
 			if (n?.length > 0) {
-				let e = wt(n);
+				let e = Et(n);
 				this._queuedChunks.push(e);
 			}
 			this._progressiveDone = r, t.transportReady((e) => {
@@ -8404,11 +8420,11 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			});
 		}
 		#e(e, t) {
-			let n = wt(t);
+			let n = Et(t);
 			if (e === void 0) this._fullReader ? this._fullReader._enqueue(n) : this._queuedChunks.push(n);
 			else {
 				let t = this._rangeReaders.keys().find((t) => t._begin === e);
-				M(t, "#onReceiveData - no `PDFDataTransportStreamRangeReader` instance found."), t._enqueue(n);
+				N(t, "#onReceiveData - no `PDFDataTransportStreamRangeReader` instance found."), t._enqueue(n);
 			}
 		}
 		getFullReader() {
@@ -8422,8 +8438,8 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		cancelAllRequests(e) {
 			super.cancelAllRequests(e), this._source.pdfDataRangeTransport.abort();
 		}
-	}, ii = class extends Qr {
-		#e = Tt.bind(this);
+	}, oi = class extends ei {
+		#e = Dt.bind(this);
 		_done = !1;
 		_queuedChunks = null;
 		_requests = [];
@@ -8432,7 +8448,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			let { pdfDataRangeTransport: t, disableRange: n, disableStream: r } = e._source, { length: i, contentDispositionFilename: a } = t;
 			this._queuedChunks = e._queuedChunks || [];
 			for (let e of this._queuedChunks) this._loaded += e.byteLength;
-			this._done = e._progressiveDone, this._contentLength = i, this._isStreamingSupported = !r, this._isRangeSupported = !n, Te(a) && (this._filename = a), this._headersCapability.resolve();
+			this._done = e._progressiveDone, this._contentLength = i, this._isStreamingSupported = !r, this._isRangeSupported = !n, De(a) && (this._filename = a), this._headersCapability.resolve();
 			let o = this._loaded;
 			Promise.resolve().then(() => {
 				o > 0 && this._loaded === o && this._callOnProgress();
@@ -8462,8 +8478,8 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		progressiveDone() {
 			this._done ||= !0, this._queuedChunks.length === 0 && this.#e();
 		}
-	}, ai = class extends $r {
-		#e = Tt.bind(this);
+	}, si = class extends ti {
+		#e = Dt.bind(this);
 		onDone = null;
 		_begin = -1;
 		_done = !1;
@@ -8496,13 +8512,13 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		cancel(e) {
 			this._done = !0, this.#e(), this.onDone?.();
 		}
-	}, oi = 200, si = 206, ci = class extends Zr {
+	}, ci = 200, li = 206, ui = class extends $r {
 		#e = /* @__PURE__ */ new WeakMap();
 		_responseOrigin = null;
 		constructor(e) {
-			super(e, li, ui);
+			super(e, di, fi);
 			let { httpHeaders: t, url: n } = e;
-			this.url = n, this.isHttp = /https?:/.test(n.protocol), this.headers = mt(this.isHttp, t);
+			this.url = n, this.isHttp = /https?:/.test(n.protocol), this.headers = gt(this.isHttp, t);
 		}
 		_request(e) {
 			let t = new XMLHttpRequest(), n = {
@@ -8514,7 +8530,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			};
 			this.#e.set(t, n), t.open("GET", this.url), t.withCredentials = this._source.withCredentials;
 			for (let [e, n] of this.headers) t.setRequestHeader(e, n);
-			return this.isHttp && "begin" in e && "end" in e ? (t.setRequestHeader("Range", `bytes=${e.begin}-${e.end - 1}`), n.validateStatus = (e) => e === si || e === oi) : n.validateStatus = (e) => e === oi, t.responseType = "arraybuffer", M(e.onError, "Expected `onError` callback to be provided."), t.onerror = () => e.onError(t.status), t.onreadystatechange = this.#n.bind(this, t), t.onprogress = this.#t.bind(this, t), t.send(null), t;
+			return this.isHttp && "begin" in e && "end" in e ? (t.setRequestHeader("Range", `bytes=${e.begin}-${e.end - 1}`), n.validateStatus = (e) => e === li || e === ci) : n.validateStatus = (e) => e === ci, t.responseType = "arraybuffer", N(e.onError, "Expected `onError` callback to be provided."), t.onerror = () => e.onError(t.status), t.onreadystatechange = this.#n.bind(this, t), t.onprogress = this.#t.bind(this, t), t.send(null), t;
 		}
 		#t(e, t) {
 			this.#e.get(e)?.onProgress?.(t);
@@ -8526,15 +8542,15 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 				n.onError(e.status);
 				return;
 			}
-			let r = e.status || oi;
+			let r = e.status || ci;
 			if (!n.validateStatus(r)) {
 				n.onError(e.status);
 				return;
 			}
-			let i = Et(e.response);
-			if (r === si) {
+			let i = Ot(e.response);
+			if (r === li) {
 				let t = e.getResponseHeader("Content-Range");
-				/bytes \d+-\d+\/\d+/.test(t) ? n.onDone(i) : (A("Missing or invalid \"Content-Range\" header."), n.onError(0));
+				/bytes \d+-\d+\/\d+/.test(t) ? n.onDone(i) : (j("Missing or invalid \"Content-Range\" header."), n.onError(0));
 			} else i ? n.onDone(i) : n.onError(e.status);
 		}
 		_abortRequest(e) {
@@ -8544,8 +8560,8 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			let n = super.getRangeReader(e, t);
 			return n && (n.onClosed = () => this._rangeReaders.delete(n)), n;
 		}
-	}, li = class extends Qr {
-		#e = Tt.bind(this);
+	}, di = class extends ei {
+		#e = Dt.bind(this);
 		_cachedChunks = [];
 		_done = !1;
 		_requests = [];
@@ -8560,17 +8576,17 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		}
 		#t() {
 			let e = this._stream, { disableRange: t, rangeChunkSize: n } = e._source, r = this._fullRequestXhr;
-			e._responseOrigin = gt(r.responseURL);
-			let i = r.getAllResponseHeaders(), a = new Headers(i ? ht(i.trimStart()).split(/[\r\n]+/).map((e) => {
+			e._responseOrigin = vt(r.responseURL);
+			let i = r.getAllResponseHeaders(), a = new Headers(i ? _t(i.trimStart()).split(/[\r\n]+/).map((e) => {
 				let [t, ...n] = e.split(": ");
 				return [t, n.join(": ")];
-			}) : []), { contentLength: o, isRangeSupported: s } = _t({
+			}) : []), { contentLength: o, isRangeSupported: s } = yt({
 				responseHeaders: a,
 				isHttp: e.isHttp,
 				rangeChunkSize: n,
 				disableRange: t
 			});
-			this._contentLength = o, this._isRangeSupported = s, this._filename = vt(a), this._isRangeSupported && e._abortRequest(r), this._headersCapability.resolve();
+			this._contentLength = o, this._isRangeSupported = s, this._filename = bt(a), this._isRangeSupported && e._abortRequest(r), this._headersCapability.resolve();
 		}
 		#n(e) {
 			this._requests.length > 0 ? this._requests.shift().resolve({
@@ -8579,7 +8595,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			}) : this._cachedChunks.push(e), this._done = !0, this._cachedChunks.length === 0 && this.#e();
 		}
 		#r(e) {
-			this._storedError = yt(e, this._stream.url), this._headersCapability.reject(this._storedError);
+			this._storedError = xt(e, this._stream.url), this._headersCapability.reject(this._storedError);
 			for (let e of this._requests) e.reject(this._storedError);
 			this._requests.length = 0, this._cachedChunks.length = 0;
 		}
@@ -8605,8 +8621,8 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		cancel(e) {
 			this._done = !0, this._headersCapability.reject(e), this.#e(), this._stream._abortRequest(this._fullRequestXhr), this._fullRequestXhr = null;
 		}
-	}, ui = class extends $r {
-		#e = Tt.bind(this);
+	}, fi = class extends ti {
+		#e = Dt.bind(this);
 		onClosed = null;
 		_done = !1;
 		_queuedChunk = null;
@@ -8623,9 +8639,9 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			});
 		}
 		#t() {
-			let e = gt(this._requestXhr?.responseURL);
+			let e = vt(this._requestXhr?.responseURL);
 			try {
-				bt(e, this._stream._responseOrigin);
+				St(e, this._stream._responseOrigin);
 			} catch (e) {
 				this._storedError = e, this.#r(0);
 			}
@@ -8637,7 +8653,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			}) : this._queuedChunk = e, this._done = !0, this.#e(), this.onClosed?.();
 		}
 		#r(e) {
-			this._storedError ??= yt(e, this._stream.url);
+			this._storedError ??= xt(e, this._stream.url);
 			for (let e of this._requests) e.reject(this._storedError);
 			this._requests.length = 0, this._queuedChunk = null;
 		}
@@ -8660,24 +8676,24 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		cancel(e) {
 			this._done = !0, this.#e(), this._stream._abortRequest(this._requestXhr), this.onClosed?.();
 		}
-	}, di = class extends Zr {
+	}, pi = class extends $r {
 		constructor(e) {
-			super(e, fi, pi);
+			super(e, mi, hi);
 			let { url: t } = e;
-			M(t.protocol === "file:", "PDFNodeStream only supports file:// URLs.");
+			N(t.protocol === "file:", "PDFNodeStream only supports file:// URLs.");
 		}
-	}, fi = class extends Qr {
+	}, mi = class extends ei {
 		_reader = null;
 		constructor(e) {
 			super(e);
 			let { disableRange: t, disableStream: n, rangeChunkSize: r, url: i } = e._source;
 			this._isStreamingSupported = !n, process.getBuiltinModule("fs/promises").lstat(i).then((e) => {
-				let n = Dt(i);
+				let n = kt(i);
 				this._reader = n.getReader();
 				let { size: a } = e;
-				this._contentLength = a, this._isRangeSupported = !t && a > 2 * r, !this._isStreamingSupported && this._isRangeSupported && this.cancel(new pn("Streaming is disabled.")), this._headersCapability.resolve();
+				this._contentLength = a, this._isRangeSupported = !t && a > 2 * r, !this._isStreamingSupported && this._isRangeSupported && this.cancel(new hn("Streaming is disabled.")), this._headersCapability.resolve();
 			}).catch((e) => {
-				e.code === "ENOENT" && (e = yt(0, i)), this._headersCapability.reject(e);
+				e.code === "ENOENT" && (e = xt(0, i)), this._headersCapability.reject(e);
 			});
 		}
 		async read() {
@@ -8687,21 +8703,21 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 				value: e,
 				done: t
 			} : (this._loaded += e.byteLength, this._callOnProgress(), {
-				value: Ct(e),
+				value: Tt(e),
 				done: !1
 			});
 		}
 		cancel(e) {
 			this._reader?.cancel(e).catch(() => {});
 		}
-	}, pi = class extends $r {
+	}, hi = class extends ti {
 		_readCapability = Promise.withResolvers();
 		_reader = null;
 		constructor(e, t, n) {
 			super(e, t, n);
 			let { url: r } = e._source;
 			try {
-				let e = Dt(r, {
+				let e = kt(r, {
 					start: t,
 					end: n - 1
 				});
@@ -8718,14 +8734,14 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 				value: e,
 				done: t
 			} : {
-				value: Ct(e),
+				value: Tt(e),
 				done: !1
 			};
 		}
 		cancel(e) {
 			this._reader?.cancel(e).catch(() => {});
 		}
-	}, mi = class {
+	}, gi = class {
 		static #e = null;
 		static #t = [];
 		static #n = "";
@@ -8758,7 +8774,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			if (typeof e != "string") throw Error("Invalid `workerSrc` type.");
 			this.#r = e;
 		}
-	}, hi = class {
+	}, _i = class {
 		#e;
 		#t;
 		constructor({ parsedData: e, rawData: t }) {
@@ -8773,20 +8789,20 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		[Symbol.iterator]() {
 			return this.#e.entries();
 		}
-	}, gi = class {
+	}, vi = class {
 		static strings = [
 			"fontFamily",
 			"fontWeight",
 			"italicAngle"
 		];
-	}, _i = class {
+	}, yi = class {
 		static strings = [
 			"css",
 			"loadedName",
 			"baseFontName",
 			"src"
 		];
-	}, vi = class {
+	}, bi = class {
 		static bools = [
 			"black",
 			"bold",
@@ -8803,7 +8819,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		static OFFSET_BBOX = Math.ceil(this.bools.length * 2 / 8);
 		static OFFSET_FONT_MATRIX = this.OFFSET_BBOX + 1 + 8;
 		static OFFSET_STRINGS = this.OFFSET_FONT_MATRIX + 1 + 48;
-	}, yi = class {
+	}, xi = class {
 		static KIND = 0;
 		static HAS_BBOX = 1;
 		static HAS_BACKGROUND = 2;
@@ -8812,60 +8828,12 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		static N_COLOR = 8;
 		static N_STOP = 12;
 		static N_FIGURES = 16;
-	}, bi = class {
+	}, Si = class {
 		static get decoder() {
-			return P(this, "decoder", new TextDecoder());
+			return F(this, "decoder", new TextDecoder());
 		}
 		static get encoder() {
-			return P(this, "encoder", new TextEncoder());
-		}
-	}, xi = class {
-		#e;
-		#t;
-		constructor(e) {
-			this.#e = e, this.#t = new DataView(e);
-		}
-		#n(e) {
-			return M(e < gi.strings.length, "Invalid string index"), kt(this.#e, this.#t, e);
-		}
-		get fontFamily() {
-			return P(this, "fontFamily", this.#n(0));
-		}
-		get fontWeight() {
-			return P(this, "fontWeight", this.#n(1));
-		}
-		get italicAngle() {
-			return P(this, "italicAngle", this.#n(2));
-		}
-	}, Si = class {
-		#e;
-		#t;
-		constructor(e) {
-			this.#e = e, this.#t = new DataView(e);
-		}
-		#n(e) {
-			return M(e < _i.strings.length, "Invalid string index"), kt(this.#e, this.#t, e, 4);
-		}
-		get css() {
-			return P(this, "css", this.#n(0));
-		}
-		get loadedName() {
-			return P(this, "loadedName", this.#n(1));
-		}
-		get baseFontName() {
-			return P(this, "baseFontName", this.#n(2));
-		}
-		get src() {
-			return P(this, "src", this.#n(3));
-		}
-		get style() {
-			let e = 0;
-			e += 4 + this.#t.getUint32(e);
-			let t = kt(this.#e, this.#t, 0, e), n = kt(this.#e, this.#t, 1, e);
-			return P(this, "style", {
-				style: t,
-				weight: n
-			});
+			return F(this, "encoder", new TextEncoder());
 		}
 	}, Ci = class {
 		#e;
@@ -8874,65 +8842,113 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			this.#e = e, this.#t = new DataView(e);
 		}
 		#n(e) {
-			M(e < vi.bools.length, "Invalid boolean index");
+			return N(e < vi.strings.length, "Invalid string index"), jt(this.#e, this.#t, e);
+		}
+		get fontFamily() {
+			return F(this, "fontFamily", this.#n(0));
+		}
+		get fontWeight() {
+			return F(this, "fontWeight", this.#n(1));
+		}
+		get italicAngle() {
+			return F(this, "italicAngle", this.#n(2));
+		}
+	}, wi = class {
+		#e;
+		#t;
+		constructor(e) {
+			this.#e = e, this.#t = new DataView(e);
+		}
+		#n(e) {
+			return N(e < yi.strings.length, "Invalid string index"), jt(this.#e, this.#t, e, 4);
+		}
+		get css() {
+			return F(this, "css", this.#n(0));
+		}
+		get loadedName() {
+			return F(this, "loadedName", this.#n(1));
+		}
+		get baseFontName() {
+			return F(this, "baseFontName", this.#n(2));
+		}
+		get src() {
+			return F(this, "src", this.#n(3));
+		}
+		get style() {
+			let e = 0;
+			e += 4 + this.#t.getUint32(e);
+			let t = jt(this.#e, this.#t, 0, e), n = jt(this.#e, this.#t, 1, e);
+			return F(this, "style", {
+				style: t,
+				weight: n
+			});
+		}
+	}, Ti = class {
+		#e;
+		#t;
+		constructor(e) {
+			this.#e = e, this.#t = new DataView(e);
+		}
+		#n(e) {
+			N(e < bi.bools.length, "Invalid boolean index");
 			let t = Math.floor(e / 4), n = e * 2 % 8, r = this.#t.getUint8(t) >> n & 3;
 			return r === 0 ? void 0 : r === 2;
 		}
 		get black() {
-			return P(this, "black", this.#n(0));
+			return F(this, "black", this.#n(0));
 		}
 		get bold() {
-			return P(this, "bold", this.#n(1));
+			return F(this, "bold", this.#n(1));
 		}
 		get disableFontFace() {
-			return P(this, "disableFontFace", this.#n(2));
+			return F(this, "disableFontFace", this.#n(2));
 		}
 		get fontExtraProperties() {
-			return P(this, "fontExtraProperties", this.#n(3));
+			return F(this, "fontExtraProperties", this.#n(3));
 		}
 		get isInvalidPDFjsFont() {
-			return P(this, "isInvalidPDFjsFont", this.#n(4));
+			return F(this, "isInvalidPDFjsFont", this.#n(4));
 		}
 		get isType3Font() {
-			return P(this, "isType3Font", this.#n(5));
+			return F(this, "isType3Font", this.#n(5));
 		}
 		get italic() {
-			return P(this, "italic", this.#n(6));
+			return F(this, "italic", this.#n(6));
 		}
 		get missingFile() {
-			return P(this, "missingFile", this.#n(7));
+			return F(this, "missingFile", this.#n(7));
 		}
 		get remeasure() {
-			return P(this, "remeasure", this.#n(8));
+			return F(this, "remeasure", this.#n(8));
 		}
 		get vertical() {
-			return P(this, "vertical", this.#n(9));
+			return F(this, "vertical", this.#n(9));
 		}
 		#r(e, t, n, r) {
 			let i = this.#t.getUint8(e++);
 			if (i === 0) return;
-			M(i === t, "Invalid array length.");
+			N(i === t, "Invalid array length.");
 			let a = Array(i);
 			for (let t = 0; t < i; t++) a[t] = this.#t[n](e, !0), e += r;
 			return a;
 		}
 		get bbox() {
-			return P(this, "bbox", this.#r(vi.OFFSET_BBOX, 4, "getInt16", 2));
+			return F(this, "bbox", this.#r(bi.OFFSET_BBOX, 4, "getInt16", 2));
 		}
 		get fontMatrix() {
-			return P(this, "fontMatrix", this.#r(vi.OFFSET_FONT_MATRIX, 6, "getFloat64", 8));
+			return F(this, "fontMatrix", this.#r(bi.OFFSET_FONT_MATRIX, 6, "getFloat64", 8));
 		}
 		#i(e) {
-			return M(e < vi.strings.length, "Invalid string index"), kt(this.#e, this.#t, e, vi.OFFSET_STRINGS + 4);
+			return N(e < bi.strings.length, "Invalid string index"), jt(this.#e, this.#t, e, bi.OFFSET_STRINGS + 4);
 		}
 		get fallbackName() {
-			return P(this, "fallbackName", this.#i(0));
+			return F(this, "fallbackName", this.#i(0));
 		}
 		get loadedName() {
-			return P(this, "loadedName", this.#i(1));
+			return F(this, "loadedName", this.#i(1));
 		}
 		#a(e) {
-			let t = vi.OFFSET_STRINGS;
+			let t = bi.OFFSET_STRINGS;
 			for (let n = 0; n <= e; n++) t += 4 + this.#t.getUint32(t);
 			let n = this.#t.getUint32(t);
 			return {
@@ -8952,24 +8968,24 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			let { offset: e, length: t } = this.#a(1), n = null;
 			if (t) {
 				let r = new Uint8Array(this.#e, e + 4, t).slice();
-				n = new xi(r.buffer);
+				n = new Ci(r.buffer);
 			}
-			return P(this, "cssFontInfo", n);
+			return F(this, "cssFontInfo", n);
 		}
 		get systemFontInfo() {
 			let { offset: e, length: t } = this.#a(0), n = null;
 			if (t) {
 				let r = new Uint8Array(this.#e, e + 4, t).slice();
-				n = new Si(r.buffer);
+				n = new wi(r.buffer);
 			}
-			return P(this, "systemFontInfo", n);
+			return F(this, "systemFontInfo", n);
 		}
-	}, wi = class {
+	}, Ei = class {
 		constructor(e) {
 			this.buffer = e, this.view = new DataView(e), this.data = new Uint8Array(e);
 		}
 		getIR() {
-			let e = this.view, t = this.data[yi.KIND], n = !!this.data[yi.HAS_BBOX], r = !!this.data[yi.HAS_BACKGROUND], i = e.getUint32(yi.N_COORD, !0), a = e.getUint32(yi.N_COLOR, !0), o = e.getUint32(yi.N_STOP, !0), s = 20, c = new Float32Array(this.buffer, s, i * 2);
+			let e = this.view, t = this.data[xi.KIND], n = !!this.data[xi.HAS_BBOX], r = !!this.data[xi.HAS_BACKGROUND], i = e.getUint32(xi.N_COORD, !0), a = e.getUint32(xi.N_COLOR, !0), o = e.getUint32(xi.N_STOP, !0), s = 20, c = new Float32Array(this.buffer, s, i * 2);
 			s += i * 8;
 			let l = new Uint8Array(this.buffer, s, a * 4);
 			s += a * 4;
@@ -9007,9 +9023,9 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 				c[5]
 			];
 			if (t === 3) {
-				let e = this.data[yi.SHADING_TYPE], t = null;
+				let e = this.data[xi.SHADING_TYPE], t = null;
 				if (c.length > 0) {
-					t = Gt.slice();
+					t = qt.slice();
 					for (let e = 0, n = c.length; e < n; e += 2) K.pointBoundingBox(c[e], c[e + 1], t);
 				}
 				return [
@@ -9025,7 +9041,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			}
 			throw Error(`Unsupported pattern kind: ${t}`);
 		}
-	}, Ti = class {
+	}, Di = class {
 		#e;
 		constructor(e) {
 			this.#e = e;
@@ -9033,52 +9049,52 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		get path() {
 			return G.isFloat16ArraySupported ? new Float16Array(this.#e) : new Float32Array(this.#e);
 		}
-	}, Ei = Symbol("INITIAL_DATA"), Di = () => ({
+	}, Oi = Symbol("INITIAL_DATA"), ki = () => ({
 		...Promise.withResolvers(),
-		data: Ei
-	}), Oi = class {
+		data: Oi
+	}), Ai = class {
 		#e = /* @__PURE__ */ new Map();
 		get(e, t = null, n = null) {
 			if (t) {
-				let r = this.#e.getOrInsertComputed(e, Di);
+				let r = this.#e.getOrInsertComputed(e, ki);
 				return r.promise.then(() => t(r.data), n), null;
 			}
 			let r = this.#e.get(e);
-			if (!r || r.data === Ei) throw Error(`Requesting object that isn't resolved yet ${e}.`);
+			if (!r || r.data === Oi) throw Error(`Requesting object that isn't resolved yet ${e}.`);
 			return r.data;
 		}
 		has(e) {
 			let t = this.#e.get(e);
-			return !!t && t.data !== Ei;
+			return !!t && t.data !== Oi;
 		}
 		delete(e) {
 			let t = this.#e.get(e);
-			return !t || t.data === Ei ? !1 : (this.#e.delete(e), !0);
+			return !t || t.data === Oi ? !1 : (this.#e.delete(e), !0);
 		}
 		resolve(e, t = null) {
-			let n = this.#e.getOrInsertComputed(e, Di);
-			if (n.data !== Ei) throw Error(`Object already resolved ${e}.`);
+			let n = this.#e.getOrInsertComputed(e, ki);
+			if (n.data !== Oi) throw Error(`Object already resolved ${e}.`);
 			n.data = t, n.resolve();
 		}
 		reject(e, t) {
-			let n = this.#e.getOrInsertComputed(e, Di);
-			n.data === Ei && (n.promise.catch(() => {}), n.reject(t));
+			let n = this.#e.getOrInsertComputed(e, ki);
+			n.data === Oi && (n.promise.catch(() => {}), n.reject(t));
 		}
 		clear() {
 			for (let { data: e } of this.#e.values()) e?.bitmap?.close();
 			this.#e.clear();
 		}
 		*[Symbol.iterator]() {
-			for (let [e, { data: t }] of this.#e) t !== Ei && (yield [e, t]);
+			for (let [e, { data: t }] of this.#e) t !== Oi && (yield [e, t]);
 		}
-	}, ki = class {
+	}, ji = class {
 		constructor({ messageHandler: e, commonObjs: t, fontLoader: n, pageCache: r, pdfBug: i = !1, shouldCreatePageObjs: a = !1 }) {
 			this.messageHandler = e, this.commonObjs = t, this.fontLoader = n, this.pageCache = r, this.pdfBug = i, this.shouldCreatePageObjs = a;
 		}
 		resolveCommonObject(e, t, n) {
 			if (t === "CopyLocalImage") {
 				let { imageRef: t } = n;
-				M(t, "The imageRef must be defined.");
+				N(t, "The imageRef must be defined.");
 				for (let n of this.pageCache.values()) {
 					let r = n.objs || n;
 					for (let [, n] of r) {
@@ -9094,24 +9110,24 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 				case "Font":
 					if ("error" in n) {
 						let t = n.error;
-						A(`Error during font loading: ${t}`), this.commonObjs.resolve(e, t);
+						j(`Error during font loading: ${t}`), this.commonObjs.resolve(e, t);
 						break;
 					}
-					let r = new Ci(n.buffer), i = this.pdfBug && globalThis.FontInspector?.enabled ? (e, t) => globalThis.FontInspector.fontAdded(e, t) : null, a = new Xr(r, i, n.charProcOperatorList, n.extra);
+					let r = new Ti(n.buffer), i = this.pdfBug && globalThis.FontInspector?.enabled ? (e, t) => globalThis.FontInspector.fontAdded(e, t) : null, a = new Qr(r, i, n.charProcOperatorList, n.extra);
 					this.fontLoader.bind(a).catch(() => this.messageHandler.sendWithPromise("FontFallback", { id: e }).catch((t) => {
-						A(`FontFallback failed for "${e}": ${t}`);
+						j(`FontFallback failed for "${e}": ${t}`);
 					})).finally(() => {
 						a.fontExtraProperties || a.clearData(), this.commonObjs.resolve(e, a);
 					});
 					break;
 				case "FontPath":
-					this.commonObjs.resolve(e, new Ti(n));
+					this.commonObjs.resolve(e, new Di(n));
 					break;
 				case "Image":
 					this.commonObjs.resolve(e, n);
 					break;
 				case "Pattern":
-					let o = new wi(n);
+					let o = new Ei(n);
 					this.commonObjs.resolve(e, o.getIR());
 					break;
 				default: throw Error(`Got unknown common object type ${t}`);
@@ -9122,7 +9138,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			let i = this.pageCache.get(t);
 			if (!i) {
 				if (!this.shouldCreatePageObjs) return !1;
-				i = new Oi(), this.pageCache.set(t, i);
+				i = new Ai(), this.pageCache.set(t, i);
 			}
 			let a = i.objs || i;
 			if (a.has(e)) return !1;
@@ -9133,13 +9149,13 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 				default: throw Error(`Got unknown object type ${n}`);
 			}
 		}
-	}, Ai = Symbol("INTERNAL"), ji = class {
+	}, Mi = Symbol("INTERNAL"), Ni = class {
 		#e = !1;
 		#t = !1;
 		#n = !1;
 		#r = !0;
 		constructor(e, { name: t, intent: n, usage: r, rbGroups: i }) {
-			this.#e = !!(e & Jt.DISPLAY), this.#t = !!(e & Jt.PRINT), this.name = t, this.intent = n, this.usage = r, this.rbGroups = i;
+			this.#e = !!(e & Xt.DISPLAY), this.#t = !!(e & Xt.PRINT), this.name = t, this.intent = n, this.usage = r, this.rbGroups = i;
 		}
 		get visible() {
 			if (this.#n) return this.#r;
@@ -9148,7 +9164,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			return this.#e ? t?.viewState !== "OFF" : !this.#t || e?.printState !== "OFF";
 		}
 		_setVisible(e, t, n = !1) {
-			e !== Ai && j("Internal method `_setVisible` called."), this.#n = n, this.#r = t;
+			e !== Mi && M("Internal method `_setVisible` called."), this.#n = n, this.#r = t;
 		}
 		get serializable() {
 			return {
@@ -9156,7 +9172,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 				visible: this.#r
 			};
 		}
-	}, Mi = class e {
+	}, Pi = class e {
 		#e = null;
 		#t = /* @__PURE__ */ new Map();
 		#n = null;
@@ -9164,17 +9180,17 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		#i;
 		creator = null;
 		name = null;
-		constructor(e, t = Jt.DISPLAY, n = null) {
+		constructor(e, t = Xt.DISPLAY, n = null) {
 			if (this.#i = e, this.renderingIntent = t, e !== null) {
 				this.name = e.name, this.creator = e.creator, this.#r = e.order;
-				for (let n of e.groups) this.#t.set(n.id, new ji(t, n));
+				for (let n of e.groups) this.#t.set(n.id, new Ni(t, n));
 				if (n) {
-					n.size !== this.#t.size && j("Incorrect serialized groupState.");
-					for (let [e, t] of n) this.#t.get(e)._setVisible(Ai, t.visible, t.userSet);
+					n.size !== this.#t.size && M("Incorrect serialized groupState.");
+					for (let [e, t] of n) this.#t.get(e)._setVisible(Mi, t.visible, t.userSet);
 				} else {
-					if (e.baseState === "OFF") for (let e of this.#t.values()) e._setVisible(Ai, !1);
-					for (let t of e.on) this.#t.get(t)._setVisible(Ai, !0);
-					for (let t of e.off) this.#t.get(t)._setVisible(Ai, !1);
+					if (e.baseState === "OFF") for (let e of this.#t.values()) e._setVisible(Mi, !1);
+					for (let t of e.on) this.#t.get(t)._setVisible(Mi, !0);
+					for (let t of e.off) this.#t.get(t)._setVisible(Mi, !1);
 				}
 				this.#n = this.getHash();
 			}
@@ -9187,7 +9203,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 				let t = e[r], i;
 				if (Array.isArray(t)) i = this.#a(t);
 				else if (this.#t.has(t)) i = this.#t.get(t).visible;
-				else return A(`Optional content group not found: ${t}`), !0;
+				else return j(`Optional content group not found: ${t}`), !0;
 				switch (n) {
 					case "And":
 						if (!i) return !1;
@@ -9203,50 +9219,50 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		}
 		isVisible(e) {
 			if (this.#t.size === 0) return !0;
-			if (!e) return ie("Optional content group not defined."), !0;
-			if (e.type === "OCG") return this.#t.has(e.id) ? this.#t.get(e.id).visible : (A(`Optional content group not found: ${e.id}`), !0);
+			if (!e) return ae("Optional content group not defined."), !0;
+			if (e.type === "OCG") return this.#t.has(e.id) ? this.#t.get(e.id).visible : (j(`Optional content group not found: ${e.id}`), !0);
 			if (e.type === "OCMD") {
 				if (e.expression) return this.#a(e.expression);
 				if (!e.policy || e.policy === "AnyOn") {
 					for (let t of e.ids) {
-						if (!this.#t.has(t)) return A(`Optional content group not found: ${t}`), !0;
+						if (!this.#t.has(t)) return j(`Optional content group not found: ${t}`), !0;
 						if (this.#t.get(t).visible) return !0;
 					}
 					return !1;
 				}
 				if (e.policy === "AllOn") {
 					for (let t of e.ids) {
-						if (!this.#t.has(t)) return A(`Optional content group not found: ${t}`), !0;
+						if (!this.#t.has(t)) return j(`Optional content group not found: ${t}`), !0;
 						if (!this.#t.get(t).visible) return !1;
 					}
 					return !0;
 				}
 				if (e.policy === "AnyOff") {
 					for (let t of e.ids) {
-						if (!this.#t.has(t)) return A(`Optional content group not found: ${t}`), !0;
+						if (!this.#t.has(t)) return j(`Optional content group not found: ${t}`), !0;
 						if (!this.#t.get(t).visible) return !0;
 					}
 					return !1;
 				}
 				if (e.policy === "AllOff") {
 					for (let t of e.ids) {
-						if (!this.#t.has(t)) return A(`Optional content group not found: ${t}`), !0;
+						if (!this.#t.has(t)) return j(`Optional content group not found: ${t}`), !0;
 						if (this.#t.get(t).visible) return !1;
 					}
 					return !0;
 				}
-				return A(`Unknown optional content policy ${e.policy}.`), !0;
+				return j(`Unknown optional content policy ${e.policy}.`), !0;
 			}
-			return A(`Unknown group type ${e.type}.`), !0;
+			return j(`Unknown group type ${e.type}.`), !0;
 		}
 		setVisibility(e, t = !0, n = !0) {
 			let r = this.#t.get(e);
 			if (!r) {
-				A(`Optional content group not found: ${e}`);
+				j(`Optional content group not found: ${e}`);
 				return;
 			}
-			if (n && t && r.rbGroups.length) for (let t of r.rbGroups) for (let n of t) n !== e && this.#t.get(n)?._setVisible(Ai, !1, !0);
-			r._setVisible(Ai, !!t, !0), this.#e = null;
+			if (n && t && r.rbGroups.length) for (let t of r.rbGroups) for (let n of t) n !== e && this.#t.get(n)?._setVisible(Mi, !1, !0);
+			r._setVisible(Mi, !!t, !0), this.#e = null;
 		}
 		setOCGState({ state: e, preserveRB: t }) {
 			let n;
@@ -9282,7 +9298,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		}
 		getHash() {
 			if (this.#e !== null) return this.#e;
-			let e = new Xn();
+			let e = new Qn();
 			for (let [t, n] of this.#t) e.update(`${t}:${n.visible}`);
 			return this.#e = e.hexdigest();
 		}
@@ -9301,7 +9317,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		static fromSerializable({ data: t, renderingIntent: n, groupState: r }) {
 			return new e(t, n, r);
 		}
-	}, Ni = class {
+	}, Fi = class {
 		#e = null;
 		#t = null;
 		#n = 0;
@@ -9433,7 +9449,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			let t = /* @__PURE__ */ new Map();
 			for (let n = 0, r = e.length; n < r; n++) {
 				let r = this.getPageId(e[n]);
-				t.getOrInsertComputed(r, gn).push(n + 1);
+				t.getOrInsertComputed(r, vn).push(n + 1);
 			}
 			return this.getPageMappingForSaving(t, this.#l(e));
 		}
@@ -9452,7 +9468,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		getMapping() {
 			return this.#e?.subarray(0, this.pagesNumber);
 		}
-	}, Pi = 5e3, Fi = class {
+	}, Ii = 5e3, Li = class {
 		#e;
 		#t = !1;
 		#n;
@@ -9486,7 +9502,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 					optionalContentConfig: t.serializable
 				});
 			} catch (e) {
-				return this.#t || A(`Failed to initialize graphics in renderer worker: ${e.message}. Falling back to main-thread rendering.`), !1;
+				return this.#t || j(`Failed to initialize graphics in renderer worker: ${e.message}. Falling back to main-thread rendering.`), !1;
 			}
 			return this.#t || this.#d.set(this.#a, this), !0;
 		}
@@ -9527,7 +9543,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			if (i && c.operatorListIdx === a) {
 				this.#d.delete(this.#a);
 				let { recordedBBoxesBuffer: e, imageCoordinates: t } = c;
-				e && (this.recordedBBoxes = xr.fromBuffer(e)), this.imageCoordinates = t ?? null;
+				e && (this.recordedBBoxes = Cr.fromBuffer(e)), this.imageCoordinates = t ?? null;
 			}
 			return c.operatorListIdx;
 		}
@@ -9541,7 +9557,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 				this.#s(e);
 				return;
 			} finally {
-				At(e);
+				Mt(e);
 			}
 			this.#c();
 		}
@@ -9553,10 +9569,10 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 					t.set(r, e);
 					continue;
 				}
-				ot(e, i), n.has(r) ? t.get(r).push(e) : (n.add(r), t.set(r, [e]));
+				ct(e, i), n.has(r) ? t.get(r).push(e) : (n.add(r), t.set(r, [e]));
 			}
 		}
-	}, Ii = class e {
+	}, Ri = class e {
 		#e = Promise.withResolvers();
 		#t;
 		#n;
@@ -9575,11 +9591,11 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		static #h = 0;
 		static #g = /* @__PURE__ */ new WeakSet();
 		destroyed = !1;
-		constructor({ port: e = null, verbosity: t = k(), enableHWA: n = !1, enableWebGPU: r = !1 } = {}) {
+		constructor({ port: e = null, verbosity: t = A(), enableHWA: n = !1, enableWebGPU: r = !1 } = {}) {
 			this.verbosity = t, this.#t = n, this.#n = r, e ? this.#y(e) : this.#b();
 		}
 		static get isAvailable() {
-			return (!!mi.rendererSrc || mi.rendererPorts.length > 0) && typeof Worker < "u" && G.isOffscreenCanvasSupported && !!globalThis.document?.fonts;
+			return (!!gi.rendererSrc || gi.rendererPorts.length > 0) && typeof Worker < "u" && G.isOffscreenCanvasSupported && !!globalThis.document?.fonts;
 		}
 		get promise() {
 			return this.#e.promise;
@@ -9593,7 +9609,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		#_() {
 			this.#r.on("RenderFrame", (e) => {
 				let t = this.#d.get(e.renderTaskId);
-				t ? t.drawFrame(e) : At(e);
+				t ? t.drawFrame(e) : Mt(e);
 			}), this.#e.resolve(), this.#r.send("configure", {
 				verbosity: this.verbosity,
 				enableHWA: this.#t,
@@ -9613,18 +9629,18 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 				sourceName: r,
 				targetName: i
 			};
-			let a = new lr("main", "renderer", t);
+			let a = new dr("main", "renderer", t);
 			a.send("Connect", {
 				sourceName: i,
 				targetName: r
-			}), a.destroy(), this.#x(t, new lr(r, i, t), !0);
+			}), a.destroy(), this.#x(t, new dr(r, i, t), !0);
 		}
 		#b() {
 			try {
-				let { rendererSrc: e } = mi;
+				let { rendererSrc: e } = gi;
 				if (!e) throw Error("No \"GlobalWorkerOptions.rendererSrc\" specified.");
-				let t = new Worker(Be(e), { type: "module" });
-				this.#x(t, new lr("main", "renderer", t), !1);
+				let t = new Worker(He(e), { type: "module" });
+				this.#x(t, new dr("main", "renderer", t), !1);
 			} catch (e) {
 				this.#v(e);
 			}
@@ -9639,9 +9655,9 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 					i(t);
 					return;
 				}
-				e.preventDefault(), A(`Renderer worker failed: "${t}". Falling back to main-thread rendering.`), this.destroy();
+				e.preventDefault(), j(`Renderer worker failed: "${t}". Falling back to main-thread rendering.`), this.destroy();
 			};
-			e.addEventListener("error", (e) => o(e, e.error?.message ?? e.message), { signal: a.signal }), e.addEventListener("messageerror", (e) => o(e, "Cannot deserialize a message."), { signal: a.signal }), n && (r = setTimeout(() => i("Connection timed out."), Pi)), t.on("ready", (o) => {
+			e.addEventListener("error", (e) => o(e, e.error?.message ?? e.message), { signal: a.signal }), e.addEventListener("messageerror", (e) => o(e, "Cannot deserialize a message."), { signal: a.signal }), n && (r = setTimeout(() => i("Connection timed out."), Ii)), t.on("ready", (o) => {
 				if (!(o?.testObj instanceof Uint8Array)) {
 					i("TypedArray transfer test failed.");
 					return;
@@ -9660,14 +9676,14 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			this.#s.clear();
 		}
 		#S(e) {
-			let { sourceName: t, targetName: n } = this.#l, r = new AbortController(), i = setTimeout(() => r.abort(), Pi);
+			let { sourceName: t, targetName: n } = this.#l, r = new AbortController(), i = setTimeout(() => r.abort(), Ii);
 			e.addEventListener("message", ({ data: e }) => {
-				e?.targetName === t && e.sourceName === n && (e.action === "RenderFrame" ? At(e.data) : e.action === "Disconnected" && (clearTimeout(i), r.abort()));
+				e?.targetName === t && e.sourceName === n && (e.action === "RenderFrame" ? Mt(e.data) : e.action === "Disconnected" && (clearTimeout(i), r.abort()));
 			}, { signal: r.signal });
 		}
 		static create({ ports: t = [], ...n } = {}) {
 			let r = t.find((e) => !this.#g.has(e)) ?? null;
-			return !r && t.length > 0 && A("RendererWorker.create - no unused `rendererPorts` available, falling back to `rendererSrc`."), new e({
+			return !r && t.length > 0 && j("RendererWorker.create - no unused `rendererPorts` available, falling back to `rendererSrc`."), new e({
 				...n,
 				port: r
 			});
@@ -9696,7 +9712,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 				}
 				this.#r?.send(e, t);
 			} catch (t) {
-				A(`RendererWorker - failed to send "${e}": ${t}`), this.#C("objFailed", {
+				j(`RendererWorker - failed to send "${e}": ${t}`), this.#C("objFailed", {
 					id: n,
 					pageProxyId: r,
 					reason: t.message
@@ -9731,7 +9747,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 				id: this.#i++,
 				sentLength: 0
 			}));
-			return new Fi({
+			return new Li({
 				rendererWorker: this,
 				renderTasks: this.#d,
 				canvas: c,
@@ -9749,13 +9765,13 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 					transform: n.transform,
 					viewport: n.viewport,
 					background: u,
-					pixelRatio: Sn.pixelRatio
+					pixelRatio: wn.pixelRatio
 				},
 				onFrame: o,
 				onError: s
 			});
 		}
-	}, Li = 1e5, Ri = 30, zi = class e {
+	}, zi = 1e5, Bi = 30, Vi = class e {
 		#e = Promise.withResolvers();
 		#t = null;
 		#n = !1;
@@ -9765,7 +9781,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		#o = null;
 		#s = 0;
 		#c = 0;
-		#l = Sn.pixelRatio;
+		#l = wn.pixelRatio;
 		#u = null;
 		#d = null;
 		#f = 0;
@@ -9799,13 +9815,13 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 				-1,
 				-s,
 				c + o
-			], this.#c = a, this.#s = o, e.#A(), r.style.setProperty("--min-font-size", e.#S), je(r, i), this.#e.promise.finally(() => {
+			], this.#c = a, this.#s = o, e.#A(), r.style.setProperty("--min-font-size", e.#S), Ne(r, i), this.#e.promise.finally(() => {
 				e.#C.delete(this), this.#o = null, this.#m = null;
 			}).catch(() => {});
 		}
 		static get fontFamilyMap() {
 			let { isWindows: e, isFirefox: t } = G.platform;
-			return P(this, "fontFamilyMap", /* @__PURE__ */ new Map([["sans-serif", `${e && t ? "Calibri, " : ""}sans-serif`], ["monospace", `${e && t ? "Lucida Console, " : ""}monospace`]]));
+			return F(this, "fontFamilyMap", /* @__PURE__ */ new Map([["sans-serif", `${e && t ? "Calibri, " : ""}sans-serif`], ["monospace", `${e && t ? "Lucida Console, " : ""}monospace`]]));
 		}
 		render() {
 			this.#i && this.#t.append(this.#i.render());
@@ -9821,11 +9837,11 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			return this.#u = this.#g.getReader(), e.#C.add(this), t(), this.#e.promise;
 		}
 		update({ viewport: e }) {
-			let t = e.scale * Sn.pixelRatio, n = e.rotation;
-			n !== this.#f && (this.#f = n, je(this.#d, { rotation: n })), t !== this.#p && (this.#p = t, this.#l = Sn.pixelRatio);
+			let t = e.scale * wn.pixelRatio, n = e.rotation;
+			n !== this.#f && (this.#f = n, Ne(this.#d, { rotation: n })), t !== this.#p && (this.#p = t, this.#l = wn.pixelRatio);
 		}
 		cancel() {
-			let e = new pn("TextLayer task cancelled.");
+			let e = new hn("TextLayer task cancelled.");
 			this.#u?.cancel(e).catch(() => {}), this.#u = null, this.#e.reject(e);
 		}
 		get textDivs() {
@@ -9839,8 +9855,8 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			this.#o.ctx ??= e.#D(this.#a);
 			let n = this.#_, r = this.#h;
 			for (let e of t) {
-				if (n.length > Li) {
-					A("Ignoring additional textDivs for performance reasons."), this.#n = !0;
+				if (n.length > zi) {
+					j("Ignoring additional textDivs for performance reasons."), this.#n = !0;
 					return;
 				}
 				if (e.str === void 0) {
@@ -9932,11 +9948,11 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			let r = this.#y.get(e);
 			if (r) return r;
 			let i = this.#D(n);
-			this.#k(i, Ri, e);
+			this.#k(i, Bi, e);
 			let a = i.measureText(""), o = a.fontBoundingBoxAscent, s = Math.abs(a.fontBoundingBoxDescent), c = .8;
-			return o ? c = o / (o + s) : (G.platform.isFirefox && A("Enable the `dom.textMetrics.fontBoundingBox.enabled` preference in `about:config` to improve TextLayer rendering."), t.ascent ? c = t.ascent : t.descent && (c = 1 + t.descent)), this.#y.set(e, c), c;
+			return o ? c = o / (o + s) : (G.platform.isFirefox && j("Enable the `dom.textMetrics.fontBoundingBox.enabled` preference in `about:config` to improve TextLayer rendering."), t.ascent ? c = t.ascent : t.descent && (c = 1 + t.descent)), this.#y.set(e, c), c;
 		}
-	}, Bi = 100, Vi = class e {
+	}, Hi = 100, Ui = class e {
 		static #e = 0;
 		_capability = Promise.withResolvers();
 		_setupCapability = Promise.withResolvers();
@@ -9964,7 +9980,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		async getData() {
 			return this._transport.getData();
 		}
-	}, Hi = class {
+	}, Wi = class {
 		#e = Promise.withResolvers();
 		#t = null;
 		constructor(e, t, n = !1, r = null) {
@@ -9994,10 +10010,10 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			this.#t = e, this.#e.resolve();
 		}
 		requestDataRange(e, t) {
-			j("Abstract method PDFDataRangeTransport.requestDataRange");
+			M("Abstract method PDFDataRangeTransport.requestDataRange");
 		}
 		abort() {}
-	}, Ui = class {
+	}, Gi = class {
 		constructor(e, t) {
 			this._pdfInfo = e, this._transport = t;
 		}
@@ -10020,7 +10036,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			return this._pdfInfo.fingerprints;
 		}
 		get isPureXfa() {
-			return P(this, "isPureXfa", !!this._transport._htmlForXfa);
+			return F(this, "isPureXfa", !!this._transport._htmlForXfa);
 		}
 		get allXfaHtml() {
 			return this._transport._htmlForXfa;
@@ -10119,12 +10135,12 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		getCalculationOrderIds() {
 			return this._transport.getCalculationOrderIds();
 		}
-	}, Wi = class e {
+	}, Ki = class e {
 		#e = !1;
 		#t = null;
 		static #n = 0;
 		constructor(t, n, r, i, a = !1) {
-			this._pageIndex = t, this._id = e.#n++, this._pageInfo = n, this._transport = r, this._stats = a ? new ir() : null, this._pdfBug = a, this.commonObjs = r.commonObjs, this.objs = new Oi(), this._intentStates = /* @__PURE__ */ new Map(), this.destroyed = !1, this.recordedBBoxes = null, this.#t = i, this.imageCoordinates = null;
+			this._pageIndex = t, this._id = e.#n++, this._pageInfo = n, this._transport = r, this._stats = a ? new or() : null, this._pdfBug = a, this.commonObjs = r.commonObjs, this.objs = new Ai(), this._intentStates = /* @__PURE__ */ new Map(), this.destroyed = !1, this.recordedBBoxes = null, this.#t = i, this.imageCoordinates = null;
 		}
 		clone(t) {
 			let n = new e(t, this._pageInfo, this._transport, this.#t, this._pdfBug);
@@ -10149,7 +10165,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			return this._pageInfo.view;
 		}
 		getViewport({ scale: e, rotation: t = this.rotate, offsetX: n = 0, offsetY: r = 0, dontFlip: i = !1 } = {}) {
-			return new wn({
+			return new En({
 				viewBox: this.view,
 				userUnit: this.userUnit,
 				scale: e,
@@ -10170,18 +10186,18 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			return this._transport.filterFactory;
 		}
 		get isPureXfa() {
-			return P(this, "isPureXfa", !!this._transport._htmlForXfa);
+			return F(this, "isPureXfa", !!this._transport._htmlForXfa);
 		}
 		async getXfa() {
 			return this._transport._htmlForXfa?.children[this._pageIndex] || null;
 		}
-		render({ canvasContext: e, canvas: t = e.canvas, viewport: n, intent: r = "display", annotationMode: i = Yt.ENABLE, transform: a = null, background: o = null, optionalContentConfigPromise: s = null, annotationCanvasMap: c = null, pageColors: l = null, printAnnotationStorage: u = null, isEditing: d = !1, recordImages: f = !1, recordOperations: p = !1, partialFrames: m = !1, operationsFilter: h = null }) {
+		render({ canvasContext: e, canvas: t = e.canvas, viewport: n, intent: r = "display", annotationMode: i = Zt.ENABLE, transform: a = null, background: o = null, optionalContentConfigPromise: s = null, annotationCanvasMap: c = null, pageColors: l = null, printAnnotationStorage: u = null, isEditing: d = !1, recordImages: f = !1, recordOperations: p = !1, partialFrames: m = !1, operationsFilter: h = null }) {
 			this._stats?.time("Overall");
 			let g = this._transport.getRenderingIntent(r, i, u, d), { renderingIntent: _, cacheKey: v } = g;
 			this.#e = !1, s ||= this._transport.getOptionalContentConfig(_);
-			let y = this._intentStates.getOrInsertComputed(v, vn);
+			let y = this._intentStates.getOrInsertComputed(v, bn);
 			y.streamReaderCancelTimeout &&= (clearTimeout(y.streamReaderCancelTimeout), null);
-			let b = !!(_ & Jt.PRINT);
+			let b = !!(_ & Xt.PRINT);
 			y.displayReadyCapability || (y.displayReadyCapability = Promise.withResolvers(), y.operatorList = {
 				fnArray: [],
 				argsArray: [],
@@ -10197,7 +10213,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 					intentState: y,
 					reason: e instanceof Error ? e : Error(e)
 				})) : T.capability.resolve(), this._stats && (this._stats.timeEnd("Rendering"), this._stats.timeEnd("Overall"), globalThis.Stats?.enabled && globalThis.Stats.add(this.pageNumber, this._stats));
-			}, T = new Ji({
+			}, T = new Xi({
 				callback: w,
 				params: {
 					canvas: t,
@@ -10239,11 +10255,11 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 				}), T.operatorListChanged();
 			}).catch(w), E;
 		}
-		getOperatorList({ intent: e = "display", annotationMode: t = Yt.ENABLE, printAnnotationStorage: n = null, isEditing: r = !1 } = {}) {
+		getOperatorList({ intent: e = "display", annotationMode: t = Zt.ENABLE, printAnnotationStorage: n = null, isEditing: r = !1 } = {}) {
 			function i() {
 				o.operatorList.lastChunk && (o.opListReadCapability.resolve(o.operatorList), o.renderTasks.delete(s));
 			}
-			let a = this._transport.getRenderingIntent(e, t, n, r, !0), o = this._intentStates.getOrInsertComputed(a.cacheKey, vn), s;
+			let a = this._transport.getRenderingIntent(e, t, n, r, !0), o = this._intentStates.getOrInsertComputed(a.cacheKey, bn), s;
 			return o.opListReadCapability || (s = Object.create(null), s.operatorListChanged = i, o.opListReadCapability = Promise.withResolvers(), (o.renderTasks ||= /* @__PURE__ */ new Set()).add(s), o.operatorList = {
 				fnArray: [],
 				argsArray: [],
@@ -10263,7 +10279,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			});
 		}
 		async getTextContent(e = {}) {
-			if (this._transport._htmlForXfa) return this.getXfa().then((e) => Tn.textContent(e));
+			if (this._transport._htmlForXfa) return this.getXfa().then((e) => Dn.textContent(e));
 			let t = this.streamTextContent(e).getReader(), n = {
 				items: [],
 				styles: Object.create(null),
@@ -10292,7 +10308,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		cleanup(e = !1) {
 			this.#e = !0;
 			let t = this.#r();
-			return e && t && (this._stats &&= new ir()), t;
+			return e && t && (this._stats &&= new or()), t;
 		}
 		#r() {
 			if (!this.#e || this.destroyed) return !1;
@@ -10346,8 +10362,8 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			if (e.streamReader) {
 				if (e.streamReaderCancelTimeout &&= (clearTimeout(e.streamReaderCancelTimeout), null), !n) {
 					if (e.renderTasks.size > 0) return;
-					if (t instanceof xn) {
-						let n = Bi;
+					if (t instanceof Cn) {
+						let n = Hi;
 						t.extraDelay > 0 && t.extraDelay < 1e3 && (n += t.extraDelay), e.streamReaderCancelTimeout = setTimeout(() => {
 							e.streamReaderCancelTimeout = null, this._abortOperatorList({
 								intentState: e,
@@ -10358,7 +10374,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 						return;
 					}
 				}
-				if (e.streamReader.cancel(new pn(t.message)).catch(() => {}), e.streamReader = null, !this._transport.destroyed) {
+				if (e.streamReader.cancel(new hn(t.message)).catch(() => {}), e.streamReader = null, !this._transport.destroyed) {
 					for (let [t, n] of this._intentStates) if (n === e) {
 						this._intentStates.delete(t);
 						break;
@@ -10370,7 +10386,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		get stats() {
 			return this._stats;
 		}
-	}, Gi = class e {
+	}, qi = class e {
 		#e = Promise.withResolvers();
 		#t = null;
 		#n = null;
@@ -10379,9 +10395,9 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		static #a = !1;
 		static #o = /* @__PURE__ */ new WeakMap();
 		static {
-			Wt && (this.#a = !0, mi.workerSrc ||= "./pdf.worker.mjs");
+			Kt && (this.#a = !0, gi.workerSrc ||= "./pdf.worker.mjs");
 		}
-		constructor({ name: t = null, port: n = null, verbosity: r = k() } = {}) {
+		constructor({ name: t = null, port: n = null, verbosity: r = A() } = {}) {
 			if (this.name = t, this.destroyed = !1, this.verbosity = r, n) {
 				if (e.#o.has(n)) throw Error("Cannot use more than one PDFWorker per port.");
 				e.#o.set(n, this), this.#c(n);
@@ -10400,7 +10416,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			return this.#t;
 		}
 		#c(e) {
-			this.#n = e, this.#t = new lr("main", "worker", e), this.#t.on("ready", () => {}), this.#s();
+			this.#n = e, this.#t = new dr("main", "worker", e), this.#t.on("ready", () => {}), this.#s();
 		}
 		#l() {
 			if (e.#a || e.#d) {
@@ -10409,7 +10425,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			}
 			let { workerSrc: t } = e;
 			try {
-				let e = new Worker(Be(t), { type: "module" }), n = new lr("main", "worker", e), r = () => {
+				let e = new Worker(He(t), { type: "module" }), n = new dr("main", "worker", e), r = () => {
 					i.abort(), n.destroy(), e.terminate(), this.destroyed ? this.#e.reject(/* @__PURE__ */ Error("Worker was destroyed")) : this.#u();
 				}, i = new AbortController();
 				e.addEventListener("error", () => {
@@ -10422,19 +10438,19 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 					this.#t = n, this.#n = e, this.#r = e, this.#s();
 				});
 			} catch {
-				ie("The worker has been disabled."), this.#u();
+				ae("The worker has been disabled."), this.#u();
 			}
 		}
 		#u() {
-			e.#a ||= (A("Setting up fake worker."), !0), e._setupFakeWorkerGlobal.then((t) => {
+			e.#a ||= (j("Setting up fake worker."), !0), e._setupFakeWorkerGlobal.then((t) => {
 				if (this.destroyed) {
 					this.#e.reject(/* @__PURE__ */ Error("Worker was destroyed"));
 					return;
 				}
-				let n = new rr();
+				let n = new ar();
 				this.#n = n;
-				let r = `fake${e.#i++}`, i = new lr(r + "_worker", r, n);
-				t.setup(i, n), this.#t = new lr(r, r + "_worker", n), this.#s();
+				let r = `fake${e.#i++}`, i = new dr(r + "_worker", r, n);
+				t.setup(i, n), this.#t = new dr(r, r + "_worker", n), this.#s();
 			}).catch((e) => {
 				this.#e.reject(/* @__PURE__ */ Error(`Setting up fake worker failed: "${e.message}".`));
 			});
@@ -10451,7 +10467,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			return new e(t);
 		}
 		static get workerSrc() {
-			if (mi.workerSrc) return mi.workerSrc;
+			if (gi.workerSrc) return gi.workerSrc;
 			throw Error("No \"GlobalWorkerOptions.workerSrc\" specified.");
 		}
 		static get #d() {
@@ -10462,13 +10478,13 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			}
 		}
 		static get _setupFakeWorkerGlobal() {
-			return P(this, "_setupFakeWorkerGlobal", (async () => this.#d ? this.#d : (await import(
+			return F(this, "_setupFakeWorkerGlobal", (async () => this.#d ? this.#d : (await import(
 				/*webpackIgnore: true*/
 				/*@vite-ignore*/
 				this.workerSrc
 )).WorkerMessageHandler)());
 		}
-	}, Ki = class {
+	}, Ji = class {
 		downloadInfoCapability = Promise.withResolvers();
 		#e = null;
 		#t = !1;
@@ -10480,7 +10496,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		#s = null;
 		#c = null;
 		constructor(e, t, n, r, i, a) {
-			this.messageHandler = e, this.loadingTask = t, this.#r = n, this.commonObjs = new Oi(), this.fontLoader = new Yr({
+			this.messageHandler = e, this.loadingTask = t, this.#r = n, this.commonObjs = new Ai(), this.fontLoader = new Zr({
 				ownerDocument: r.ownerDocument,
 				styleElement: r.styleElement
 			}), this.rendererWorker = r.rendererWorker, this.loadingParams = r.loadingParams, this._params = r, this.canvasFactory = i.canvasFactory, this.filterFactory = i.filterFactory, this.binaryDataFactory = i.binaryDataFactory, this.pagesMapper = a, this.destroyed = !1, this.destroyCapability = null, this.setupMessageHandler();
@@ -10499,35 +10515,35 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			});
 		}
 		get annotationStorage() {
-			return P(this, "annotationStorage", new Qn());
+			return F(this, "annotationStorage", new er());
 		}
-		getRenderingIntent(e, t = Yt.ENABLE, n = null, r = !1, i = !1) {
-			let a = Jt.DISPLAY, o = Zn;
+		getRenderingIntent(e, t = Zt.ENABLE, n = null, r = !1, i = !1) {
+			let a = Xt.DISPLAY, o = $n;
 			switch (e) {
 				case "any":
-					a = Jt.ANY;
+					a = Xt.ANY;
 					break;
 				case "display": break;
 				case "print":
-					a = Jt.PRINT;
+					a = Xt.PRINT;
 					break;
-				default: A(`getRenderingIntent - invalid intent: ${e}`);
+				default: j(`getRenderingIntent - invalid intent: ${e}`);
 			}
-			let s = a & Jt.PRINT && n instanceof $n ? n : this.annotationStorage;
+			let s = a & Xt.PRINT && n instanceof tr ? n : this.annotationStorage;
 			switch (t) {
-				case Yt.DISABLE:
-					a += Jt.ANNOTATIONS_DISABLE;
+				case Zt.DISABLE:
+					a += Xt.ANNOTATIONS_DISABLE;
 					break;
-				case Yt.ENABLE: break;
-				case Yt.ENABLE_FORMS:
-					a += Jt.ANNOTATIONS_FORMS;
+				case Zt.ENABLE: break;
+				case Zt.ENABLE_FORMS:
+					a += Xt.ANNOTATIONS_FORMS;
 					break;
-				case Yt.ENABLE_STORAGE:
-					a += Jt.ANNOTATIONS_STORAGE, o = s.serializable;
+				case Zt.ENABLE_STORAGE:
+					a += Xt.ANNOTATIONS_STORAGE, o = s.serializable;
 					break;
-				default: A(`getRenderingIntent - invalid annotationMode: ${t}`);
+				default: j(`getRenderingIntent - invalid annotationMode: ${t}`);
 			}
-			r && (a += Jt.IS_EDITING), i && (a += Jt.OPLIST);
+			r && (a += Xt.IS_EDITING), i && (a += Xt.OPLIST);
 			let { ids: c, hash: l } = s.modifiedIds, u = [
 				a,
 				o.hash,
@@ -10548,19 +10564,19 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			this.#i.clear(), this.#a.clear(), this.#o.clear(), Object.hasOwn(this, "annotationStorage") && this.annotationStorage.resetModified();
 			let t = this.messageHandler.sendWithPromise("Terminate", null);
 			return e.push(t), Promise.all(e).then(() => {
-				this.commonObjs.clear(), this.fontLoader.clear(), this.#n.clear(), this.filterFactory.destroy(), zi.cleanup(), this.#r?.cancelAllRequests(new pn("Worker was terminated.")), this.messageHandler?.destroy(), this.messageHandler = null, this.rendererWorker = null, this.destroyCapability.resolve();
+				this.commonObjs.clear(), this.fontLoader.clear(), this.#n.clear(), this.filterFactory.destroy(), Vi.cleanup(), this.#r?.cancelAllRequests(new hn("Worker was terminated.")), this.messageHandler?.destroy(), this.messageHandler = null, this.rendererWorker = null, this.destroyCapability.resolve();
 			}, this.destroyCapability.reject), this.destroyCapability.promise;
 		}
 		setupMessageHandler() {
 			let { messageHandler: e, loadingTask: t } = this;
 			e.on("GetReader", (e, t) => {
-				M(this.#r, "GetReader - no `BasePDFStream` instance available."), this.#e = this.#r.getFullReader(), this.#e.onProgress = (e) => this.#u(e), t.onPull = () => {
+				N(this.#r, "GetReader - no `BasePDFStream` instance available."), this.#e = this.#r.getFullReader(), this.#e.onProgress = (e) => this.#u(e), t.onPull = () => {
 					this.#e.read().then(function({ value: e, done: n }) {
 						if (n) {
 							t.close();
 							return;
 						}
-						M(e instanceof ArrayBuffer, "GetReader - expected an ArrayBuffer."), t.enqueue(new Uint8Array(e), 1, [e]);
+						N(e instanceof ArrayBuffer, "GetReader - expected an ArrayBuffer."), t.enqueue(new Uint8Array(e), 1, [e]);
 					}).catch((e) => {
 						t.error(e);
 					});
@@ -10578,7 +10594,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 					contentLength: r
 				};
 			}), e.on("GetRangeReader", (e, t) => {
-				M(this.#r, "GetRangeReader - no `BasePDFStream` instance available.");
+				N(this.#r, "GetRangeReader - no `BasePDFStream` instance available.");
 				let n = this.#r.getRangeReader(e.begin, e.end);
 				if (!n) {
 					t.close();
@@ -10590,7 +10606,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 							t.close();
 							return;
 						}
-						M(e instanceof ArrayBuffer, "GetRangeReader - expected an ArrayBuffer."), t.enqueue(new Uint8Array(e), 1, [e]);
+						N(e instanceof ArrayBuffer, "GetRangeReader - expected an ArrayBuffer."), t.enqueue(new Uint8Array(e), 1, [e]);
 					}).catch((e) => {
 						t.error(e);
 					});
@@ -10600,7 +10616,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 					});
 				};
 			}), e.on("GetDoc", ({ pdfInfo: e }) => {
-				this.pagesMapper.pagesNumber = e.numPages, this._numPages = e.numPages, this._htmlForXfa = e.htmlForXfa, delete e.htmlForXfa, t._capability.resolve(new Ui(e, this));
+				this.pagesMapper.pagesNumber = e.numPages, this._numPages = e.numPages, this._htmlForXfa = e.htmlForXfa, delete e.htmlForXfa, t._capability.resolve(new Gi(e, this));
 			}), e.on("DocException", (e) => {
 				t._capability.reject(z(e));
 			}), e.on("PasswordRequest", (e) => {
@@ -10622,7 +10638,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			}), e.on("StartRenderPage", (e) => {
 				this.destroyed || this.#i.get(e.pageProxyId)._startRenderPage(e.transparency, e.cacheKey);
 			});
-			let n = new ki({
+			let n = new ji({
 				messageHandler: e,
 				commonObjs: this.commonObjs,
 				fontLoader: this.fontLoader,
@@ -10654,7 +10670,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			return this.messageHandler.sendWithPromise("GetData", null);
 		}
 		saveDocument(e = null) {
-			this.annotationStorage.size <= 0 && A("saveDocument called while `annotationStorage` is empty, please use the getData-method instead.");
+			this.annotationStorage.size <= 0 && j("saveDocument called while `annotationStorage` is empty, please use the getData-method instead.");
 			let { map: t, transfer: n } = this.annotationStorage.serializable;
 			return this.messageHandler.sendWithPromise("SaveDocument", {
 				isPureXfa: !!this._htmlForXfa,
@@ -10701,7 +10717,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			});
 		}
 		waitForGPU() {
-			return this._params.enableWebGPU && this.#t && !He() ? Ve() : null;
+			return this._params.enableWebGPU && this.#t && !We() ? Ue() : null;
 		}
 		getPage(e) {
 			if (!Number.isInteger(e) || e <= 0 || e > this.pagesMapper.pagesNumber) return Promise.reject(/* @__PURE__ */ Error("Invalid page request."));
@@ -10710,13 +10726,13 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			let i = this.messageHandler.sendWithPromise("GetPage", { pageIndex: n }).then((e) => {
 				if (this.destroyed) throw Error("Transport destroyed");
 				e.refStr && this.#o.set(e.refStr, n);
-				let r = new Wi(t, e, this, this.pagesMapper, this._params.pdfBug);
+				let r = new Ki(t, e, this, this.pagesMapper, this._params.pdfBug);
 				return this.#i.set(r._id, r), r;
 			});
 			return this.#a.set(t, i), i;
 		}
 		async getPageIndex(e) {
-			if (!er(e)) throw Error("Invalid pageIndex request.");
+			if (!nr(e)) throw Error("Invalid pageIndex request.");
 			let t = await this.messageHandler.sendWithPromise("GetPageIndex", {
 				num: e.num,
 				gen: e.gen
@@ -10792,7 +10808,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		}
 		getOptionalContentConfig(e) {
 			let t = "GetOptionalContentConfig";
-			return this.#n.getOrInsertComputed(t, () => this.messageHandler.sendWithPromise(t, null).catch((e) => (A(`${t}: "${e}".`), null))).then((t) => new Mi(t, e));
+			return this.#n.getOrInsertComputed(t, () => this.messageHandler.sendWithPromise(t, null).catch((e) => (j(`${t}: "${e}".`), null))).then((t) => new Pi(t, e));
 		}
 		getPermissions() {
 			return this.messageHandler.sendWithPromise("GetPermissions", null);
@@ -10801,7 +10817,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			let e = "GetMetadata";
 			return this.#n.getOrInsertComputed(e, () => this.messageHandler.sendWithPromise(e, null).then((e) => ({
 				info: e[0],
-				metadata: e[1] ? new hi(e[1]) : null,
+				metadata: e[1] ? new _i(e[1]) : null,
 				contentDispositionFilename: this.#e?.filename ?? null,
 				contentLength: this.#e?.contentLength ?? null,
 				hasStructTree: e[2]
@@ -10814,14 +10830,14 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			if (!this.destroyed) {
 				await this.messageHandler.sendWithPromise("Cleanup", null);
 				for (let e of this.#i.values()) if (!e.cleanup()) throw Error(`startCleanup: Page ${e.pageNumber} is currently rendering.`);
-				this.commonObjs.clear(), e || this.fontLoader.clear(), this.rendererWorker?.cleanup(e), this.#n.clear(), this.filterFactory.destroy(!0), zi.cleanup();
+				this.commonObjs.clear(), e || this.fontLoader.clear(), this.rendererWorker?.cleanup(e), this.#n.clear(), this.filterFactory.destroy(!0), Vi.cleanup();
 			}
 		}
 		cleanupPage(e) {
 			this.destroyed || this.messageHandler.send("CleanupPage", { pageProxyId: e }), this.rendererWorker?.cleanupPage(e);
 		}
 		cachedPageNumber(e) {
-			if (!er(e)) return null;
+			if (!nr(e)) return null;
 			let t = e.gen === 0 ? `${e.num}R` : `${e.num}R${e.gen}`, n = this.#o.get(t);
 			if (n >= 0) {
 				let e = this.pagesMapper.getPageNumber(n + 1);
@@ -10829,7 +10845,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			}
 			return null;
 		}
-	}, qi = class {
+	}, Yi = class {
 		_internalRenderTask = null;
 		onContinue = null;
 		onError = null;
@@ -10855,7 +10871,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		get isWorkerRendering() {
 			return this._internalRenderTask.isWorkerRendering;
 		}
-	}, Ji = class e {
+	}, Xi = class e {
 		#e = null;
 		#t = null;
 		#n = null;
@@ -10863,7 +10879,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		#i = null;
 		static #a = /* @__PURE__ */ new WeakSet();
 		constructor({ callback: e, params: t, objs: n, commonObjs: r, annotationCanvasMap: i, operatorList: a, pageIndex: o, pageProxyId: s, canvasFactory: c, filterFactory: l, useRequestAnimationFrame: u = !1, pdfBug: d = !1, pageColors: f = null, operationsFilter: p = null, rendererWorker: m = null, waitForGPU: h = null }) {
-			this.callback = e, this.params = t, this.objs = n, this.commonObjs = r, this.annotationCanvasMap = i, this.operatorListIdx = null, this.operatorList = a, this._pageIndex = o, this.canvasFactory = c, this.filterFactory = l, this._pdfBug = d, this.pageColors = f, this.running = !1, this.graphicsReadyCallback = null, this.graphicsReady = !1, this._useRequestAnimationFrame = u === !0 && typeof window < "u", this.cancelled = !1, this.capability = Promise.withResolvers(), this.task = new qi(this), this._cancelBound = this.cancel.bind(this), this._continueBound = this._continue.bind(this), this._scheduleNextBound = this._scheduleNext.bind(this), this._nextBound = this._next.bind(this), this._canvas = t.canvas, this._canvasContext = t.canvas ? null : t.canvasContext, this._operationsFilter = p, this.#i = h, this.#r = m?.createRenderTask({
+			this.callback = e, this.params = t, this.objs = n, this.commonObjs = r, this.annotationCanvasMap = i, this.operatorListIdx = null, this.operatorList = a, this._pageIndex = o, this.canvasFactory = c, this.filterFactory = l, this._pdfBug = d, this.pageColors = f, this.running = !1, this.graphicsReadyCallback = null, this.graphicsReady = !1, this._useRequestAnimationFrame = u === !0 && typeof window < "u", this.cancelled = !1, this.capability = Promise.withResolvers(), this.task = new Yi(this), this._cancelBound = this.cancel.bind(this), this._continueBound = this._continue.bind(this), this._scheduleNextBound = this._scheduleNext.bind(this), this._nextBound = this._next.bind(this), this._canvas = t.canvas, this._canvasContext = t.canvas ? null : t.canvasContext, this._operationsFilter = p, this.#i = h, this.#r = m?.createRenderTask({
 				pageProxyId: s,
 				operatorList: a,
 				params: t,
@@ -10901,12 +10917,12 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 					e || (this.#r = null);
 				}
 				if (!this.#r) {
-					let { viewport: e, transform: r, background: i, recordOperations: a, recordImages: o, recordForDebugger: s } = this.params, c = this._canvasContext || this.canvasFactory.getNoAlphaContext(this._canvas), { dependencyTracker: l, imagesTracker: u } = Ye(this._canvas, this.operatorList.fnArray.length, {
+					let { viewport: e, transform: r, background: i, recordOperations: a, recordImages: o, recordForDebugger: s } = this.params, c = this._canvasContext || this.canvasFactory.getNoAlphaContext(this._canvas), { dependencyTracker: l, imagesTracker: u } = Ze(this._canvas, this.operatorList.fnArray.length, {
 						recordOperations: a,
 						recordImages: o,
 						recordDebugMetadata: s
 					});
-					this.#e = l, this.#t = u, this.gfx = new Gr(c, this.commonObjs, this.objs, this.canvasFactory, this.filterFactory, { optionalContentConfig: n }, this.annotationCanvasMap, this.pageColors, l, u), this.gfx.beginDrawing({
+					this.#e = l, this.#t = u, this.gfx = new qr(c, this.commonObjs, this.objs, this.canvasFactory, this.filterFactory, { optionalContentConfig: n }, this.annotationCanvasMap, this.pageColors, l, u), this.gfx.beginDrawing({
 						transform: r,
 						viewport: e,
 						transparency: t,
@@ -10917,7 +10933,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			}
 		}
 		cancel(t = null, n = 0) {
-			this.running = !1, this.cancelled = !0, this.#r?.cancel(), this.gfx?.endDrawing(), this.#n &&= (window.cancelAnimationFrame(this.#n), null), e.#a.delete(this._canvas), t ||= new xn(`Rendering cancelled, page ${this._pageIndex + 1}`, n), this.callback(t), this.task.onError?.(t);
+			this.running = !1, this.cancelled = !0, this.#r?.cancel(), this.gfx?.endDrawing(), this.#n &&= (window.cancelAnimationFrame(this.#n), null), e.#a.delete(this._canvas), t ||= new Cn(`Rendering cancelled, page ${this._pageIndex + 1}`, n), this.callback(t), this.task.onError?.(t);
 		}
 		operatorListChanged() {
 			if (!this.graphicsReady) {
@@ -10950,7 +10966,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			} else this.operatorListIdx = this.gfx.executeOperatorList(t, this.operatorListIdx, this._continueBound, null, this.stepper, this._operationsFilter);
 			this.operatorListIdx === t.argsArray.length && (this.running = !1, n && (this.gfx?.endDrawing(), e.#a.delete(this._canvas), this.callback()));
 		}
-	}, Yi = "6.5.438", Xi = "0a4153349", Zi = class e {
+	}, Zi = "6.5.438", Qi = "0a4153349", $i = class e {
 		#e = null;
 		#t = null;
 		#n;
@@ -10963,7 +10979,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		#l = null;
 		static #u = null;
 		static get _keyboardManager() {
-			return P(this, "_keyboardManager", new zn([
+			return F(this, "_keyboardManager", new Vn([
 				[["Escape"], e.prototype._hideDropdownFromKeyboard],
 				[["Space"], e.prototype._colorSelectFromKeyboard],
 				[["ArrowDown", "ArrowRight"], e.prototype._moveToNext],
@@ -10995,7 +11011,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		}
 		#d() {
 			let t = document.createElement("div"), n = this.#l._signal;
-			t.addEventListener("contextmenu", ke, { signal: n }), t.className = "dropdown", t.role = "listbox", t.ariaMultiSelectable = "false", t.ariaOrientation = "vertical", t.setAttribute("data-l10n-id", "pdfjs-editor-colorpicker-dropdown"), this.#o && (t.id = `${this.#o.id}_colorpicker_dropdown`);
+			t.addEventListener("contextmenu", je, { signal: n }), t.className = "dropdown", t.role = "listbox", t.ariaMultiSelectable = "false", t.ariaOrientation = "vertical", t.setAttribute("data-l10n-id", "pdfjs-editor-colorpicker-dropdown"), this.#o && (t.id = `${this.#o.id}_colorpicker_dropdown`);
 			for (let [r, i] of this.#l.highlightColors) {
 				let a = document.createElement("button");
 				a.tabIndex = "0", a.role = "option", a.setAttribute("data-color", i), a.title = r, a.setAttribute("data-l10n-id", e.#u[r]);
@@ -11095,7 +11111,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		destroy() {
 			this.#e?.remove(), this.#e = null, this.#t = null, this.#r?.remove(), this.#r = null;
 		}
-	}, Qi = class e {
+	}, ea = class e {
 		#e = null;
 		#t = !1;
 		#n = null;
@@ -11117,7 +11133,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			} else c.value = a || "#000000";
 			return c.className = "basicColorPicker", c.tabIndex = 0, c.setAttribute("data-l10n-id", e.#i[t]), c.addEventListener("input", () => {
 				if (s) {
-					let e = pe(c.value);
+					let e = he(c.value);
 					if (!e) return;
 					let [t, a, o, s] = e, l = K.makeHexColor(t, a, o);
 					r === void 0 ? (this.#r.updateParams(n, l), this.#r.updateParams(i, s)) : this.#r.updateParams(r, {
@@ -11142,7 +11158,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			this.#e?.remove(), this.#e = null;
 		}
 		hideDropdown() {}
-	}, $i = class {
+	}, ta = class {
 		static CMYK_G([e, t, n, r]) {
 			return ["G", 1 - Math.min(1, .3 * e + .59 * n + .11 * t + r)];
 		}
@@ -11164,24 +11180,24 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			];
 		}
 		static G_rgb([e]) {
-			return e = Nt(e), [
+			return e = Ft(e), [
 				e,
 				e,
 				e
 			];
 		}
 		static G_HTML([e]) {
-			let t = Mt(e);
+			let t = Pt(e);
 			return `#${t}${t}${t}`;
 		}
 		static RGB_G([e, t, n]) {
 			return ["G", .3 * e + .59 * t + .11 * n];
 		}
 		static RGB_rgb(e) {
-			return e.map(Nt);
+			return e.map(Ft);
 		}
 		static RGB_HTML(e) {
-			return `#${e.map(Mt).join("")}`;
+			return `#${e.map(Pt).join("")}`;
 		}
 		static T_HTML() {
 			return "#00000000";
@@ -11199,9 +11215,9 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		}
 		static CMYK_rgb([e, t, n, r]) {
 			return [
-				Nt(1 - Math.min(1, e + r)),
-				Nt(1 - Math.min(1, n + r)),
-				Nt(1 - Math.min(1, t + r))
+				Ft(1 - Math.min(1, e + r)),
+				Ft(1 - Math.min(1, n + r)),
+				Ft(1 - Math.min(1, t + r))
 			];
 		}
 		static CMYK_HTML(e) {
@@ -11218,7 +11234,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 				Math.min(r, i, a)
 			];
 		}
-	}, ea = class {
+	}, na = class {
 		create(e, t, n = !1) {
 			if (e <= 0 || t <= 0) throw Error("Invalid SVG dimensions");
 			let r = this._createSVG("svg:svg");
@@ -11229,43 +11245,43 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			return this._createSVG(e);
 		}
 		_createSVG(e) {
-			j("Abstract method `_createSVG` called.");
+			M("Abstract method `_createSVG` called.");
 		}
-	}, ta = class extends ea {
+	}, ra = class extends na {
 		_createSVG(e) {
 			return document.createElementNS(B, e);
 		}
-	}, na = 9, ra = /* @__PURE__ */ new WeakSet(), ia = (/* @__PURE__ */ new Date()).getTimezoneOffset() * 60 * 1e3, aa = class {
+	}, ia = 9, aa = /* @__PURE__ */ new WeakSet(), oa = (/* @__PURE__ */ new Date()).getTimezoneOffset() * 60 * 1e3, sa = class {
 		static create(e) {
 			switch (e.data.annotationType) {
-				case W.LINK: return new sa(e);
-				case W.TEXT: return new ca(e);
+				case W.LINK: return new la(e);
+				case W.TEXT: return new ua(e);
 				case W.WIDGET:
 					switch (e.data.fieldType) {
-						case "Tx": return new ua(e);
-						case "Btn": return e.data.radioButton ? new pa(e) : e.data.checkBox ? new fa(e) : new ma(e);
-						case "Ch": return new ha(e);
-						case "Sig": return new da(e);
+						case "Tx": return new fa(e);
+						case "Btn": return e.data.radioButton ? new ha(e) : e.data.checkBox ? new ma(e) : new ga(e);
+						case "Ch": return new _a(e);
+						case "Sig": return new pa(e);
 					}
-					return new la(e);
-				case W.POPUP: return new ga(e);
-				case W.FREETEXT: return new va(e);
-				case W.LINE: return new ya(e);
-				case W.SQUARE: return new ba(e);
-				case W.CIRCLE: return new xa(e);
-				case W.POLYLINE: return new Sa(e);
-				case W.CARET: return new wa(e);
-				case W.INK: return new Ta(e);
-				case W.POLYGON: return new Ca(e);
-				case W.HIGHLIGHT: return new Ea(e);
-				case W.UNDERLINE: return new Da(e);
-				case W.SQUIGGLY: return new Oa(e);
-				case W.STRIKEOUT: return new ka(e);
-				case W.STAMP: return new Aa(e);
-				case W.FILEATTACHMENT: return new ja(e);
+					return new da(e);
+				case W.POPUP: return new va(e);
+				case W.FREETEXT: return new ba(e);
+				case W.LINE: return new xa(e);
+				case W.SQUARE: return new Sa(e);
+				case W.CIRCLE: return new Ca(e);
+				case W.POLYLINE: return new wa(e);
+				case W.CARET: return new Ea(e);
+				case W.INK: return new Da(e);
+				case W.POLYGON: return new Ta(e);
+				case W.HIGHLIGHT: return new Oa(e);
+				case W.UNDERLINE: return new ka(e);
+				case W.SQUIGGLY: return new Aa(e);
+				case W.STRIKEOUT: return new ja(e);
+				case W.STAMP: return new Ma(e);
+				case W.FILEATTACHMENT: return new Na(e);
 				case W.RICHMEDIA:
 				case W.SCREEN:
-				case W.SOUND: return new Ma(e);
+				case W.SOUND: return new Pa(e);
 				default: return new Q(e);
 			}
 		}
@@ -11280,7 +11296,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			return !!(e?.str || t?.str);
 		}
 		static get _svgFactory() {
-			return P(this, "_svgFactory", new ta());
+			return F(this, "_svgFactory", new ra());
 		}
 		get _isEditable() {
 			return this.enableAnnotationEditing && this.data.isEditable;
@@ -11315,14 +11331,14 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		}
 		get commentText() {
 			let { data: e } = this;
-			return this.annotationStorage.getRawValue(`${Zt}${e.id}`)?.popup?.contents || e.contentsObj?.str || "";
+			return this.annotationStorage.getRawValue(`${$t}${e.id}`)?.popup?.contents || e.contentsObj?.str || "";
 		}
 		set commentText(e) {
 			let { data: t } = this, n = {
 				deleted: !e,
 				contents: e || ""
 			};
-			this.annotationStorage.updateEditor(t.id, { popup: n }) || this.annotationStorage.setValue(`${Zt}${t.id}`, {
+			this.annotationStorage.updateEditor(t.id, { popup: n }) || this.annotationStorage.setValue(`${$t}${t.id}`, {
 				id: t.id,
 				annotationType: t.annotationType,
 				page: this.parent.page,
@@ -11351,9 +11367,9 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		}
 		_createContainer(e) {
 			let { data: t, parent: { page: n, viewport: r } } = this, i = document.createElement("section");
-			i.setAttribute("data-annotation-id", t.id), !(this instanceof la) && !(this instanceof sa) && !(this instanceof Ma) && (i.tabIndex = 0);
+			i.setAttribute("data-annotation-id", t.id), !(this instanceof da) && !(this instanceof la) && !(this instanceof Pa) && (i.tabIndex = 0);
 			let { style: a } = i;
-			if (a.zIndex = this.parent.zIndex, this.parent.zIndex += 2, t.alternativeText && (i.title = t.alternativeText), t.noRotate && i.classList.add("norotate"), !t.rect || this instanceof ga) {
+			if (a.zIndex = this.parent.zIndex, this.parent.zIndex += 2, t.alternativeText && (i.title = t.alternativeText), t.noRotate && i.classList.add("norotate"), !t.rect || this instanceof va) {
 				let { rotation: e } = t;
 				return !t.hasOwnCanvas && e !== 0 && this.setRotation(e, i), i;
 			}
@@ -11362,19 +11378,19 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 				a.borderWidth = `${t.borderStyle.width}px`;
 				let e = t.borderStyle.horizontalCornerRadius, n = t.borderStyle.verticalCornerRadius;
 				switch ((e > 0 || n > 0) && (a.borderRadius = `calc(${e}px * var(--total-scale-factor)) / calc(${n}px * var(--total-scale-factor))`), t.borderStyle.style) {
-					case en.SOLID:
+					case nn.SOLID:
 						a.borderStyle = "solid";
 						break;
-					case en.DASHED:
+					case nn.DASHED:
 						a.borderStyle = "dashed";
 						break;
-					case en.BEVELED:
-						A("Unimplemented border style: beveled");
+					case nn.BEVELED:
+						j("Unimplemented border style: beveled");
 						break;
-					case en.INSET:
-						A("Unimplemented border style: inset");
+					case nn.INSET:
+						j("Unimplemented border style: inset");
 						break;
-					case en.UNDERLINE: a.borderBottomStyle = "solid";
+					case nn.UNDERLINE: a.borderBottomStyle = "solid";
 				}
 				let r = t.borderColor || null;
 				r ? (this.#t = !0, a.borderColor = K.makeHexColor(...r)) : a.borderWidth = 0;
@@ -11397,9 +11413,9 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		get _commonActions() {
 			let e = (e, t, n) => {
 				let r = n.detail[e], i = r[0], a = r.slice(1);
-				n.target.style[t] = $i[`${i}_HTML`](a), this.annotationStorage.setValue(this.data.id, { [t]: $i[`${i}_rgb`](a) });
+				n.target.style[t] = ta[`${i}_HTML`](a), this.annotationStorage.setValue(this.data.id, { [t]: ta[`${i}_rgb`](a) });
 			};
-			return P(this, "_commonActions", {
+			return F(this, "_commonActions", {
 				display: (e) => {
 					let { display: t } = e.detail, n = t % 2 == 1;
 					this.container.style.visibility = n ? "hidden" : "visible", this.annotationStorage.setValue(this.data.id, {
@@ -11502,7 +11518,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		}
 		_createPopup(e = null) {
 			let { data: t } = this, n, r;
-			e ? (n = { str: e.text }, r = e.date) : (n = t.contentsObj, r = t.modificationDate), this.#n = new ga({
+			e ? (n = { str: e.text }, r = e.date) : (n = t.contentsObj, r = t.modificationDate), this.#n = new va({
 				data: {
 					color: t.color,
 					titleObj: t.titleObj,
@@ -11527,7 +11543,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			return this.#n;
 		}
 		render() {
-			j("Abstract method `AnnotationElement.render` called");
+			M("Abstract method `AnnotationElement.render` called");
 		}
 		_getElementsByName(e, t = null) {
 			let n = [];
@@ -11536,8 +11552,8 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 				for (let { page: e, id: i, exportValues: a } of r) {
 					if (e === -1 || i === t) continue;
 					let r = typeof a == "string" ? a : null, o = document.querySelector(`[data-element-id="${i}"]`);
-					if (o && !ra.has(o)) {
-						A(`_getElementsByName - element not allowed: ${i}`);
+					if (o && !aa.has(o)) {
+						j(`_getElementsByName - element not allowed: ${i}`);
 						continue;
 					}
 					n.push({
@@ -11550,7 +11566,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			}
 			for (let r of document.getElementsByName(e)) {
 				let { exportValue: e } = r, i = r.getAttribute("data-element-id");
-				i === t || !ra.has(r) || n.push({
+				i === t || !aa.has(r) || n.push({
 					id: i,
 					exportValue: e,
 					domElement: r
@@ -11597,7 +11613,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			let t = this.data.backgroundColor || null;
 			e.style.backgroundColor = t === null ? "transparent" : K.makeHexColor(...t);
 		}
-	}, oa = class extends Q {
+	}, ca = class extends Q {
 		constructor(e) {
 			super(e, {
 				isRenderable: !0,
@@ -11629,7 +11645,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		remove() {
 			this.parent.removeAnnotation(this.data.id), this.container.remove(), this.container = null, this.removePopup();
 		}
-	}, sa = class extends Q {
+	}, la = class extends Q {
 		constructor(e, t = null) {
 			super(e, {
 				isRenderable: !0,
@@ -11685,7 +11701,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		_bindResetFormAction(e, t) {
 			let n = e.onclick;
 			if (n || (e.href = this.linkService.getAnchorUrl("")), this.#e(), !this._fieldObjects) {
-				A("_bindResetFormAction - \"resetForm\" action not supported, ensure that the `fieldObjects` parameter is provided."), n || (e.onclick = () => !1);
+				j("_bindResetFormAction - \"resetForm\" action not supported, ensure that the `fieldObjects` parameter is provided."), n || (e.onclick = () => !1);
 				return;
 			}
 			e.onclick = () => {
@@ -11727,8 +11743,8 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 					}
 					let n = document.querySelector(`[data-element-id="${t}"]`);
 					if (n) {
-						if (!ra.has(n)) {
-							A(`_bindResetFormAction - element not allowed: ${t}`);
+						if (!aa.has(n)) {
+							j(`_bindResetFormAction - element not allowed: ${t}`);
 							continue;
 						}
 						n.dispatchEvent(new Event("resetform"));
@@ -11744,7 +11760,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 				}), !1;
 			};
 		}
-	}, ca = class extends Q {
+	}, ua = class extends Q {
 		constructor(e) {
 			super(e, { isRenderable: !0 });
 		}
@@ -11753,7 +11769,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			let e = document.createElement("img");
 			return e.src = this.imageResourcesPath + "annotation-" + this.data.name.toLowerCase() + ".svg", e.setAttribute("data-l10n-id", "pdfjs-text-annotation-type"), e.setAttribute("data-l10n-args", JSON.stringify({ type: this.data.name })), !this.data.popupRef && this.hasPopupData && (this.hasOwnCommentButton = !0, this._createPopup()), this.container.append(e), this.container;
 		}
-	}, la = class extends Q {
+	}, da = class extends Q {
 		render() {
 			return this.container;
 		}
@@ -11799,7 +11815,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 				"left",
 				"center",
 				"right"
-			], { fontColor: n } = this.data.defaultAppearanceData, r = this.data.defaultAppearanceData.fontSize || na, i = e.style, a, o = (e) => Math.round(10 * e) / 10;
+			], { fontColor: n } = this.data.defaultAppearanceData, r = this.data.defaultAppearanceData.fontSize || ia, i = e.style, a, o = (e) => Math.round(10 * e) / 10;
 			if (this.data.multiLine) {
 				let e = Math.abs(this.data.rect[3] - this.data.rect[1] - 2), t = e / (Math.round(e / (1.35 * r)) || 1);
 				a = Math.min(r, o(t / 1.35));
@@ -11812,7 +11828,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		_setRequired(e, t) {
 			t ? e.setAttribute("required", !0) : e.removeAttribute("required"), e.setAttribute("aria-required", t);
 		}
-	}, ua = class extends la {
+	}, fa = class extends da {
 		constructor(e) {
 			let t = e.renderForms || e.data.hasOwnCanvas || !e.data.hasAppearance && !!e.data.fieldValue;
 			super(e, { isRenderable: t });
@@ -11837,7 +11853,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 					commitKey: 1,
 					focused: !1
 				};
-				this.data.multiLine ? (n = document.createElement("textarea"), n.textContent = o ?? i, this.data.doNotScroll && (n.style.overflowY = "hidden")) : (n = document.createElement("input"), n.type = this.data.password ? "password" : "text", n.setAttribute("value", o ?? i), this.data.doNotScroll && (n.style.overflowX = "hidden")), this.data.hasOwnCanvas && (this.container.classList.add("hasOwnCanvas"), e.has(t) && this.container.classList.add("sandboxModified")), ra.add(n), this.contentElement = n, n.setAttribute("data-element-id", t), n.disabled = this.data.readOnly, n.name = this.data.fieldName, n.tabIndex = 0;
+				this.data.multiLine ? (n = document.createElement("textarea"), n.textContent = o ?? i, this.data.doNotScroll && (n.style.overflowY = "hidden")) : (n = document.createElement("input"), n.type = this.data.password ? "password" : "text", n.setAttribute("value", o ?? i), this.data.doNotScroll && (n.style.overflowX = "hidden")), this.data.hasOwnCanvas && (this.container.classList.add("hasOwnCanvas"), e.has(t) && this.container.classList.add("sandboxModified")), aa.add(n), this.contentElement = n, n.setAttribute("data-element-id", t), n.disabled = this.data.readOnly, n.name = this.data.fieldName, n.tabIndex = 0;
 				let { datetimeFormat: c, datetimeType: l, timeStep: u } = this.data, d = !!l && this.enableScripting;
 				c && (n.title = c), this._setRequired(n, this.data.required), a && (n.maxLength = a), n.addEventListener("input", (r) => {
 					e.setValue(t, { value: r.target.value }), this.setPropertyOnSiblings(n, "value", r.target.value, "value"), s.formattedValue = null;
@@ -11862,7 +11878,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 									n.getMinutes(),
 									n.getSeconds()
 								].map((e) => e.toString().padStart(2, "0")).join(":");
-							} else t.value = new Date(e - ia).toISOString().split(l === "date" ? "T" : ".", 1)[0];
+							} else t.value = new Date(e - oa).toISOString().split(l === "date" ? "T" : ".", 1)[0];
 							else t.value = e;
 						}
 						s.lastCommittedValue = t.value, s.commitKey = 1, this.data.actions?.has("Focus") || (s.focused = !0);
@@ -12006,11 +12022,11 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			} else n = document.createElement("div"), n.textContent = this.data.fieldValue, n.style.verticalAlign = "middle", n.style.display = "table-cell", this.data.hasOwnCanvas && (n.hidden = !0);
 			return this._setTextStyle(n), this._setBackgroundColor(n), this._setDefaultPropertiesFromJS(n), this.container.append(n), this.container;
 		}
-	}, da = class extends la {
+	}, pa = class extends da {
 		constructor(e) {
 			super(e, { isRenderable: !!e.data.hasOwnCanvas });
 		}
-	}, fa = class extends la {
+	}, ma = class extends da {
 		constructor(e) {
 			super(e, { isRenderable: e.renderForms });
 		}
@@ -12018,7 +12034,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			let e = this.annotationStorage, t = this.data, n = t.id, r = e.getValue(n, { value: t.exportValue === t.fieldValue }).value;
 			typeof r == "string" && (r = r !== "Off", e.setValue(n, { value: r })), this.container.classList.add("buttonWidgetAnnotation", "checkBox");
 			let i = document.createElement("input");
-			return ra.add(i), i.setAttribute("data-element-id", n), i.disabled = t.readOnly, this._setRequired(i, this.data.required), i.type = "checkbox", i.name = t.fieldName, r && i.setAttribute("checked", !0), i.setAttribute("exportValue", t.exportValue), i.tabIndex = 0, i.addEventListener("change", (r) => {
+			return aa.add(i), i.setAttribute("data-element-id", n), i.disabled = t.readOnly, this._setRequired(i, this.data.required), i.type = "checkbox", i.name = t.fieldName, r && i.setAttribute("checked", !0), i.setAttribute("exportValue", t.exportValue), i.tabIndex = 0, i.addEventListener("change", (r) => {
 				let { name: i, checked: a } = r.target;
 				for (let r of this._getElementsByName(i, n)) {
 					let n = a && r.exportValue === t.exportValue;
@@ -12043,7 +12059,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 				["mouseup", "Mouse Up"]
 			], (e) => e.target.checked)), this._setDefaultPropertiesFromJS(i), this.container.append(i), this.container;
 		}
-	}, pa = class extends la {
+	}, ha = class extends da {
 		constructor(e) {
 			super(e, { isRenderable: e.renderForms });
 		}
@@ -12052,7 +12068,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			let e = this.annotationStorage, t = this.data, n = t.id, r = e.getValue(n, { value: t.buttonValue !== null && t.fieldValue === t.buttonValue }).value;
 			if (typeof r == "string" && (r = r !== t.buttonValue, e.setValue(n, { value: r })), r) for (let r of this._getElementsByName(t.fieldName, n)) e.setValue(r.id, { value: !1 });
 			let i = document.createElement("input");
-			if (ra.add(i), i.setAttribute("data-element-id", n), i.disabled = t.readOnly, this._setRequired(i, this.data.required), i.type = "radio", i.name = t.fieldName, r && i.setAttribute("checked", !0), i.tabIndex = 0, i.addEventListener("change", (t) => {
+			if (aa.add(i), i.setAttribute("data-element-id", n), i.disabled = t.readOnly, this._setRequired(i, this.data.required), i.type = "radio", i.name = t.fieldName, r && i.setAttribute("checked", !0), i.tabIndex = 0, i.addEventListener("change", (t) => {
 				let { name: r, checked: i } = t.target;
 				for (let t of this._getElementsByName(r, n)) e.setValue(t.id, { value: !1 });
 				e.setValue(n, { value: i });
@@ -12082,7 +12098,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			}
 			return this._setDefaultPropertiesFromJS(i), this.container.append(i), this.container;
 		}
-	}, ma = class extends sa {
+	}, ga = class extends la {
 		constructor(e) {
 			super(e, { ignoreBorder: e.data.hasAppearance });
 		}
@@ -12094,14 +12110,14 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 				this._dispatchEventFromSandbox({}, e);
 			})), e;
 		}
-	}, ha = class extends la {
+	}, _a = class extends da {
 		constructor(e) {
 			super(e, { isRenderable: e.renderForms });
 		}
 		render() {
 			this.container.classList.add("choiceWidgetAnnotation");
 			let e = this.annotationStorage, t = this.data.id, n = e.getValue(t, { value: this.data.fieldValue }), r = document.createElement("select");
-			ra.add(r), r.setAttribute("data-element-id", t), r.disabled = this.data.readOnly, this._setRequired(r, this.data.required), r.name = this.data.fieldName, r.tabIndex = 0;
+			aa.add(r), r.setAttribute("data-element-id", t), r.disabled = this.data.readOnly, this._setRequired(r, this.data.required), r.name = this.data.fieldName, r.tabIndex = 0;
 			let i = this.data.combo && this.data.options.length > 0;
 			this.data.combo || (r.size = this.data.options.length, this.data.multiSelect && (r.multiple = !0)), r.addEventListener("resetform", (e) => {
 				let t = this.data.defaultFieldValue;
@@ -12213,7 +12229,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 				e.setValue(t, { value: s(!0) });
 			}), this.data.combo && this._setTextStyle(r), this._setBackgroundColor(r), this._setDefaultPropertiesFromJS(r), this.container.append(r), this.container;
 		}
-	}, ga = class extends Q {
+	}, va = class extends Q {
 		constructor(e) {
 			let { data: t, elements: n, parent: r } = e, i = !!r._commentManager;
 			if (super(e, { isRenderable: !i && Q._hasPopupData(t) }), this.elements = n, i && Q._hasPopupData(t)) {
@@ -12222,7 +12238,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			} else this.popup = null;
 		}
 		#e() {
-			return new _a({
+			return new ya({
 				container: this.container,
 				color: this.data.color,
 				titleObj: this.data.titleObj,
@@ -12242,9 +12258,9 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			e.classList.add("popupAnnotation"), e.role = "comment";
 			let t = this.popup = this.#e(), n = [];
 			for (let e of this.elements) e.popup = t, e.container.ariaHasPopup = "dialog", n.push(e.data.id), e.addHighlightArea();
-			return this.container.setAttribute("aria-controls", n.map((e) => `${Xt}${e}`).join(",")), this.container;
+			return this.container.setAttribute("aria-controls", n.map((e) => `${Qt}${e}`).join(",")), this.container;
 		}
-	}, _a = class {
+	}, ya = class {
 		#e = null;
 		#t = this.#P.bind(this);
 		#n = this.#R.bind(this);
@@ -12272,7 +12288,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		#w = null;
 		#T = null;
 		constructor({ container: e, color: t, elements: n, titleObj: r, modificationDate: i, contentsObj: a, richText: o, parent: s, rect: c, parentRect: l, open: u, commentManager: d = null }) {
-			this.#o = e, this.#x = r, this.#s = a, this.#b = o, this.#u = s, this.#a = t, this.#y = c, this.#d = l, this.#l = n, this.#e = d, this.#w = n[0], this.#c = kn.toDateObject(i), this.trigger = n.flatMap((e) => e.getElementsToTriggerPopup()), d || (this.#E(), this.#o.hidden = !0, u && this.#I());
+			this.#o = e, this.#x = r, this.#s = a, this.#b = o, this.#u = s, this.#a = t, this.#y = c, this.#d = l, this.#l = n, this.#e = d, this.#w = n[0], this.#c = jn.toDateObject(i), this.trigger = n.flatMap((e) => e.getElementsToTriggerPopup()), d || (this.#E(), this.#o.hidden = !0, u && this.#I());
 		}
 		#E() {
 			if (this.#m) return;
@@ -12398,7 +12414,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 				let e = document.createElement("time");
 				e.className = "popupDate", e.setAttribute("data-l10n-id", "pdfjs-annotation-date-time-string"), e.setAttribute("data-l10n-args", JSON.stringify({ dateObj: this.#c.valueOf() })), e.dateTime = this.#c.toISOString(), t.append(e);
 			}
-			Me({
+			Pe({
 				html: this.#A || this.#s.str,
 				dir: this.#s?.dir,
 				className: "popupContent"
@@ -12451,7 +12467,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			this.#E(), this.#S ||= {
 				contentsObj: this.#s,
 				richText: this.#b
-			}, e && (this.#h = null), t && t.text && (this.#b = this.#N(t.text), this.#c = kn.toDateObject(t.date), this.#s = null), this.#p?.remove(), this.#p = null;
+			}, e && (this.#h = null), t && t.text && (this.#b = this.#N(t.text), this.#c = jn.toDateObject(t.date), this.#s = null), this.#p?.remove(), this.#p = null;
 		}
 		resetEdited() {
 			this.#S && ({contentsObj: this.#s, richText: this.#b} = this.#S, this.#S = null, this.#p?.remove(), this.#p = null, this.#h = null);
@@ -12498,7 +12514,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		get isVisible() {
 			return !this.#e && this.#o.hidden === !1;
 		}
-	}, va = class extends Q {
+	}, ba = class extends Q {
 		constructor(e) {
 			super(e, {
 				isRenderable: !0,
@@ -12517,7 +12533,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			}
 			return !this.data.popupRef && this.hasPopupData && (this.hasOwnCommentButton = !0, this._createPopup()), this._editOnDoubleClick(), this.container;
 		}
-	}, ya = class extends Q {
+	}, xa = class extends Q {
 		#e = null;
 		constructor(e) {
 			super(e, {
@@ -12536,7 +12552,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		addHighlightArea() {
 			this.container.classList.add("highlightArea");
 		}
-	}, ba = class extends Q {
+	}, Sa = class extends Q {
 		#e = null;
 		constructor(e) {
 			super(e, {
@@ -12555,7 +12571,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		addHighlightArea() {
 			this.container.classList.add("highlightArea");
 		}
-	}, xa = class extends Q {
+	}, Ca = class extends Q {
 		#e = null;
 		constructor(e) {
 			super(e, {
@@ -12574,7 +12590,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		addHighlightArea() {
 			this.container.classList.add("highlightArea");
 		}
-	}, Sa = class extends Q {
+	}, wa = class extends Q {
 		#e = null;
 		constructor(e) {
 			super(e, {
@@ -12601,11 +12617,11 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		addHighlightArea() {
 			this.container.classList.add("highlightArea");
 		}
-	}, Ca = class extends Sa {
+	}, Ta = class extends wa {
 		constructor(e) {
 			super(e), this.containerClassName = "polygonAnnotation", this.svgElementName = "svg:polygon";
 		}
-	}, wa = class extends Q {
+	}, Ea = class extends Q {
 		constructor(e) {
 			super(e, {
 				isRenderable: !0,
@@ -12615,7 +12631,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		render() {
 			return this.container.classList.add("caretAnnotation"), !this.data.popupRef && this.hasPopupData && (this.hasOwnCommentButton = !0, this._createPopup()), this.container;
 		}
-	}, Ta = class extends Q {
+	}, Da = class extends Q {
 		#e = null;
 		#t = [];
 		constructor(e) {
@@ -12673,7 +12689,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		addHighlightArea() {
 			this.container.classList.add("highlightArea");
 		}
-	}, Ea = class extends Q {
+	}, Oa = class extends Q {
 		constructor(e) {
 			super(e, {
 				isRenderable: !0,
@@ -12689,7 +12705,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			}
 			return this.container;
 		}
-	}, Da = class extends Q {
+	}, ka = class extends Q {
 		constructor(e) {
 			super(e, {
 				isRenderable: !0,
@@ -12705,7 +12721,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			}
 			return this.container;
 		}
-	}, Oa = class extends Q {
+	}, Aa = class extends Q {
 		constructor(e) {
 			super(e, {
 				isRenderable: !0,
@@ -12721,7 +12737,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			}
 			return this.container;
 		}
-	}, ka = class extends Q {
+	}, ja = class extends Q {
 		constructor(e) {
 			super(e, {
 				isRenderable: !0,
@@ -12737,7 +12753,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			}
 			return this.container;
 		}
-	}, Aa = class extends Q {
+	}, Ma = class extends Q {
 		constructor(e) {
 			super(e, {
 				isRenderable: !0,
@@ -12747,7 +12763,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		render() {
 			return this.container.classList.add("stampAnnotation"), this.container.setAttribute("role", "img"), !this.data.popupRef && this.hasPopupData && (this.hasOwnCommentButton = !0, this._createPopup()), this._editOnDoubleClick(), this.container;
 		}
-	}, ja = class extends Q {
+	}, Na = class extends Q {
 		#e = null;
 		constructor(e) {
 			super(e, { isRenderable: !0 });
@@ -12777,7 +12793,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			let { fileId: e, filename: t, content: n } = this, r = await this.linkService.getAttachmentContent(e) || n;
 			r && this.downloadManager?.openOrDownloadData(r, t);
 		}
-	}, Ma = class extends Q {
+	}, Pa = class extends Q {
 		#e = new AbortController();
 		#t = null;
 		#n = null;
@@ -12831,7 +12847,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		destroy() {
 			this.#e.abort(), this.#n &&= (this.#n.pause(), this.#n.removeAttribute("src"), this.#n.load(), null), this.#i();
 		}
-	}, Na = class e {
+	}, Fa = class e {
 		#e = null;
 		#t = null;
 		#n = null;
@@ -12842,14 +12858,14 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		#s = !1;
 		zIndex = 0;
 		constructor({ div: e, accessibilityManager: t, annotationCanvasMap: n, annotationEditorUIManager: r, page: i, viewport: a, structTreeLayer: o, commentManager: s, linkService: c, annotationStorage: l }) {
-			this.div = e, this.#e = t, this.#t = n, this.#i = o || null, this.#a = c || null, this.#n = l || new Qn(), this.page = i, this.viewport = a, this._annotationEditorUIManager = r, this._commentManager = s || null;
+			this.div = e, this.#e = t, this.#t = n, this.#i = o || null, this.#a = c || null, this.#n = l || new er(), this.page = i, this.viewport = a, this._annotationEditorUIManager = r, this._commentManager = s || null;
 		}
 		hasEditableAnnotations() {
 			return this.#r.size > 0;
 		}
 		async render(e) {
 			let { annotations: t, optionalContentConfig: n } = e, r = this.div;
-			je(r, this.viewport);
+			Ne(r, this.viewport);
 			let i = /* @__PURE__ */ new Map(), a = [], o = {
 				data: null,
 				layer: r,
@@ -12879,9 +12895,9 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 					o.elements = t;
 				} else if (e.rect[2] === e.rect[0] || e.rect[3] === e.rect[1]) continue;
 				o.data = e;
-				let r = aa.create(o);
+				let r = sa.create(o);
 				if (!r.isRenderable) continue;
-				t || (this.#o.push(r), e.popupRef && i.getOrInsertComputed(e.popupRef, gn).push(r));
+				t || (this.#o.push(r), e.popupRef && i.getOrInsertComputed(e.popupRef, vn).push(r));
 				let s = r.render();
 				e.hidden && (s.style.visibility = "hidden"), r.updateOC(n), r._isEditable && (this.#r.set(r.data.id, r), this._annotationEditorUIManager?.renderAnnotationElement(r));
 			}
@@ -12889,10 +12905,10 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			for (let e of a) {
 				let t = o.elements = i.get(e.id);
 				o.data = e;
-				let n = aa.create(o);
+				let n = sa.create(o);
 				if (!n.isRenderable) continue;
 				let r = n.render();
-				n.contentElement.id = `${Xt}${e.id}`, e.hidden && (r.style.visibility = "hidden"), t.at(-1).container.after(r);
+				n.contentElement.id = `${Qt}${e.id}`, e.hidden && (r.style.visibility = "hidden"), t.at(-1).container.after(r);
 			}
 			this.#l();
 		}
@@ -12903,7 +12919,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			if (!this.#s) {
 				this.#s = !0;
 				for (let { contentElement: t, data: { hidden: n, id: r, oc: i } } of this.#o) {
-					let a = t.id = `${Xt}${r}`, o = t.localName === "a" && !n && !i;
+					let a = t.id = `${Qt}${r}`, o = t.localName === "a" && !n && !i;
 					e.push(this.#i?.getAriaAttributes(a, { enableLinkOwnership: o }).then((e) => {
 						if (e) for (let [n, r] of e) t.setAttribute(n, r);
 					}));
@@ -12931,14 +12947,14 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			};
 			for (let r of t) {
 				r.borderStyle ||= e._defaultBorderStyle, n.data = r;
-				let t = aa.create(n);
-				t.isRenderable && (t.render(), t.contentElement.id = `${Xt}${r.id}`, this.#o.push(t));
+				let t = sa.create(n);
+				t.isRenderable && (t.render(), t.contentElement.id = `${Qt}${r.id}`, this.#o.push(t));
 			}
 			await this.#c();
 		}
 		update({ viewport: e, optionalContentConfig: t }) {
 			let n = this.div;
-			this.viewport = e, je(n, { rotation: e.rotation });
+			this.viewport = e, Ne(n, { rotation: e.rotation });
 			for (let e of this.#o) e.updateOC(t);
 			this.#l(), n.hidden = !1;
 		}
@@ -12977,7 +12993,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			return this.#r.get(e);
 		}
 		addFakeAnnotation(e) {
-			let { div: t } = this, { id: n, rotation: r } = e, i = new oa({
+			let { div: t } = this, { id: n, rotation: r } = e, i = new ca({
 				data: {
 					id: n,
 					rect: e.getPDFRect(),
@@ -12990,7 +13006,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 				linkService: this.#a,
 				annotationStorage: this.#n
 			});
-			return i.render(), i.contentElement.id = `${Xt}${n}`, i.createOrUpdatePopup(), this.#o.push(i), i;
+			return i.render(), i.contentElement.id = `${Qt}${n}`, i.createOrUpdatePopup(), this.#o.push(i), i;
 		}
 		removeAnnotation(e) {
 			let t = this.#o.findIndex((t) => t.data.id === e);
@@ -13008,16 +13024,16 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			this.div.classList.toggle("disabled", !e);
 		}
 		static get _defaultBorderStyle() {
-			return P(this, "_defaultBorderStyle", Object.freeze({
+			return F(this, "_defaultBorderStyle", Object.freeze({
 				width: 1,
 				rawWidth: 1,
-				style: en.SOLID,
+				style: nn.SOLID,
 				dashArray: [3],
 				horizontalCornerRadius: 0,
 				verticalCornerRadius: 0
 			}));
 		}
-	}, Pa = /\r\n?|\n/g, Fa = class e extends J {
+	}, Ia = /\r\n?|\n/g, La = class e extends J {
 		#e = "";
 		#t = `${this.id}-editor`;
 		#n = null;
@@ -13028,8 +13044,8 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		static _defaultColor = null;
 		static _defaultFontSize = 10;
 		static get _keyboardManager() {
-			let t = e.prototype, n = (e) => e.isEmpty(), r = Vn.TRANSLATE_SMALL, i = Vn.TRANSLATE_BIG;
-			return P(this, "_keyboardManager", new zn([
+			let t = e.prototype, n = (e) => e.isEmpty(), r = Un.TRANSLATE_SMALL, i = Un.TRANSLATE_BIG;
+			return F(this, "_keyboardManager", new Vn([
 				[
 					[
 						"ctrl+s",
@@ -13144,7 +13160,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			return [[H.FREETEXT_SIZE, this.#r], [H.FREETEXT_COLOR, this.color]];
 		}
 		get toolbarButtons() {
-			return this._colorPicker ||= new Qi(this), [["colorPicker", this._colorPicker]];
+			return this._colorPicker ||= new ea(this), [["colorPicker", this._colorPicker]];
 		}
 		get colorType() {
 			return H.FREETEXT_COLOR;
@@ -13309,13 +13325,13 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			return this.div;
 		}
 		static #c(e) {
-			return (e.nodeType === Node.TEXT_NODE ? e.nodeValue : e.innerText).replaceAll(Pa, "");
+			return (e.nodeType === Node.TEXT_NODE ? e.nodeValue : e.innerText).replaceAll(Ia, "");
 		}
 		editorDivPaste(t) {
 			let n = t.clipboardData || window.clipboardData, { types: r } = n;
 			if (r.length === 1 && r[0] === "text/plain") return;
 			t.preventDefault();
-			let i = e.#d(n.getData("text") || "").replaceAll(Pa, "\n");
+			let i = e.#d(n.getData("text") || "").replaceAll(Ia, "\n");
 			if (!i) return;
 			let a = window.getSelection();
 			if (!a.rangeCount) return;
@@ -13328,7 +13344,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			let { startContainer: s, startOffset: c } = o, l = [], u = [];
 			if (s.nodeType === Node.TEXT_NODE) {
 				let t = s.parentElement;
-				if (u.push(s.nodeValue.slice(c).replaceAll(Pa, "")), t !== this.editorDiv) {
+				if (u.push(s.nodeValue.slice(c).replaceAll(Ia, "")), t !== this.editorDiv) {
 					let n = l;
 					for (let r of this.editorDiv.childNodes) {
 						if (r === t) {
@@ -13338,7 +13354,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 						n.push(e.#c(r));
 					}
 				}
-				l.push(s.nodeValue.slice(0, c).replaceAll(Pa, ""));
+				l.push(s.nodeValue.slice(0, c).replaceAll(Ia, ""));
 			} else if (s === this.editorDiv) {
 				let t = l, n = 0;
 				for (let r of this.editorDiv.childNodes) n++ === c && (t = u), t.push(e.#c(r));
@@ -13376,7 +13392,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		}
 		static async deserialize(t, n, r) {
 			let i = null;
-			if (t instanceof va) {
+			if (t instanceof ba) {
 				let { data: { defaultAppearanceData: { fontSize: e, fontColor: n }, rect: r, rotation: a, id: o, popupRef: s, richText: c, contentsObj: l, creationDate: u, modificationDate: d }, textContent: f, textPosition: p, parent: { page: { pageNumber: m } } } = t;
 				if (!f?.length) return null;
 				i = t = {
@@ -13432,7 +13448,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		resetAnnotationElement(e) {
 			super.resetAnnotationElement(e), e.resetEdited();
 		}
-	}, Ia = class {
+	}, Ra = class {
 		#e = Object.create(null);
 		updateProperty(e, t) {
 			this[e] = t, this.updateSVGProperty(e, t);
@@ -13454,9 +13470,9 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			this.updateProperties(e);
 		}
 		clone() {
-			j("Not implemented");
+			M("Not implemented");
 		}
-	}, La = class e extends J {
+	}, za = class e extends J {
 		#e = null;
 		#t;
 		_clipPathId = null;
@@ -13512,10 +13528,10 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			return e;
 		}
 		static getDefaultDrawingOptions(e) {
-			j("Not implemented");
+			M("Not implemented");
 		}
 		static get typesMap() {
-			j("Not implemented");
+			M("Not implemented");
 		}
 		static get isDrawer() {
 			return !0;
@@ -13848,10 +13864,10 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			let n = super.render();
 			this.constructor._hasDrawClass && n.classList.add("draw");
 			let r = this.#e = document.createElement("div");
-			return n.append(r), r.setAttribute("aria-hidden", "true"), r.className = "internal", this._clipPathId && (r.style.clipPath = this._clipPathId), Ne(this, r, ["pointerover", "pointerleave"]), this.setDims(), this._uiManager.addShouldRescale(this), this.disableEditing(), this._isCopy && this._moveAfterPaste(e, t), n;
+			return n.append(r), r.setAttribute("aria-hidden", "true"), r.className = "internal", this._clipPathId && (r.style.clipPath = this._clipPathId), Fe(this, r, ["pointerover", "pointerleave"]), this.setDims(), this._uiManager.addShouldRescale(this), this.disableEditing(), this._isCopy && this._moveAfterPaste(e, t), n;
 		}
 		static createDrawerInstance(e) {
-			j("Not implemented");
+			M("Not implemented");
 		}
 		static _getDrawingTarget(e, { target: t }) {
 			return t;
@@ -13888,7 +13904,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 				capture: !0,
 				passive: !1,
 				signal: g
-			}), window.addEventListener("contextmenu", ke, { signal: g }), s.addEventListener("pointermove", this._drawMove.bind(this), { signal: g }), s.addEventListener("touchmove", (e) => {
+			}), window.addEventListener("contextmenu", je, { signal: g }), s.addEventListener("pointermove", this._drawMove.bind(this), { signal: g }), s.addEventListener("touchmove", (e) => {
 				q.isSameTimeStamp(e.timeStamp) && R(e);
 			}, { signal: g }), this._addDrawingListeners(s, g), t.toggleDrawing(), n._editorUndoBar?.hide(), e.#n) {
 				t.drawLayer.updateProperties(this._currentDrawId, e.#n.startNew(c, l, p, m, u, i.timeStamp));
@@ -13968,7 +13984,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		}
 		createDrawingOptions(e) {}
 		static deserializeDraw(e, t, n, r, i, a, o) {
-			j("Not implemented");
+			M("Not implemented");
 		}
 		static async deserialize(e, t, n) {
 			let { rawDims: { pageWidth: r, pageHeight: i, pageX: a, pageY: o } } = t.viewport, s = this.deserializeDraw(a, o, r, i, this._INNER_MARGIN, e, n), c = await super.deserialize(e, t, n);
@@ -13993,16 +14009,16 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		static PRECISION = 1e-4;
 		focusOutline = null;
 		toSVGPath() {
-			j("Abstract method `toSVGPath` must be implemented.");
+			M("Abstract method `toSVGPath` must be implemented.");
 		}
 		get box() {
-			j("Abstract getter `box` must be implemented.");
+			M("Abstract getter `box` must be implemented.");
 		}
 		serialize(e, t) {
-			j("Abstract method `serialize` must be implemented.");
+			M("Abstract method `serialize` must be implemented.");
 		}
 		get defaultSVGProperties() {
-			j("Abstract getter `defaultSVGProperties` must be implemented.");
+			M("Abstract getter `defaultSVGProperties` must be implemented.");
 		}
 		get defaultProperties() {
 			return this.defaultSVGProperties;
@@ -14098,7 +14114,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		static createBezierPoints(e, t, n, r, i, a, o = []) {
 			return o.push((e + 5 * n) / 6, (t + 5 * r) / 6, (5 * n + i) / 6, (5 * r + a) / 6, (n + i) / 2, (r + a) / 2), o;
 		}
-	}, Ra = class e {
+	}, Ba = class e {
 		#e;
 		#t = [];
 		#n;
@@ -14190,7 +14206,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			e.push(`L${(a[0] - t) / r} ${(a[1] - n) / i} L${s} ${c} L${l} ${u} L${(o[0] - t) / r} ${(o[1] - n) / i}`);
 		}
 		newFreeDrawOutline(e, t, n, r, i, a) {
-			return new za(e, t, n, r, i, a);
+			return new Va(e, t, n, r, i, a);
 		}
 		getOutlines() {
 			let e = this.#i, t = this.#t, n = this.#a, [r, i, a, o] = this.#e, s = new Float32Array((this.#f?.length ?? 0) + 2);
@@ -14295,7 +14311,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 				(r[1] - a) / s
 			], t), t += 24;
 		}
-	}, za = class extends $ {
+	}, Va = class extends $ {
 		#e;
 		#t = /* @__PURE__ */ new Float32Array(4);
 		#n;
@@ -14348,7 +14364,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			], a = n, o = r, s = n, c = r, l = e ? Math.max : Math.min, u = /* @__PURE__ */ new Float32Array(4);
 			for (let e = 6, d = t.length; e < d; e += 6) {
 				let d = t[e + 4], f = t[e + 5];
-				isNaN(t[e]) ? (K.pointBoundingBox(d, f, i), o > f ? (a = d, o = f) : o === f && (a = l(a, d)), c < f ? (s = d, c = f) : c === f && (s = l(s, d))) : (u.set(Gt, 0), K.bezierBoundingBox(n, r, ...t.slice(e, e + 6), u), K.rectBoundingBox(...u, i), o > u[1] ? (a = u[0], o = u[1]) : o === u[1] && (a = l(a, u[0])), c < u[3] ? (s = u[2], c = u[3]) : c === u[3] && (s = l(s, u[2]))), n = d, r = f;
+				isNaN(t[e]) ? (K.pointBoundingBox(d, f, i), o > f ? (a = d, o = f) : o === f && (a = l(a, d)), c < f ? (s = d, c = f) : c === f && (s = l(s, d))) : (u.set(qt, 0), K.bezierBoundingBox(n, r, ...t.slice(e, e + 6), u), K.rectBoundingBox(...u, i), o > u[1] ? (a = u[0], o = u[1]) : o === u[1] && (a = l(a, u[0])), c < u[3] ? (s = u[2], c = u[3]) : c === u[3] && (s = l(s, u[2]))), n = d, r = f;
 			}
 			let d = this.#t;
 			d[0] = i[0] - this.#n, d[1] = i[1] - this.#n, d[2] = i[2] - i[0] + 2 * this.#n, d[3] = i[3] - i[1] + 2 * this.#n, this.firstPoint = [a, o], this.lastPoint = [s, c];
@@ -14357,7 +14373,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			return this.#t;
 		}
 		newOutliner(e, t, n, r, i, a, o = 0) {
-			return new Ra(e, t, n, r, i, a, o);
+			return new Ba(e, t, n, r, i, a, o);
 		}
 		updateThickness(e) {
 			let t = this.getNewOutline(e);
@@ -14368,14 +14384,14 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			for (let e = 2, t = m.length; e < t; e += 2) h.add(m[e] * u + f, m[e + 1] * d + p);
 			return h.getOutlines();
 		}
-	}, Ba = class {
+	}, Ha = class {
 		#e;
 		#t;
 		#n;
 		#r = [];
 		#i = [];
 		constructor(e, t = 0, n = 0, r = !0) {
-			let i = Gt.slice(), a = 10 ** -4;
+			let i = qt.slice(), a = 10 ** -4;
 			for (let { x: n, y: r, width: o, height: s } of e) {
 				let e = Math.floor((n - t) / a) * a, c = Math.ceil((n + o + t) / a) * a, l = Math.floor((r - t) / a) * a, u = Math.ceil((r + s + t) / a) * a, d = [
 					e,
@@ -14441,7 +14457,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 				}
 				u.push(c, l);
 			}
-			return new Va(r, this.#e, this.#t, this.#n);
+			return new Ua(r, this.#e, this.#t, this.#n);
 		}
 		#o(e) {
 			let t = this.#i, n = 0, r = t.length - 1;
@@ -14504,7 +14520,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			}
 			return i;
 		}
-	}, Va = class extends $ {
+	}, Ua = class extends $ {
 		#e;
 		#t = null;
 		#n;
@@ -14512,17 +14528,17 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			super(), this.#n = e, this.#e = t, this.firstPoint = n, this.lastPoint = r;
 		}
 		static build(e, t) {
-			let n = new Ba(e, .001).getOutlines();
-			return n.#t = e, n.focusOutline = new Ba(e, .0025, .001, t).getOutlines(), n;
+			let n = new Ha(e, .001).getOutlines();
+			return n.#t = e, n.focusOutline = new Ha(e, .0025, .001, t).getOutlines(), n;
 		}
 		get isFree() {
 			return !1;
 		}
 		get defaultSVGProperties() {
-			return Pt(this);
+			return It(this);
 		}
 		getFocusSVGProperties(e) {
-			return Ft(this, e);
+			return Lt(this, e);
 		}
 		updateRotation(e) {
 			return { root: { "data-main-rotation": e } };
@@ -14560,15 +14576,15 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		get box() {
 			return this.#e;
 		}
-	}, Ha = class extends Ra {
+	}, Wa = class extends Ba {
 		newFreeDrawOutline(e, t, n, r, i, a) {
-			return new Wa(e, t, n, r, i, a);
+			return new Ka(e, t, n, r, i, a);
 		}
-	}, Ua = class {
+	}, Ga = class {
 		#e;
 		#t;
 		constructor(e, t, n, r, i, a, o) {
-			this.#e = new Ha(e, t, n, r, i, a, o), this.#t = i;
+			this.#e = new Wa(e, t, n, r, i, a, o), this.#t = i;
 		}
 		add(e, t) {
 			return this.#e.add(e, t) ? { path: { d: this.#e.toSVGPath() } } : null;
@@ -14613,10 +14629,10 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 				path: { d: this.#e.toSVGPath() }
 			};
 		}
-	}, Wa = class e extends za {
+	}, Ka = class e extends Va {
 		static #e = 1.5;
 		newOutliner(e, t, n, r, i, a, o = 0) {
-			return new Ha(e, t, n, r, i, a, o);
+			return new Wa(e, t, n, r, i, a, o);
 		}
 		get isFree() {
 			return !0;
@@ -14625,10 +14641,10 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			this.focusOutline = this.getNewOutline(t / 2 + e.#e, .0025);
 		}
 		get defaultSVGProperties() {
-			return Pt(this);
+			return It(this);
 		}
 		getFocusSVGProperties(e) {
-			return Ft(this, e);
+			return Lt(this, e);
 		}
 		get focusMustRemoveSelfIntersections() {
 			return !0;
@@ -14644,7 +14660,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		getPathResizedSVGProperties() {
 			return { path: { d: this.toSVGPath() } };
 		}
-	}, Ga = class e extends Ia {
+	}, qa = class e extends Ra {
 		constructor(e = null) {
 			super(), super.updateProperties(e);
 		}
@@ -14655,7 +14671,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			let t = new e();
 			return t.updateAll(this), t;
 		}
-	}, Ka = class e extends La {
+	}, Ja = class e extends za {
 		#e = null;
 		#t = 0;
 		#n = null;
@@ -14669,7 +14685,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		static _editorType = V.HIGHLIGHT;
 		static get _keyboardManager() {
 			let t = e.prototype;
-			return P(this, "_keyboardManager", new zn([
+			return F(this, "_keyboardManager", new Vn([
 				[
 					["ArrowLeft"],
 					t._moveCaret,
@@ -14699,7 +14715,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			}), this.#e = e.anchorNode || null, this.#t = e.anchorOffset || 0, this.#n = e.focusNode || null, this.#r = e.focusOffset || 0, this.#i = e.methodOfCreation || (this._drawOutlines?.isFree ? "main_toolbar" : ""), this.#a = e.text || "", this._isDraggable = !1, this.defaultL10nId = "pdfjs-editor-highlight-editor", this.rotate();
 		}
 		static initialize(t, n) {
-			J.initialize(t, n), this._defaultDrawingOptions ||= new Ga({
+			J.initialize(t, n), this._defaultDrawingOptions ||= new qa({
 				fill: n.highlightColors?.values().next().value || "#fff066",
 				"fill-opacity": e._DEFAULT_OPACITY,
 				thickness: e._DEFAULT_THICKNESS
@@ -14710,7 +14726,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			return t.updateProperties(e), t;
 		}
 		static get typesMap() {
-			return P(this, "typesMap", /* @__PURE__ */ new Map([[H.HIGHLIGHT_COLOR, "fill"], [H.HIGHLIGHT_THICKNESS, "thickness"]]));
+			return F(this, "typesMap", /* @__PURE__ */ new Map([[H.HIGHLIGHT_COLOR, "fill"], [H.HIGHLIGHT_THICKNESS, "thickness"]]));
 		}
 		static get isDrawer() {
 			return !1;
@@ -14725,7 +14741,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			let { boxes: n, drawOutlines: r } = t;
 			!n && !r || (this._drawingOptions ||= t.drawingOptions || e.getDefaultDrawingOptions(), n && (t = {
 				...t,
-				drawOutlines: Va.build(n, this._uiManager.direction === "ltr")
+				drawOutlines: Ua.build(n, this._uiManager.direction === "ltr")
 			}), super._addOutlines(t));
 		}
 		get colorType() {
@@ -14800,7 +14816,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			return e.push([H.HIGHLIGHT_FREE, this._drawOutlines.isFree]), e;
 		}
 		get toolbarButtons() {
-			return this._uiManager.highlightColors ? (this._colorPicker = new Zi({ editor: this }), [["colorPicker", this._colorPicker]]) : super.toolbarButtons;
+			return this._uiManager.highlightColors ? (this._colorPicker = new $i({ editor: this }), [["colorPicker", this._colorPicker]]) : super.toolbarButtons;
 		}
 		fixAndSetPosition() {
 			return super.fixAndSetPosition(this._drawRotation);
@@ -14841,7 +14857,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			super.unselect(), this._drawOutlines.isFree || this.#c(!1);
 		}
 		static createDrawerInstance({ x: e, y: t, box: n, parent: r, isLTR: i }) {
-			return new Ua(e, t, n, r.scale, this._defaultDrawingOptions.thickness / 2, i, .001);
+			return new Ga(e, t, n, r.scale, this._defaultDrawingOptions.thickness / 2, i, .001);
 		}
 		static _getDrawingTarget(e, { target: t }) {
 			return t.closest(".textLayer");
@@ -14877,9 +14893,9 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 					width: (s[a + 2] - s[a]) / n,
 					height: (s[a + 1] - s[a + 5]) / r
 				});
-				return Va.build(i, o.direction === "ltr");
+				return Ua.build(i, o.direction === "ltr");
 			}
-			let c = a.thickness || this._defaultDrawingOptions.thickness, l = (a.inkLists || a.outlines.points)[0], u = new Ha(l[0] - e, r - (l[1] - t), [
+			let c = a.thickness || this._defaultDrawingOptions.thickness, l = (a.inkLists || a.outlines.points)[0], u = new Wa(l[0] - e, r - (l[1] - t), [
 				0,
 				0,
 				n,
@@ -14891,7 +14907,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		}
 		static async deserialize(e, t, n) {
 			let r = null;
-			if (e instanceof Ea) {
+			if (e instanceof Oa) {
 				let { data: { quadPoints: t, rect: n, rotation: i, id: a, color: o, opacity: s, popupRef: c, richText: l, contentsObj: u, creationDate: d, modificationDate: f }, parent: { page: { pageNumber: p } } } = e;
 				r = e = {
 					annotationType: V.HIGHLIGHT,
@@ -14910,7 +14926,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 					creationDate: d,
 					modificationDate: f
 				};
-			} else if (e instanceof Ta) {
+			} else if (e instanceof Da) {
 				let { data: { inkLists: t, rect: n, rotation: i, id: a, color: o, borderStyle: { rawWidth: s }, popupRef: c, richText: l, contentsObj: u, creationDate: d, modificationDate: f }, parent: { page: { pageNumber: p } } } = e;
 				r = e = {
 					annotationType: V.HIGHLIGHT,
@@ -14955,7 +14971,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 				popup: this.comment
 			}), null);
 		}
-	}, qa = class e {
+	}, Ya = class e {
 		static #e = 10;
 		static #t = 1e3 / 180;
 		static #n = 100;
@@ -15014,7 +15030,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			}
 			s === 0 ? n.push(r[i], r[i + 1]) : n.push(a / s, o / s);
 		}
-	}, Ja = class {
+	}, Xa = class {
 		#e = /* @__PURE__ */ new Float64Array(6);
 		#t = /* @__PURE__ */ new Float64Array(2);
 		#n;
@@ -15027,7 +15043,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		#l = /* @__PURE__ */ new Float64Array(2);
 		#u = "";
 		#d = 0;
-		#f = new Ya();
+		#f = new Za();
 		#p;
 		#m;
 		constructor(e, t, n, r, i, a, o) {
@@ -15046,7 +15062,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			this.#s = [e, t], this.#r.push({
 				line: r,
 				points: this.#s
-			}), this.#e.set(r, 0), this.#d = 0, this.#c = 1, this.#l.set(this.#t), this.#a = n === void 0 ? null : new qa(e, t, n);
+			}), this.#e.set(r, 0), this.#d = 0, this.#c = 1, this.#l.set(this.#t), this.#a = n === void 0 ? null : new Ya(e, t, n);
 		}
 		updateProperty(e, t) {
 			e === "stroke-width" && (this.#o = t);
@@ -15086,11 +15102,11 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			let e = this.#n;
 			if (this.#s.length < 6 || this.#d === e.length) return;
 			let t = [this.#u];
-			this.#d === 0 && (t.push(`M${It(e, 4)}`), this.#d = 6), Lt(t, e, this.#d), this.#u = t.join(""), this.#d = e.length;
+			this.#d === 0 && (t.push(`M${Rt(e, 4)}`), this.#d = 6), zt(t, e, this.#d), this.#u = t.join(""), this.#d = e.length;
 		}
 		#S() {
 			if (this.#n) {
-				if (this.#a &&= (this.#y(this.#a.end()), null), this.#s.length < 6) this.#u += Rt(this.#n);
+				if (this.#a &&= (this.#y(this.#a.end()), null), this.#s.length < 6) this.#u += Bt(this.#n);
 				else {
 					let [, , e, t, n, r] = this.#e;
 					$.createBezierPoints(e, t, n, r, n, r, this.#n), this.#x();
@@ -15110,18 +15126,18 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			return this.#r.at(-1);
 		}
 		setLastElement(e) {
-			return this.#r ? (this.#r.push(e), this.#u += Rt(e.line), { path: { d: this.#u } }) : this.#f.setLastElement(e);
+			return this.#r ? (this.#r.push(e), this.#u += Bt(e.line), { path: { d: this.#u } }) : this.#f.setLastElement(e);
 		}
 		removeLastElement() {
-			return this.#r ? (this.#n = this.#s = this.#a = null, this.#r.pop(), this.#u = this.#r.map(({ line: e }) => Rt(e)).join(""), { path: { d: this.#u } }) : this.#f.removeLastElement();
+			return this.#r ? (this.#n = this.#s = this.#a = null, this.#r.pop(), this.#u = this.#r.map(({ line: e }) => Bt(e)).join(""), { path: { d: this.#u } }) : this.#f.removeLastElement();
 		}
 		#C() {
 			this.#x();
 			let e = [this.#u];
-			this.#d === 0 && (e.push(`M${It(this.#n, 4)}`), this.#s.length === 4 && e.push(`L${It(this.#n, 10)}`));
+			this.#d === 0 && (e.push(`M${Rt(this.#n, 4)}`), this.#s.length === 4 && e.push(`L${Rt(this.#n, 10)}`));
 			let t = this.#a?.pendingPoints;
 			t?.length || (t = this.#t);
-			for (let n = 0, r = t.length; n < r; n += 2) e.push(`L${It(t, n)}`);
+			for (let n = 0, r = t.length; n < r; n += 2) e.push(`L${Rt(t, n)}`);
 			return e.join("");
 		}
 		getOutlines(e, t, n, r) {
@@ -15141,7 +15157,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 				]
 			};
 		}
-	}, Ya = class extends $ {
+	}, Za = class extends $ {
 		#e;
 		#t = 0;
 		#n;
@@ -15164,7 +15180,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			return this.#r.pop(), { path: { d: this.toSVGPath() } };
 		}
 		toSVGPath() {
-			return this.#r.map(({ line: e }) => Rt(e)).join("");
+			return this.#r.map(({ line: e }) => Bt(e)).join("");
 		}
 		serialize([e, t, n, r], i) {
 			let a = [], o = [], [s, c, l, u] = this.#u(), d, f, p, m, h, g, _, v, y;
@@ -15281,7 +15297,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			];
 		}
 		#d() {
-			let e = this.#e = Kt.slice();
+			let e = this.#e = Jt.slice();
 			for (let { line: t } of this.#r) {
 				if (t.length <= 12) {
 					for (let n = 4, r = t.length; n < r; n += 6) K.pointBoundingBox(t[n], t[n + 1], e);
@@ -15413,7 +15429,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 				bbox: e
 			};
 		}
-	}, Xa = class e extends Ia {
+	}, Qa = class e extends Ra {
 		constructor(e) {
 			super(), this._viewParameters = e, super.updateProperties({
 				fill: "none",
@@ -15432,7 +15448,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			let t = new e(this._viewParameters);
 			return t.updateAll(this), t;
 		}
-	}, Za = class e extends La {
+	}, $a = class e extends za {
 		static _type = "ink";
 		static _editorType = V.INK;
 		static _defaultDrawingOptions = null;
@@ -15443,7 +15459,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			}), this._willKeepAspectRatio = !0, this.defaultL10nId = "pdfjs-editor-ink-editor";
 		}
 		static initialize(e, t) {
-			J.initialize(e, t), this._defaultDrawingOptions = new Xa(t.viewParameters);
+			J.initialize(e, t), this._defaultDrawingOptions = new Qa(t.viewParameters);
 		}
 		static getDefaultDrawingOptions(e) {
 			let t = this._defaultDrawingOptions.clone();
@@ -15453,21 +15469,21 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			return !0;
 		}
 		static get typesMap() {
-			return P(this, "typesMap", /* @__PURE__ */ new Map([
+			return F(this, "typesMap", /* @__PURE__ */ new Map([
 				[H.INK_THICKNESS, "stroke-width"],
 				[H.INK_COLOR, "stroke"],
 				[H.INK_OPACITY, "stroke-opacity"]
 			]));
 		}
 		static createDrawerInstance({ x: e, y: t, box: [, , n, r], rotation: i, timeStamp: a }) {
-			return new Ja(e, t, n, r, i, this._defaultDrawingOptions["stroke-width"], a);
+			return new Xa(e, t, n, r, i, this._defaultDrawingOptions["stroke-width"], a);
 		}
 		static deserializeDraw(e, t, n, r, i, a) {
-			return Ya.deserialize(e, t, n, r, i, a);
+			return Za.deserialize(e, t, n, r, i, a);
 		}
 		static async deserialize(e, t, n) {
 			let r = null;
-			if (e instanceof Ta) {
+			if (e instanceof Da) {
 				let { data: { inkLists: t, rect: n, rotation: i, id: a, color: o, opacity: s, borderStyle: { rawWidth: c }, popupRef: l, richText: u, contentsObj: d, creationDate: f, modificationDate: p }, parent: { page: { pageNumber: m } } } = e;
 				r = e = {
 					annotationType: V.INK,
@@ -15493,7 +15509,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			return i._initialData = r, e.comment && i.setCommentData(e), i;
 		}
 		get toolbarButtons() {
-			return this._colorPicker ||= new Qi(this), [["colorPicker", this._colorPicker]];
+			return this._colorPicker ||= new ea(this), [["colorPicker", this._colorPicker]];
 		}
 		get colorType() {
 			return H.INK_COLOR;
@@ -15569,12 +15585,12 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 				popup: this.comment
 			}), null;
 		}
-	}, Qa = class extends Ya {
+	}, eo = class extends Za {
 		toSVGPath() {
 			let e = super.toSVGPath();
 			return e.endsWith("Z") || (e += "Z"), e;
 		}
-	}, $a = 8, eo = 3, to = class {
+	}, to = 8, no = 3, ro = class {
 		static #e = {
 			maxDim: 512,
 			sigmaSFactor: .02,
@@ -15844,7 +15860,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 				}
 			}
 			if (d.length === 0) return null;
-			let g = o ? new Qa() : new Ya();
+			let g = o ? new eo() : new Za();
 			return g.build(d, t, n, 1, r, o ? 0 : u, i), {
 				outline: g,
 				newCurves: h,
@@ -15865,7 +15881,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			}
 			let c;
 			c = a >= -128 && o <= 127 ? Int8Array : a >= -32768 && o <= 32767 ? Int16Array : Int32Array;
-			let l = e.length, u = $a + eo * l, d = new Uint32Array(u), f = 0;
+			let l = e.length, u = to + no * l, d = new Uint32Array(u), f = 0;
 			d[f++] = u * Uint32Array.BYTES_PER_ELEMENT + (s - 2 * l) * c.BYTES_PER_ELEMENT, d[f++] = 0, d[f++] = r, d[f++] = i, d[f++] = +!t, d[f++] = Math.max(0, Math.floor(n ?? 0)), d[f++] = l, d[f++] = c.BYTES_PER_ELEMENT;
 			for (let t of e) d[f++] = t.length - 2, d[f++] = t[0], d[f++] = t[1];
 			let p = new CompressionStream("deflate-raw"), m = p.writable.getWriter();
@@ -15888,7 +15904,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 				for await (let e of n) a ||= new Uint8Array(new Uint32Array(e.buffer, 0, 4)[0]), a.set(e, o), o += e.length;
 				let s = new Uint32Array(a.buffer, 0, a.length >> 2), c = s[1];
 				if (c !== 0) throw Error(`Invalid version: ${c}`);
-				let l = s[2], u = s[3], d = s[4] === 0, f = s[5], p = s[6], m = s[7], h = [], g = ($a + eo * p) * Uint32Array.BYTES_PER_ELEMENT, _;
+				let l = s[2], u = s[3], d = s[4] === 0, f = s[5], p = s[6], m = s[7], h = [], g = (to + no * p) * Uint32Array.BYTES_PER_ELEMENT, _;
 				switch (m) {
 					case Int8Array.BYTES_PER_ELEMENT:
 						_ = new Int8Array(a.buffer, g);
@@ -15900,9 +15916,9 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 				}
 				o = 0;
 				for (let e = 0; e < p; e++) {
-					let t = s[eo * e + $a], n = new Float32Array(t + 2);
+					let t = s[no * e + to], n = new Float32Array(t + 2);
 					h.push(n);
-					for (let t = 0; t < 2; t++) n[t] = s[eo * e + $a + t + 1];
+					for (let t = 0; t < 2; t++) n[t] = s[no * e + to + t + 1];
 					for (let e = 0; e < t; e++) n[e + 2] = n[e] + _[o++];
 				}
 				return {
@@ -15913,10 +15929,10 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 					height: u
 				};
 			} catch (e) {
-				return A(`decompressSignature: ${e}`), null;
+				return j(`decompressSignature: ${e}`), null;
 			}
 		}
-	}, no = class e extends Ia {
+	}, io = class e extends Ra {
 		constructor() {
 			super(), super.updateProperties({
 				fill: J._defaultLineColor,
@@ -15927,7 +15943,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			let t = new e();
 			return t.updateAll(this), t;
 		}
-	}, ro = class e extends Xa {
+	}, ao = class e extends Qa {
 		constructor(e) {
 			super(e), super.updateProperties({
 				stroke: J._defaultLineColor,
@@ -15938,7 +15954,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			let t = new e(this._viewParameters);
 			return t.updateAll(this), t;
 		}
-	}, io = class e extends La {
+	}, oo = class e extends za {
 		#e = !1;
 		#t = null;
 		#n = null;
@@ -15955,7 +15971,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			}), this._willKeepAspectRatio = !0, this.#n = e.signatureData || null, this.#t = null, this.defaultL10nId = "pdfjs-editor-signature-editor1";
 		}
 		static initialize(e, t) {
-			J.initialize(e, t), this._defaultDrawingOptions = new no(), this._defaultDrawnSignatureOptions = new ro(t.viewParameters);
+			J.initialize(e, t), this._defaultDrawingOptions = new io(), this._defaultDrawnSignatureOptions = new ao(t.viewParameters);
 		}
 		static getDefaultDrawingOptions(e) {
 			let t = this._defaultDrawingOptions.clone();
@@ -15965,7 +15981,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			return !1;
 		}
 		static get typesMap() {
-			return P(this, "typesMap", /* @__PURE__ */ new Map());
+			return F(this, "typesMap", /* @__PURE__ */ new Map());
 		}
 		static get isDrawer() {
 			return !1;
@@ -15996,7 +16012,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			if (this.div) return this.div;
 			let t, n, { _isCopy: r } = this;
 			if (r && (this._isCopy = !1, t = this.x, n = this.y), super.render(), this._drawId === null) if (this.#n) {
-				let { lines: t, mustSmooth: n, areContours: r, description: i, uuid: a, heightInPage: o } = this.#n, { rawDims: { pageWidth: s, pageHeight: c }, rotation: l } = this.parent.viewport, u = to.processDrawnLines({
+				let { lines: t, mustSmooth: n, areContours: r, description: i, uuid: a, heightInPage: o } = this.#n, { rawDims: { pageWidth: s, pageHeight: c }, rotation: l } = this.parent.viewport, u = ro.processDrawnLines({
 					lines: t,
 					pageWidth: s,
 					pageHeight: c,
@@ -16028,7 +16044,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			let { newCurves: e, areContours: t, thickness: n, width: r, height: i } = this.#n, a = Math.max(r, i);
 			return {
 				areContours: t,
-				outline: to.processDrawnLines({
+				outline: ro.processDrawnLines({
 					lines: {
 						curves: e.map((e) => ({ points: e })),
 						thickness: n,
@@ -16049,7 +16065,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		}
 		addSignature(t, n, r, i) {
 			let { x: a, y: o } = this, { outline: s } = this.#n = t;
-			this.#e = s instanceof Qa, this.description = r;
+			this.#e = s instanceof eo, this.description = r;
 			let c;
 			this.#e ? c = e.getDefaultDrawingOptions() : (c = e._defaultDrawnSignatureOptions.clone(), c.updateProperties({ "stroke-width": s.thickness })), this._addOutlines({
 				drawOutlines: s,
@@ -16066,15 +16082,15 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		}
 		getFromImage(t) {
 			let { rawDims: { pageWidth: n, pageHeight: r }, rotation: i } = this.parent.viewport;
-			return to.process(t, n, r, i, e._INNER_MARGIN);
+			return ro.process(t, n, r, i, e._INNER_MARGIN);
 		}
 		getFromText(t, n) {
 			let { rawDims: { pageWidth: r, pageHeight: i }, rotation: a } = this.parent.viewport;
-			return to.extractContoursFromText(t, n, r, i, a, e._INNER_MARGIN);
+			return ro.extractContoursFromText(t, n, r, i, a, e._INNER_MARGIN);
 		}
 		getDrawnSignature(t) {
 			let { rawDims: { pageWidth: n, pageHeight: r }, rotation: i } = this.parent.viewport;
-			return to.processDrawnLines({
+			return ro.processDrawnLines({
 				lines: t,
 				pageWidth: n,
 				pageHeight: r,
@@ -16108,13 +16124,13 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			}), i;
 		}
 		static deserializeDraw(e, t, n, r, i, a) {
-			return a.areContours ? Qa.deserialize(e, t, n, r, i, a) : Ya.deserialize(e, t, n, r, i, a);
+			return a.areContours ? eo.deserialize(e, t, n, r, i, a) : Za.deserialize(e, t, n, r, i, a);
 		}
 		static async deserialize(e, t, n) {
 			let r = await super.deserialize(e, t, n);
 			return r.#e = e.areContours, r.description = e.accessibilityData?.alt || "", r.#r = e.uuid, r;
 		}
-	}, ao = class extends J {
+	}, so = class extends J {
 		#e = null;
 		#t = null;
 		#n = null;
@@ -16138,7 +16154,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			J.initialize(e, t);
 		}
 		static isHandlingMimeForPasting(e) {
-			return An.has(e);
+			return Mn.has(e);
 		}
 		static paste(e, t) {
 			t.pasteEditor({ mode: V.STAMP }, { bitmapFile: e.getAsFile() });
@@ -16229,7 +16245,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 				return;
 			}
 			let e = document.createElement("input");
-			e.type = "file", e.accept = An.keys().join(",");
+			e.type = "file", e.accept = Mn.keys().join(",");
 			let t = this._uiManager._signal;
 			this.#n = new Promise((n) => {
 				e.addEventListener("change", async () => {
@@ -16300,7 +16316,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		}
 		copyCanvas(e, t, n = !1) {
 			e ||= 224;
-			let { width: r, height: i } = this.#e, a = new Sn(), o = this.#e, s = r, c = i, l = null;
+			let { width: r, height: i } = this.#e, a = new wn(), o = this.#e, s = r, c = i, l = null;
 			if (t) {
 				if (r > t || i > t) {
 					let e = Math.min(t / r, t / i);
@@ -16312,7 +16328,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 				let u = l.getContext("2d");
 				u.filter = this._uiManager.hcmFilter;
 				let d = "white", f = "#cfcfd8";
-				this._uiManager.hcmFilter === "none" ? jn.isDarkMode && (d = "#8f8f9d", f = "#42414d") : f = "black";
+				this._uiManager.hcmFilter === "none" ? Nn.isDarkMode && (d = "#8f8f9d", f = "#42414d") : f = "black";
 				let p = 15 * a.sx, m = 15 * a.sy, h = new OffscreenCanvas(p * 2, m * 2), g = h.getContext("2d");
 				g.fillStyle = d, g.fillRect(0, 0, p * 2, m * 2), g.fillStyle = f, g.fillRect(0, 0, p, m), g.fillRect(p, m, p, m), u.fillStyle = u.createPattern(h, "repeat"), u.fillRect(0, 0, e, n), u.drawImage(o, 0, 0, o.width, o.height, 0, 0, e, n);
 			}
@@ -16349,7 +16365,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			return o;
 		}
 		#g() {
-			let [e, t] = this.parentDimensions, { width: n, height: r } = this, i = new Sn(), a = Math.ceil(n * e * i.sx), o = Math.ceil(r * t * i.sy), s = this.#o;
+			let [e, t] = this.parentDimensions, { width: n, height: r } = this, i = new wn(), a = Math.ceil(n * e * i.sx), o = Math.ceil(r * t * i.sy), s = this.#o;
 			if (!s || s.width === a && s.height === o) return;
 			s.width = a, s.height = o;
 			let c = this.#l ? this.#e : this.#h(a, o), l = s.getContext("2d");
@@ -16365,17 +16381,17 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 				return {width: e.width, height: e.height} = this.#e, e.getContext("2d").drawImage(this.#e, 0, 0), e.toDataURL();
 			}
 			if (this.#l) {
-				let [e, t] = this.pageDimensions, n = Math.round(this.width * e * bn.PDF_TO_CSS_UNITS), r = Math.round(this.height * t * bn.PDF_TO_CSS_UNITS), i = new OffscreenCanvas(n, r);
+				let [e, t] = this.pageDimensions, n = Math.round(this.width * e * Sn.PDF_TO_CSS_UNITS), r = Math.round(this.height * t * Sn.PDF_TO_CSS_UNITS), i = new OffscreenCanvas(n, r);
 				return i.getContext("2d").drawImage(this.#e, 0, 0, this.#e.width, this.#e.height, 0, 0, n, r), i.transferToImageBitmap();
 			}
 			return structuredClone(this.#e);
 		}
 		static async deserialize(e, t, n) {
 			let r = null, i = !1;
-			if (e instanceof Aa) {
+			if (e instanceof Ma) {
 				let { data: { rect: a, rotation: o, id: s, structParent: c, popupRef: l, richText: u, contentsObj: d, creationDate: f, modificationDate: p }, container: m, parent: { page: { pageNumber: h } }, canvas: g } = e, _, v;
 				g ? (delete e.canvas, {id: _, bitmap: v} = n.imageManager.getFromCanvas(m.id, g), g.remove()) : (i = !0, e._hasNoCanvas = !0);
-				let y = (await t._structTree.getAriaAttributes(`${Xt}${s}`))?.get("aria-label") || "";
+				let y = (await t._structTree.getAriaAttributes(`${Qt}${s}`))?.get("aria-label") || "";
 				r = e = {
 					annotationType: V.STAMP,
 					bitmapId: _,
@@ -16456,7 +16472,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 				popup: this.comment
 			}), null);
 		}
-	}, oo = class e {
+	}, co = class e {
 		#e;
 		#t = !1;
 		#n = null;
@@ -16475,11 +16491,11 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		#h;
 		static _initialized = !1;
 		static #g = new Map([
-			Fa,
-			Za,
-			ao,
-			Ka,
-			io
+			La,
+			$a,
+			so,
+			Ja,
+			oo
 		].map((e) => [e._editorType, e]));
 		constructor({ uiManager: t, pageIndex: n, div: r, structTreeLayer: i, accessibilityManager: a, annotationLayer: o, drawLayer: s, textLayer: c, viewport: l, l10n: u }) {
 			let d = [...e.#g.values()];
@@ -16574,7 +16590,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 					i.toggle("getElements", !0);
 					let a = document.elementsFromPoint(t, n);
 					if (i.toggle("getElements", !1), !this.div.contains(a[0])) return;
-					let o, s = RegExp(`^${Zt}[0-9]+$`);
+					let o, s = RegExp(`^${$t}[0-9]+$`);
 					for (let e of a) if (s.test(e.id)) {
 						o = e.id;
 						break;
@@ -16642,7 +16658,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			if (t === this.#d.div || (t.getAttribute("role") === "img" || t.classList.contains("endOfContent") || t.classList.contains("textLayerImages") || t.classList.contains("textLayerImagePlaceholder")) && this.#d.div.contains(t)) {
 				let { isMac: t } = G.platform;
 				if (e.button !== 0 || e.ctrlKey && t) return;
-				this.#h.showAllEditors("highlight", !0, !0), Ka.startDrawing(this, this.#h, this.#h.direction === "ltr", e), e.preventDefault();
+				this.#h.showAllEditors("highlight", !0, !0), Ja.startDrawing(this, this.#h, this.#h.direction === "ltr", e), e.preventDefault();
 			}
 		}
 		enableClick() {
@@ -16841,14 +16857,14 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			for (let e of this.#a.values()) e.isEmpty() && e.remove();
 		}
 		async render({ viewport: e }) {
-			this.viewport = e, je(this.div, e);
+			this.viewport = e, Ne(this.div, e);
 			for (let e of this.#h.getEditors(this.pageIndex)) this.add(e), e.rebuild();
 			await this.#h.findClonesForPage(this), this.div.hidden = this.isEmpty, this.updateMode();
 		}
 		update({ viewport: e }) {
 			this.#h.commitOrRemove(), this.#S();
 			let t = this.viewport.rotation, n = e.rotation;
-			if (this.viewport = e, je(this.div, { rotation: n }), t !== n) for (let e of this.#a.values()) e.rotate(n);
+			if (this.viewport = e, Ne(this.div, { rotation: n }), t !== n) for (let e of this.#a.values()) e.rotate(n);
 		}
 		get pageDimensions() {
 			let { pageWidth: e, pageHeight: t } = this.viewport.rawDims;
@@ -16857,7 +16873,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		get scale() {
 			return this.#h.viewParameters.realScale;
 		}
-	}, so = class e {
+	}, lo = class e {
 		#e = null;
 		#t = /* @__PURE__ */ new Map();
 		#n = null;
@@ -16914,7 +16930,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			return !!e && !e.isCollapsed;
 		}
 		static #g() {
-			return this.#f.keys().filter((e) => e.isConnected).toArray().sort(zt);
+			return this.#f.keys().filter((e) => e.isConnected).toArray().sort(Vt);
 		}
 		static #_() {
 			let t = document.getSelection();
@@ -16927,10 +16943,10 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			for (let e = 0, n = t.rangeCount; e < n; e++) {
 				let n = t.getRangeAt(e);
 				if (n.collapsed) continue;
-				let { startContainer: a, startOffset: o, endContainer: s, endOffset: c } = n, l = Bt(a), u = Bt(s), d = l === null, f = u === null;
+				let { startContainer: a, startOffset: o, endContainer: s, endOffset: c } = n, l = Ht(a), u = Ht(s), d = l === null, f = u === null;
 				if (this.#d && d !== f) return;
 				if (t.rangeCount === 1) {
-					let { anchorNode: e, anchorOffset: n, focusNode: r, focusOffset: i } = t, d = Bt(e), f = Bt(r), p = Vt(e, n, r, i);
+					let { anchorNode: e, anchorOffset: n, focusNode: r, focusOffset: i } = t, d = Ht(e), f = Ht(r), p = Ut(e, n, r, i);
 					d && f && p !== null && (p ? (a = e, o = n, l = d, s = r, c = i, u = f) : (a = r, o = i, l = f, s = e, c = n, u = d));
 				}
 				let p = r.filter((e) => n.intersectsNode(e));
@@ -16942,13 +16958,13 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 						if (!e) continue;
 						s = e, c = e.nodeType === Node.TEXT_NODE ? e.textContent.length : e.childNodes.length;
 					} else if (s.classList.contains("textLayer") && s.childNodes.length === c) {
-						let e = Ht(s, c, u);
+						let e = Wt(s, c, u);
 						if (!e) continue;
 						s = e.container, c = e.offset;
 					}
 				}
 				if (a.nodeType === Node.ELEMENT_NODE) {
-					let e = Ht(a, o, l);
+					let e = Wt(a, o, l);
 					if (!e) continue;
 					a = e.container, o = e.offset;
 				}
@@ -17006,7 +17022,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			}
 		}
 		static get _svgFactory() {
-			return P(this, "_svgFactory", new ta());
+			return F(this, "_svgFactory", new ra());
 		}
 		static #v(e, [t, n, r, i]) {
 			let { style: a } = e;
@@ -17091,7 +17107,7 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			for (let e of this.#t.values()) e.remove();
 			this.#t.clear(), this.#o.clear(), this.#a?.disconnect(), this.#a = null, this.#n &&= (e.#p.get(this.#n)?.drawLayer === this && (e.#m(this.#n), e.#p.delete(this.#n), e.#f.delete(this.#n), e.#f.size === 0 && (e.#l?.abort(), e.#l = null, e.#d = !1)), null);
 		}
-	}, co = class e {
+	}, uo = class e {
 		#e = [];
 		#t = /* @__PURE__ */ new Map();
 		#n = null;
@@ -17136,10 +17152,10 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			return u.className = "textLayerImagePlaceholder", u.width = 0, u.height = 0, Object.assign(u.style, {
 				opacity: 0,
 				position: "absolute",
-				left: Ut(e),
-				top: Ut(t),
-				width: Ut(o / this.#i),
-				height: Ut(s / this.#a),
+				left: Gt(e),
+				top: Gt(t),
+				width: Gt(o / this.#i),
+				height: Gt(s / this.#a),
 				transformOrigin: "0% 0%",
 				transform: `matrix(${c.join(",")})`
 			}), this.#t.set(u, {
@@ -17150,111 +17166,121 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 				y1: t
 			}), u;
 		}
-	}, globalThis._pdfjsTestingUtils = { HighlightOutliner: Ba }, globalThis.pdfjsLib = {
-		AbortException: pn,
-		AnnotationEditorLayer: oo,
+	}, globalThis._pdfjsTestingUtils = { HighlightOutliner: Ha }, globalThis.pdfjsLib = {
+		AbortException: hn,
+		AnnotationEditorLayer: co,
 		AnnotationEditorParamsType: H,
 		AnnotationEditorType: V,
-		AnnotationEditorUIManager: Vn,
-		AnnotationLayer: Na,
-		AnnotationMode: Yt,
+		AnnotationEditorUIManager: Un,
+		AnnotationLayer: Fa,
+		AnnotationMode: Zt,
 		AnnotationType: W,
-		applyOpacity: ge,
-		build: Xi,
-		ColorPicker: Zi,
-		createValidAbsoluteUrl: N,
-		CSSConstants: Mn,
-		DOMSVGFactory: ta,
-		DrawLayer: so,
+		applyOpacity: ve,
+		build: Qi,
+		ColorPicker: $i,
+		createValidAbsoluteUrl: se,
+		CSSConstants: Pn,
+		DOMSVGFactory: ra,
+		DrawLayer: lo,
 		FeatureTest: G,
-		fetchData: Ce,
-		findContrastColor: xe,
-		getDocument: jt,
-		getFilenameFromUrl: Ee,
-		getPdfFilenameFromUrl: De,
-		getRGB: me,
-		getRGBA: pe,
-		getUuid: de,
-		GlobalWorkerOptions: mi,
-		ImageKind: $t,
-		InvalidPDFException: un,
-		isDataScheme: we,
-		isPdfFile: Te,
-		isValidExplicitDest: nr,
-		makeArr: gn,
-		makeMap: _n,
-		makeObj: vn,
-		makeSet: yn,
+		fetchData: Te,
+		findContrastColor: Ce,
+		getDocument: Nt,
+		getFilenameFromUrl: Oe,
+		getPdfFilenameFromUrl: ke,
+		getRGB: ge,
+		getRGBA: he,
+		getUuid: pe,
+		GlobalWorkerOptions: gi,
+		ImageKind: tn,
+		InvalidPDFException: fn,
+		isDataScheme: Ee,
+		isPdfFile: De,
+		isValidExplicitDest: ir,
+		makeArr: vn,
+		makeMap: yn,
+		makeObj: bn,
+		makeSet: xn,
 		MathClamp: I,
-		noContextMenu: ke,
-		normalizeUnicode: ue,
-		OPS: nn,
-		OutputScale: Sn,
-		PasswordException: cn,
-		PasswordResponses: an,
-		PDFDataRangeTransport: Hi,
-		PDFDateString: kn,
-		PDFWorker: Gi,
-		PermissionFlag: Qt,
-		PixelsPerInch: bn,
-		RenderingCancelledException: xn,
-		renderRichText: Me,
-		ResponseException: dn,
-		setLayerDimensions: je,
-		shadow: P,
-		SignatureExtractor: to,
+		noContextMenu: je,
+		normalizeUnicode: fe,
+		OPS: an,
+		OutputScale: wn,
+		PasswordException: un,
+		PasswordResponses: sn,
+		PDFDataRangeTransport: Wi,
+		PDFDateString: jn,
+		PDFWorker: qi,
+		PermissionFlag: en,
+		PixelsPerInch: Sn,
+		RenderingCancelledException: Cn,
+		renderRichText: Pe,
+		ResponseException: pn,
+		setLayerDimensions: Ne,
+		shadow: F,
+		SignatureExtractor: ro,
 		stopEvent: R,
-		SupportedImageMimeTypes: An,
-		TextLayer: zi,
-		TextLayerImages: co,
-		TouchManager: Gn,
-		updateUrlHash: oe,
+		SupportedImageMimeTypes: Mn,
+		TextLayer: Vi,
+		TextLayerImages: uo,
+		TouchManager: qn,
+		updateUrlHash: ce,
 		Util: K,
-		VerbosityLevel: tn,
-		version: Yi,
-		XfaLayer: On
+		VerbosityLevel: rn,
+		version: Zi,
+		XfaLayer: An
 	};
-})), uo = { class: "invoice-design-page rounded-lg border border-border bg-surface p-6" }, fo = { class: "text-xl font-semibold text-heading" }, po = { class: "mt-2 text-sm text-muted" }, mo = ["aria-busy"], ho = {
+})), po = { class: "invoice-design-page rounded-lg border border-border bg-surface p-6" }, mo = { class: "text-xl font-semibold text-heading" }, ho = { class: "mt-2 text-sm text-muted" }, go = ["aria-busy"], _o = {
 	key: 0,
 	role: "alert",
 	class: "text-sm text-danger"
-}, go = {
+}, vo = {
 	key: 2,
 	role: "status",
 	class: "text-sm text-heading"
-}, _o = {
+}, yo = {
 	key: 3,
 	role: "status",
 	class: "text-sm text-heading"
-}, vo = { class: "invoice-design-grid" }, yo = { class: "template-thumbnail block overflow-hidden bg-surface-muted" }, bo = ["src"], xo = ["srcdoc", "title"], So = {
+}, bo = { class: "invoice-design-grid" }, xo = { class: "template-thumbnail block overflow-hidden bg-surface-muted" }, So = ["src"], Co = ["srcdoc", "title"], wo = {
 	key: 2,
 	class: "grid h-full place-items-center"
-}, Co = { class: "template-card-footer" }, wo = [
+}, To = { class: "template-card-footer" }, Eo = [
 	"disabled",
 	"aria-pressed",
 	"title",
 	"onClick"
-], To = { class: "template-card-actions" }, Eo = [
+], Do = { class: "template-card-actions" }, Oo = [
 	"disabled",
 	"aria-label",
 	"title",
 	"onClick"
-], Do = { class: "flex flex-wrap items-center gap-2" }, Oo = ["aria-busy"], ko = { class: "flex min-h-6 flex-wrap items-center justify-between gap-2" }, Ao = { class: "text-sm font-medium text-heading" }, jo = {
+], ko = { class: "flex flex-wrap items-center gap-2" }, Ao = ["aria-busy"], jo = { class: "flex min-h-6 flex-wrap items-center justify-between gap-2" }, Mo = { class: "text-sm font-medium text-heading" }, No = {
 	key: 0,
 	role: "status",
 	class: "text-sm text-muted"
-}, Mo = {
+}, Po = {
 	key: 0,
 	role: "alert",
 	class: "text-sm text-danger"
-}, No = { class: "invoice-design-preview space-y-3 overflow-auto rounded-lg border border-border bg-surface-muted p-3" }, Po = ["src", "alt"], Fo = {
+}, Fo = { class: "invoice-design-preview space-y-3 overflow-auto rounded-lg border border-border bg-surface-muted p-3" }, Io = ["src", "alt"], Lo = {
 	key: 0,
 	role: "alert",
 	class: "text-sm text-danger"
-}, Io = ["disabled"], Lo = { class: "space-y-1" }, Ro = { class: "block text-sm font-medium text-heading" }, zo = { class: "space-y-1" }, Bo = { class: "block text-sm font-medium text-heading" }, Vo = ["value"], Ho = { class: "header-colors" }, Uo = ["onUpdate:modelValue"], Wo = { class: "header-color-name" }, Go = {
+}, Ro = ["disabled"], zo = { class: "space-y-1" }, Bo = { class: "block text-sm font-medium text-heading" }, Vo = { class: "space-y-1" }, Ho = { class: "block text-sm font-medium text-heading" }, Uo = ["value"], Wo = { class: "header-colors" }, Go = ["onUpdate:modelValue"], Ko = { class: "header-color-name" }, qo = {
 	class: "header-color-value",
 	"aria-hidden": "true"
-}, Ko = { class: "space-y-1" }, qo = { class: "block text-sm font-medium text-heading" }, Jo = { class: "space-y-1" }, Yo = { class: "block text-sm font-medium text-heading" }, Xo = ["value"], Zo = { class: "flex shrink-0 justify-end gap-2 border-t border-line-light px-5 py-3 md:px-6" }, Qo = { class: "p-5 text-sm text-body" }, $o = { class: "flex justify-end gap-2 p-4" }, es = /*#__PURE__*/ ((e, t) => {
+}, Jo = { class: "space-y-2 text-sm text-body" }, Yo = { class: "flex items-start gap-2" }, Xo = {
+	key: 0,
+	class: "text-muted"
+}, Zo = {
+	key: 1,
+	class: "flex items-center gap-2 text-muted"
+}, Qo = { class: "flex items-start gap-2" }, $o = {
+	key: 2,
+	role: "status",
+	class: "text-status-yellow"
+}, es = { class: "space-y-1" }, ts = { class: "block text-sm font-medium text-heading" }, ns = { class: "space-y-1" }, rs = { class: "block text-sm font-medium text-heading" }, is = ["value"], as = { class: "flex shrink-0 justify-end gap-2 border-t border-line-light px-5 py-3 md:px-6" }, os = { class: "p-5 text-sm text-body" }, ss = { class: "flex justify-end gap-2 p-4" }, cs = /*#__PURE__*/ ((e, t) => {
 	let n = e.__vccOpts || e;
 	for (let [e, r] of t) n[e] = r;
 	return n;
@@ -17265,117 +17291,123 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 		translate: { type: Function }
 	},
 	setup(c) {
-		let l = c, w = (e, t) => l.translate(e, t), T = m(null), E = [
+		let l = c, E = (e, t) => l.translate(e, t), D = h(null), O = [
 			"preset",
 			"logo",
 			"invoice",
 			"company"
-		], D = {
+		], k = {
 			copy: "DocumentDuplicateIcon",
 			edit: "PencilIcon",
 			delete: "TrashIcon"
-		}, O = [
+		}, ee = [
 			"copy",
 			"edit",
 			"delete"
-		], ee = ["copy"], te = [
+		], te = ["copy"], ne = [
 			"left",
 			"center",
 			"right"
-		], re = ["header_background", "header_text"], k = m(null);
-		function ie(e = "invoice1") {
-			let t = k.value?.bases[e];
+		], ie = ["header_background", "header_text"], A = h(null);
+		function ae(e = "invoice1") {
+			let t = A.value?.bases[e];
 			return {
 				title: "",
 				header_content: "preset",
 				base: e,
 				header_background: t?.header_background ?? "#ffffff",
 				header_text: t?.header_text ?? "#111827",
+				use_logo_color: !1,
+				apply_text_color_to_sections: !1,
 				logo_alignment: t?.logo_alignment ?? "center",
 				logo_height: 50
 			};
 		}
-		let A = m(ie()), j = m(null), M = m(""), ae = m([]), N = m(!1), oe = m(!1), se = m(!1), P = m(!1), F = m(!1), ce = m(!1), le = m(!1), ue = m(!1), de = t(() => k.value?.revisions.find((e) => e.name === M.value)), fe = t(() => !!(M.value && k.value?.default === (de.value?.family ?? M.value)));
-		function I() {
-			for (let e of ae.value) URL.revokeObjectURL(e);
-			ae.value = [];
+		let j = h(ae()), M = h(null), N = h(""), oe = h([]), se = h(null), ce = h(!1), P = h(!1), F = h(!1), le = h(!1), ue = h(!1), de = h(!1), fe = h(!1), pe = h(!1), me = h(!1), I = t(() => A.value?.revisions.find((e) => e.name === N.value)), he = t(() => !!(N.value && A.value?.default === (I.value?.family ?? N.value)));
+		function ge() {
+			for (let e of oe.value) URL.revokeObjectURL(e);
+			oe.value = [];
 		}
-		let pe = t(() => {
+		let L = t(() => {
 			let e = /* @__PURE__ */ new Map();
-			for (let t of k.value?.revisions ?? []) e.has(t.family) || e.set(t.family, t);
+			for (let t of A.value?.revisions ?? []) e.has(t.family) || e.set(t.family, t);
 			return [...e.values()];
-		}), me = t(() => {
-			let e = new Set((k.value?.revisions ?? []).map((e) => e.name)), t = k.value?.templates ?? [], n = new Map(t.map((e) => [e.name, e]));
+		}), _e = t(() => {
+			let e = new Set((A.value?.revisions ?? []).map((e) => e.name)), t = A.value?.templates ?? [], n = new Map(t.map((e) => [e.name, e]));
 			return [...t.filter((t) => !e.has(t.name)).map((e) => ({
 				...e,
 				editable: !1
-			})), ...pe.value.map((e) => ({
+			})), ...L.value.map((e) => ({
 				...n.get(e.name),
 				name: e.name,
 				label: e.design.title,
 				editable: !0
 			}))];
 		});
-		function L(e) {
-			M.value = e, ye(), se.value = !1, P.value = !1, oe.value = !1;
+		function ve(e) {
+			N.value = e, Ce(), le.value = !1, ue.value = !1, F.value = !1;
 		}
-		function he(e, t) {
-			L(e);
-			let n = de.value;
-			j.value = t ? null : n?.name ?? null;
-			let r = k.value?.bases[e] ? e : void 0;
+		function ye(e, t) {
+			ve(e);
+			let n = I.value;
+			M.value = t ? null : n?.name ?? null;
+			let r = A.value?.bases[e] ? e : void 0;
 			if (n) {
-				let e = n.design, r = ie(e.base);
-				A.value = {
+				let e = n.design, r = ae(e.base);
+				j.value = {
 					title: t ? "" : e.title,
 					header_content: e.header_content ?? "preset",
 					base: e.base,
 					header_background: e.header_background ?? e.accent ?? r.header_background,
 					header_text: e.header_text ?? r.header_text,
+					use_logo_color: e.use_logo_color ?? !1,
+					apply_text_color_to_sections: e.apply_text_color_to_sections ?? !1,
 					logo_alignment: e.logo_alignment,
 					logo_height: e.logo_height
 				};
-			} else A.value = ie(r);
-			F.value = !0;
+			} else j.value = ae(r);
+			de.value = !0;
 		}
-		async function ge() {
-			let e = T.value?.name;
-			e && (T.value = null, await _e(async () => {
-				await l.api.deleteInvoiceDesign(e), M.value === e && L(""), await ve(), se.value = !1, P.value = !0;
+		async function be() {
+			let e = D.value?.name;
+			e && (D.value = null, await xe(async () => {
+				await l.api.deleteInvoiceDesign(e), N.value === e && ve(""), await Se(), le.value = !1, ue.value = !0;
 			}));
 		}
-		async function _e(e) {
-			N.value = !0, oe.value = !1;
+		async function xe(e) {
+			P.value = !0, F.value = !1;
 			try {
 				await e();
 			} catch {
-				oe.value = !0;
+				F.value = !0;
 			} finally {
-				N.value = !1;
+				P.value = !1;
 			}
 		}
-		async function ve() {
-			k.value = await l.api.getInvoiceDesigns();
+		async function Se() {
+			A.value = await l.api.getInvoiceDesigns();
 		}
-		function ye() {
-			N.value && F.value || (F.value = !1, ce.value = !1, I());
+		function Ce() {
+			P.value && de.value || (de.value = !1, fe.value = !1, ge());
 		}
-		let be = t(() => {
-			if (ce.value) return { template: M.value };
-			if (!F.value) return null;
-			let { base: e, header_content: t, header_background: n, header_text: r, logo_alignment: i, logo_height: a } = A.value;
-			return !Number.isInteger(a) || a < 24 || a > 100 ? null : {
-				title: w("invoice_designs.new"),
+		let we = t(() => {
+			if (fe.value) return { template: N.value };
+			if (!de.value) return null;
+			let { base: e, header_content: t, header_background: n, header_text: r, use_logo_color: i, apply_text_color_to_sections: a, logo_alignment: o, logo_height: s } = j.value;
+			return !Number.isInteger(s) || s < 24 || s > 100 ? null : {
+				title: E("invoice_designs.new"),
 				base: e,
 				header_content: t,
 				header_background: n,
 				header_text: r,
-				logo_alignment: i,
-				logo_height: a
+				use_logo_color: i,
+				apply_text_color_to_sections: a,
+				logo_alignment: o,
+				logo_height: s
 			};
 		});
-		async function xe(e, t) {
-			let { getDocument: n, GlobalWorkerOptions: r } = await Promise.resolve().then(() => (lo(), ne));
+		async function Te(e, t) {
+			let { getDocument: n, GlobalWorkerOptions: r } = await Promise.resolve().then(() => (fo(), re));
 			r.workerSrc = "/modules/invoice-designs/pdf.worker.js";
 			let i = await e.arrayBuffer();
 			if (t.aborted) return [];
@@ -17397,263 +17429,283 @@ var Wt, Gt, Kt, qt, B, Jt, Yt, Xt, Zt, V, H, Qt, U, $t, W, en, tn, nn, rn, an, o
 			}
 			return o;
 		}
-		b(be, (e, t, n) => {
-			if (le.value = e !== null, ue.value = !1, !e) return;
+		S(we, (e, t, n) => {
+			if (pe.value = e !== null, me.value = !1, !e) return;
 			let r = new AbortController(), i = window.setTimeout(async () => {
 				try {
-					let t = await xe(await l.api.previewInvoiceDesign(e, r.signal), r.signal);
+					let t = await l.api.previewInvoiceDesign(e, r.signal), n = await Te(t.pdf, r.signal);
 					if (r.signal.aborted) return;
-					I(), ae.value = t.map((e) => URL.createObjectURL(e));
+					ge(), se.value = t.logoColor, ce.value = t.lowContrast, oe.value = n.map((e) => URL.createObjectURL(e));
 				} catch {
-					r.signal.aborted || (ue.value = !0);
+					r.signal.aborted || (me.value = !0);
 				} finally {
-					r.signal.aborted || (le.value = !1);
+					r.signal.aborted || (pe.value = !1);
 				}
 			}, t ? 300 : 0);
 			n(() => {
 				window.clearTimeout(i), r.abort();
 			});
 		});
-		function Se(e) {
-			_e(async () => {
-				await l.api.setDefaultInvoiceDesign(e), await ve();
+		function Ee(e) {
+			xe(async () => {
+				await l.api.setDefaultInvoiceDesign(e), await Se();
 			});
 		}
-		function Ce() {
-			_e(async () => {
-				let e = await l.api.publishInvoiceDesign(A.value, j.value);
-				F.value = !1, await ve(), L(e.name), se.value = !0;
+		function De() {
+			xe(async () => {
+				let e = await l.api.publishInvoiceDesign(j.value, M.value);
+				de.value = !1, await Se(), ve(e.name), le.value = !0;
 			});
 		}
-		return d(() => _e(ve)), f(I), (t, c) => {
-			let l = g("BaseButton"), d = g("BaseIcon"), f = g("BaseModal");
-			return p(), i(e, null, [
-				a("section", uo, [
-					a("h1", fo, _(t.$t("invoice_designs.title")), 1),
-					a("p", po, _(t.$t("invoice_designs.description")), 1),
+		return f(() => xe(Se)), p(ge), (t, c) => {
+			let l = _("BaseButton"), f = _("BaseIcon"), p = _("BaseModal");
+			return m(), i(e, null, [
+				a("section", po, [
+					a("h1", mo, v(t.$t("invoice_designs.title")), 1),
+					a("p", ho, v(t.$t("invoice_designs.description")), 1),
 					a("div", {
 						class: "mt-8 space-y-8",
-						"aria-busy": N.value
+						"aria-busy": P.value
 					}, [
-						oe.value && !F.value ? (p(), i("p", ho, _(t.$t("invoice_designs.error")), 1)) : r("", !0),
-						oe.value && !k.value ? (p(), n(l, {
+						F.value && !de.value ? (m(), i("p", _o, v(t.$t("invoice_designs.error")), 1)) : r("", !0),
+						F.value && !A.value ? (m(), n(l, {
 							key: 1,
 							type: "button",
 							variant: "gray",
-							onClick: c[0] ||= (e) => _e(ve)
+							onClick: c[0] ||= (e) => xe(Se)
 						}, {
-							default: x(() => [o(_(t.$t("invoice_designs.retry")), 1)]),
+							default: C(() => [o(v(t.$t("invoice_designs.retry")), 1)]),
 							_: 1
 						})) : r("", !0),
-						se.value ? (p(), i("p", go, _(t.$t("invoice_designs.published")), 1)) : r("", !0),
-						P.value ? (p(), i("p", _o, _(t.$t("invoice_designs.deleted")), 1)) : r("", !0),
-						k.value ? (p(), i(e, { key: 4 }, [a("div", vo, [(p(!0), i(e, null, h(me.value, (t) => (p(), i("div", {
+						le.value ? (m(), i("p", vo, v(t.$t("invoice_designs.published")), 1)) : r("", !0),
+						ue.value ? (m(), i("p", yo, v(t.$t("invoice_designs.deleted")), 1)) : r("", !0),
+						A.value ? (m(), i(e, { key: 4 }, [a("div", bo, [(m(!0), i(e, null, g(_e.value, (t) => (m(), i("div", {
 							key: t.name,
-							class: u(["relative min-w-0 overflow-hidden rounded-lg border bg-surface focus-within:ring-2 focus-within:ring-primary-500", M.value === t.name ? "border-primary-500 ring-1 ring-primary-500" : "border-border"])
-						}, [a("span", yo, [t.path ? (p(), i("img", {
+							class: u(["relative min-w-0 overflow-hidden rounded-lg border bg-surface focus-within:ring-2 focus-within:ring-primary-500", N.value === t.name ? "border-primary-500 ring-1 ring-primary-500" : "border-border"])
+						}, [a("span", xo, [t.path ? (m(), i("img", {
 							key: 0,
 							src: t.path,
 							alt: "",
 							class: "h-full w-full object-contain"
-						}, null, 8, bo)) : t.thumbnail ? (p(), i("iframe", {
+						}, null, 8, So)) : t.thumbnail ? (m(), i("iframe", {
 							key: 1,
 							srcdoc: t.thumbnail,
 							title: t.label ?? t.name,
 							sandbox: "",
 							tabindex: "-1",
 							"aria-hidden": "true"
-						}, null, 8, xo)) : (p(), i("span", So, [s(d, {
+						}, null, 8, Co)) : (m(), i("span", wo, [s(f, {
 							name: "DocumentTextIcon",
 							class: "h-8 w-8 text-muted",
 							"aria-hidden": "true"
-						})]))]), a("div", Co, [a("button", {
+						})]))]), a("div", To, [a("button", {
 							type: "button",
-							disabled: N.value,
-							"aria-pressed": M.value === t.name,
+							disabled: P.value,
+							"aria-pressed": N.value === t.name,
 							title: t.label ?? t.name,
 							class: "template-card-name text-heading",
-							onClick: (e) => L(t.name)
-						}, _(t.label ?? t.name), 9, wo), a("div", To, [(p(!0), i(e, null, h(t.editable ? O : k.value.bases[t.name] ? ee : [], (e) => (p(), i("button", {
+							onClick: (e) => ve(t.name)
+						}, v(t.label ?? t.name), 9, Eo), a("div", Do, [(m(!0), i(e, null, g(t.editable ? ee : A.value.bases[t.name] ? te : [], (e) => (m(), i("button", {
 							key: e,
 							type: "button",
 							class: u(["template-action", { "template-action-danger": e === "delete" }]),
-							disabled: N.value,
-							"aria-label": w("invoice_designs." + e + "_named", { title: t.label ?? t.name }),
-							title: w("invoice_designs." + e + "_named", { title: t.label ?? t.name }),
-							onClick: (n) => e === "delete" ? T.value = {
+							disabled: P.value,
+							"aria-label": E("invoice_designs." + e + "_named", { title: t.label ?? t.name }),
+							title: E("invoice_designs." + e + "_named", { title: t.label ?? t.name }),
+							onClick: (n) => e === "delete" ? D.value = {
 								name: t.name,
 								title: t.label ?? t.name
-							} : he(t.name, e === "copy")
-						}, [s(d, {
-							name: D[e],
+							} : ye(t.name, e === "copy")
+						}, [s(f, {
+							name: k[e],
 							class: "h-4 w-4",
 							"aria-hidden": "true"
-						}, null, 8, ["name"])], 10, Eo))), 128))])])], 2))), 128))]), a("div", Do, [
-							M.value ? (p(), n(l, {
+						}, null, 8, ["name"])], 10, Oo))), 128))])])], 2))), 128))]), a("div", ko, [
+							N.value ? (m(), n(l, {
 								key: 0,
 								type: "button",
 								variant: "gray",
-								disabled: N.value,
-								onClick: c[1] ||= (e) => ce.value = !0
+								disabled: P.value,
+								onClick: c[1] ||= (e) => fe.value = !0
 							}, {
-								default: x(() => [o(_(t.$t("invoice_designs.preview_saved")), 1)]),
+								default: C(() => [o(v(t.$t("invoice_designs.preview_saved")), 1)]),
 								_: 1
 							}, 8, ["disabled"])) : r("", !0),
-							M.value ? (p(), n(l, {
+							N.value ? (m(), n(l, {
 								key: 1,
 								type: "button",
 								variant: "gray",
-								disabled: N.value || fe.value,
-								onClick: c[2] ||= (e) => Se(M.value)
+								disabled: P.value || he.value,
+								onClick: c[2] ||= (e) => Ee(N.value)
 							}, {
-								default: x(() => [o(_(t.$t(fe.value ? "invoice_designs.is_default" : "invoice_designs.set_default")), 1)]),
+								default: C(() => [o(v(t.$t(he.value ? "invoice_designs.is_default" : "invoice_designs.set_default")), 1)]),
 								_: 1
 							}, 8, ["disabled"])) : r("", !0),
-							k.value.default ? (p(), n(l, {
+							A.value.default ? (m(), n(l, {
 								key: 2,
 								type: "button",
 								variant: "gray",
-								disabled: N.value,
-								onClick: c[3] ||= (e) => Se(null)
+								disabled: P.value,
+								onClick: c[3] ||= (e) => Ee(null)
 							}, {
-								default: x(() => [o(_(t.$t("invoice_designs.clear_default")), 1)]),
+								default: C(() => [o(v(t.$t("invoice_designs.clear_default")), 1)]),
 								_: 1
 							}, 8, ["disabled"])) : r("", !0)
 						])], 64)) : r("", !0)
-					], 8, mo)
+					], 8, go)
 				]),
-				s(f, {
-					show: F.value || ce.value,
+				s(p, {
+					show: de.value || fe.value,
 					size: "lg",
-					onClose: ye
+					onClose: Ce
 				}, {
-					header: x(() => [o(_(t.$t(F.value ? j.value ? "invoice_designs.edit" : "invoice_designs.new" : "invoice_designs.pdf_preview")), 1)]),
-					footer: x(() => [a("div", Zo, [s(l, {
+					header: C(() => [o(v(t.$t(de.value ? M.value ? "invoice_designs.edit" : "invoice_designs.new" : "invoice_designs.pdf_preview")), 1)]),
+					footer: C(() => [a("div", as, [s(l, {
 						type: "button",
 						variant: "gray",
-						disabled: N.value,
-						onClick: ye
+						disabled: P.value,
+						onClick: Ce
 					}, {
-						default: x(() => [o(_(t.$t(F.value ? "invoice_designs.cancel" : "invoice_designs.close")), 1)]),
+						default: C(() => [o(v(t.$t(de.value ? "invoice_designs.cancel" : "invoice_designs.close")), 1)]),
 						_: 1
-					}, 8, ["disabled"]), F.value ? (p(), n(l, {
+					}, 8, ["disabled"]), de.value ? (m(), n(l, {
 						key: 0,
 						type: "submit",
 						form: "invoice-design-editor",
-						disabled: N.value
+						disabled: P.value
 					}, {
-						default: x(() => [o(_(t.$t("invoice_designs.save_changes")), 1)]),
+						default: C(() => [o(v(t.$t("invoice_designs.save_changes")), 1)]),
 						_: 1
 					}, 8, ["disabled"])) : r("", !0)])]),
-					default: x(() => [a("div", { class: u(["invoice-design-body p-5 md:p-6", { "has-editor": F.value }]) }, [a("section", {
+					default: C(() => [a("div", { class: u(["invoice-design-body p-5 md:p-6", { "has-editor": de.value }]) }, [a("section", {
 						class: "min-w-0 space-y-2",
-						"aria-busy": le.value
+						"aria-busy": pe.value
 					}, [
-						a("div", ko, [a("h3", Ao, _(t.$t("invoice_designs.pdf_preview")), 1), le.value ? (p(), i("p", jo, _(t.$t("invoice_designs.updating_preview")), 1)) : r("", !0)]),
-						ue.value ? (p(), i("p", Mo, _(t.$t("invoice_designs.preview_failed")), 1)) : r("", !0),
-						a("div", No, [(p(!0), i(e, null, h(ae.value, (e, n) => (p(), i("img", {
+						a("div", jo, [a("h3", Mo, v(t.$t("invoice_designs.pdf_preview")), 1), pe.value ? (m(), i("p", No, v(t.$t("invoice_designs.updating_preview")), 1)) : r("", !0)]),
+						me.value ? (m(), i("p", Po, v(t.$t("invoice_designs.preview_failed")), 1)) : r("", !0),
+						a("div", Fo, [(m(!0), i(e, null, g(oe.value, (e, n) => (m(), i("img", {
 							key: e,
 							src: e,
 							alt: t.$t("invoice_designs.preview_page", { number: n + 1 }),
 							class: "mx-auto block h-auto w-full max-w-lg bg-white shadow-sm"
-						}, null, 8, Po))), 128))])
-					], 8, Oo), F.value ? (p(), i("form", {
+						}, null, 8, Io))), 128))])
+					], 8, Ao), de.value ? (m(), i("form", {
 						key: 0,
 						id: "invoice-design-editor",
 						class: "min-w-0 space-y-4",
-						onSubmit: C(Ce, ["prevent"])
-					}, [oe.value ? (p(), i("p", Fo, _(t.$t("invoice_designs.error")), 1)) : r("", !0), a("fieldset", {
-						disabled: N.value,
+						onSubmit: T(De, ["prevent"])
+					}, [F.value ? (m(), i("p", Lo, v(t.$t("invoice_designs.error")), 1)) : r("", !0), a("fieldset", {
+						disabled: P.value,
 						class: "grid gap-4"
 					}, [
-						a("label", Lo, [a("span", Ro, _(t.$t("invoice_designs.name")), 1), S(a("input", {
-							"onUpdate:modelValue": c[4] ||= (e) => A.value.title = e,
+						a("label", zo, [a("span", Bo, v(t.$t("invoice_designs.name")), 1), w(a("input", {
+							"onUpdate:modelValue": c[4] ||= (e) => j.value.title = e,
 							required: "",
 							maxlength: "80",
 							class: "w-full rounded-md border border-border bg-surface p-2 text-heading"
 						}, null, 512), [[
-							y,
-							A.value.title,
+							x,
+							j.value.title,
 							void 0,
 							{ trim: !0 }
 						]])]),
-						a("label", zo, [a("span", Bo, _(t.$t("invoice_designs.header_content")), 1), S(a("select", {
-							"onUpdate:modelValue": c[5] ||= (e) => A.value.header_content = e,
+						a("label", Vo, [a("span", Ho, v(t.$t("invoice_designs.header_content")), 1), w(a("select", {
+							"onUpdate:modelValue": c[5] ||= (e) => j.value.header_content = e,
 							class: "w-full rounded-md border border-border bg-surface p-2 text-heading"
-						}, [(p(), i(e, null, h(E, (e) => a("option", {
+						}, [(m(), i(e, null, g(O, (e) => a("option", {
 							key: e,
 							value: e
-						}, _(t.$t("invoice_designs.header_" + e)), 9, Vo)), 64))], 512), [[v, A.value.header_content]])]),
-						a("div", Ho, [(p(), i(e, null, h(re, (e) => a("label", {
+						}, v(t.$t("invoice_designs.header_" + e)), 9, Uo)), 64))], 512), [[b, j.value.header_content]])]),
+						a("div", Wo, [(m(), i(e, null, g(ie, (e) => a("label", {
 							key: e,
 							class: "header-color"
-						}, [S(a("input", {
-							"onUpdate:modelValue": (t) => A.value[e] = t,
+						}, [w(a("input", {
+							"onUpdate:modelValue": (t) => j.value[e] = t,
 							type: "color",
 							class: "header-color-swatch"
-						}, null, 8, Uo), [[y, A.value[e]]]), a("span", null, [a("span", Wo, _(t.$t("invoice_designs." + e)), 1), a("span", Go, _(A.value[e].toUpperCase()), 1)])])), 64))]),
-						a("label", Ko, [a("span", qo, _(t.$t("invoice_designs.logo_height")), 1), S(a("input", {
-							"onUpdate:modelValue": c[6] ||= (e) => A.value.logo_height = e,
+						}, null, 8, Go), [[x, j.value[e]]]), a("span", null, [a("span", Ko, v(t.$t("invoice_designs." + e)), 1), a("span", qo, v(j.value[e].toUpperCase()), 1)])])), 64))]),
+						a("div", Jo, [
+							a("label", Yo, [w(a("input", {
+								"onUpdate:modelValue": c[6] ||= (e) => j.value.use_logo_color = e,
+								type: "checkbox",
+								class: "mt-1"
+							}, null, 512), [[y, j.value.use_logo_color]]), a("span", null, v(t.$t("invoice_designs.use_logo_color")), 1)]),
+							j.value.use_logo_color ? (m(), i("p", Xo, v(t.$t("invoice_designs.logo_color_help")), 1)) : r("", !0),
+							j.value.use_logo_color && !pe.value && !me.value ? (m(), i("p", Zo, [se.value ? (m(), i("span", {
+								key: 0,
+								"aria-hidden": "true",
+								class: "h-4 w-4 rounded border border-border",
+								style: d({ backgroundColor: se.value })
+							}, null, 4)) : r("", !0), o(" " + v(se.value ? t.$t("invoice_designs.detected_logo_color", { color: se.value.toUpperCase() }) : t.$t("invoice_designs.logo_color_unavailable")), 1)])) : r("", !0),
+							a("label", Qo, [w(a("input", {
+								"onUpdate:modelValue": c[7] ||= (e) => j.value.apply_text_color_to_sections = e,
+								type: "checkbox",
+								class: "mt-1"
+							}, null, 512), [[y, j.value.apply_text_color_to_sections]]), a("span", null, v(t.$t("invoice_designs.apply_text_color_to_sections")), 1)]),
+							ce.value && !pe.value && !me.value ? (m(), i("p", $o, v(t.$t("invoice_designs.low_contrast")), 1)) : r("", !0)
+						]),
+						a("label", es, [a("span", ts, v(t.$t("invoice_designs.logo_height")), 1), w(a("input", {
+							"onUpdate:modelValue": c[8] ||= (e) => j.value.logo_height = e,
 							type: "number",
 							required: "",
 							min: "24",
 							max: "100",
 							class: "w-full rounded-md border border-border bg-surface p-2 text-heading"
 						}, null, 512), [[
-							y,
-							A.value.logo_height,
+							x,
+							j.value.logo_height,
 							void 0,
 							{ number: !0 }
 						]])]),
-						a("label", Jo, [a("span", Yo, _(t.$t("invoice_designs.logo_alignment")), 1), S(a("select", {
-							"onUpdate:modelValue": c[7] ||= (e) => A.value.logo_alignment = e,
+						a("label", ns, [a("span", rs, v(t.$t("invoice_designs.logo_alignment")), 1), w(a("select", {
+							"onUpdate:modelValue": c[9] ||= (e) => j.value.logo_alignment = e,
 							class: "w-full rounded-md border border-border bg-surface p-2 text-heading"
-						}, [(p(), i(e, null, h(te, (e) => a("option", {
+						}, [(m(), i(e, null, g(ne, (e) => a("option", {
 							key: e,
 							value: e
-						}, _(t.$t("invoice_designs." + e)), 9, Xo)), 64))], 512), [[v, A.value.logo_alignment]])])
-					], 8, Io)], 32)) : r("", !0)], 2)]),
+						}, v(t.$t("invoice_designs." + e)), 9, is)), 64))], 512), [[b, j.value.logo_alignment]])])
+					], 8, Ro)], 32)) : r("", !0)], 2)]),
 					_: 1
 				}, 8, ["show"]),
-				s(f, {
-					show: !!T.value,
-					onClose: c[9] ||= (e) => T.value = null
+				s(p, {
+					show: !!D.value,
+					onClose: c[11] ||= (e) => D.value = null
 				}, {
-					header: x(() => [o(_(t.$t("invoice_designs.confirm_delete_title")), 1)]),
-					footer: x(() => [a("div", $o, [s(l, {
+					header: C(() => [o(v(t.$t("invoice_designs.confirm_delete_title")), 1)]),
+					footer: C(() => [a("div", ss, [s(l, {
 						type: "button",
 						variant: "gray",
-						onClick: c[8] ||= (e) => T.value = null
+						onClick: c[10] ||= (e) => D.value = null
 					}, {
-						default: x(() => [o(_(t.$t("invoice_designs.cancel")), 1)]),
+						default: C(() => [o(v(t.$t("invoice_designs.cancel")), 1)]),
 						_: 1
 					}), s(l, {
 						type: "button",
 						variant: "danger",
-						onClick: ge
+						onClick: be
 					}, {
-						default: x(() => [o(_(t.$t("invoice_designs.delete")), 1)]),
+						default: C(() => [o(v(t.$t("invoice_designs.delete")), 1)]),
 						_: 1
 					})])]),
-					default: x(() => [a("p", Qo, _(t.$t("invoice_designs.confirm_delete", { title: T.value?.title })), 1)]),
+					default: C(() => [a("p", os, v(t.$t("invoice_designs.confirm_delete", { title: D.value?.title })), 1)]),
 					_: 1
 				}, 8, ["show"])
 			], 64);
 		};
 	}
-}), [["__scopeId", "data-v-ca8632eb"]]);
+}), [["__scopeId", "data-v-29f62b88"]]);
 //#endregion
 //#region resources/js/init.ts
 window.InvoiceShelf.booting((e, t, n) => {
 	n.addMessages({
-		en: { invoice_designs: ee },
-		es: { invoice_designs: te }
+		en: { invoice_designs: te },
+		es: { invoice_designs: ne }
 	});
-	let r = O(n.client), i = {
+	let r = ee(n.client), i = {
 		title: "Invoice Designs",
 		isSuperAdmin: !0,
 		usesAdminBootstrap: !0
-	}, a = c({ setup: () => () => l(es, {
+	}, a = c({ setup: () => () => l(cs, {
 		api: r,
 		translate: e.config.globalProperties.$t
 	}) });
