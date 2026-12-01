@@ -27,6 +27,16 @@ If **Administration → Settings → Invoice Designs** already works with your c
 
 For the 0.1.0 to 0.1.1 update, replacing the files applies the new PDF templates while preserving saved designs in the database. Open the editor and generate a fresh preview. If Laravel still serves an old compiled view, clear the view cache as the application user with `php artisan view:clear`. The Installed page can still show 0.1.0 after a file-only update because InvoiceShelf stores the registered version in its database. To update that record, run the [registration commands below](#register-and-verify-the-module) for 0.1.1.
 
+### Unreleased preview changes
+
+The current source uses the original InvoiceShelf sample invoice across the editor, custom-design thumbnails, and the Meridian, Linen, and Ledger gallery images. Compare the layouts using Bytefury, Purvi Panjvani, invoice `INV-100001`, and the Web Design and Logo Design line items. The source also falls back to readable PDF labels when the active locale is missing a translation. These changes apply to sample previews, and actual invoices continue to use their own data and saved design revisions.
+
+To test these changes before the next release, deploy the updated module files from the same source revision into `Modules/InvoiceDesigns`, including `app/` and `resources/`, following the backup steps above. Generate a fresh preview. On a host where the current integration is already deployed, this update requires no frontend rebuild or module migration.
+
+### Troubleshoot custom thumbnails in the invoice picker
+
+If a custom design appears by name in the invoice template picker but shows a document icon while the presets show images, check that the host is serving the frontend built with the current integration patch. The patched picker reads the custom thumbnail supplied by the module. Deploy the matching host `public/build/` from the patched build checkout and reload the invoice editor. See [Build the patched host](#build-the-patched-host).
+
 ### First-time installation on InvoiceShelf 3.0.0-alpha.17
 
 A stock InvoiceShelf host needs the [InvoiceShelf 3.x integration patch](integration/invoiceshelf-3.x.patch) and the corresponding host frontend build. You can build the patched host on another machine and deploy its patched PHP files and compiled `public/build/` directory to the VPS. After extracting the module ZIP, a first-time installation still requires the one-time Artisan registration below to run the module migrations and enable it.
