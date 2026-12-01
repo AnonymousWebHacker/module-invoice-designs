@@ -17,9 +17,19 @@ The gallery includes the three original InvoiceShelf templates and three additio
 
 [Meridian preview](resources/images/meridian-preview.png) · [Linen preview](resources/images/linen-preview.png) · [Ledger preview](resources/images/ledger-preview.png)
 
-## Manual installation on InvoiceShelf 3.0.0-alpha.17
+## Install from GitHub Releases
 
-Apply the [InvoiceShelf 3.x integration patch](integration/invoiceshelf-3.x.patch) before installing this module. It lets the host discover contributed templates, list locally installed modules, and open their pages in Administration. This module ships the editor, API routes, migrations, preview images, and PDF views.
+Download [Invoice Designs 0.1.1](https://github.com/AnonymousWebHacker/module-invoice-designs/releases/download/Invoice_Designs_v0.1.1/invoice-designs-0.1.1.zip) from the release's **Assets** section. The ZIP contains the `InvoiceDesigns/` folder and its compiled frontend in `dist/`. You can upload it to your VPS through a file manager or download it directly there. Installing the packaged module requires no npm, pnpm, or frontend build on the VPS.
+
+### Update an existing installation
+
+If **Administration → Settings → Invoice Designs** already works with your current host integration, back up `Modules/InvoiceDesigns` outside the `Modules/` directory. Extract the ZIP into `Modules/` and replace the existing module files. Check that the resulting path is `Modules/InvoiceDesigns/module.json`. Keep the files accessible to the application user (`www-data` on a typical Nginx installation).
+
+For the 0.1.0 to 0.1.1 update, replacing the files applies the new PDF templates while preserving saved designs in the database. Open the editor and generate a fresh preview. If Laravel still serves an old compiled view, clear the view cache as the application user with `php artisan view:clear`. The Installed page can still show 0.1.0 after a file-only update because InvoiceShelf stores the registered version in its database. To update that record, run the [registration commands below](#register-and-verify-the-module) for 0.1.1.
+
+### First-time installation on InvoiceShelf 3.0.0-alpha.17
+
+A stock InvoiceShelf host needs the [InvoiceShelf 3.x integration patch](integration/invoiceshelf-3.x.patch) and the corresponding host frontend build. You can build the patched host on another machine and deploy its patched PHP files and compiled `public/build/` directory to the VPS. After extracting the module ZIP, a first-time installation still requires the one-time Artisan registration below to run the module migrations and enable it.
 
 Use a test environment with a copy of your database for the first trial. If you run InvoiceShelf in Docker, apply the patch to the source and rebuild your custom image so the changes survive container recreation.
 
@@ -71,12 +81,6 @@ If Artisan fails because a PHP extension is missing, enable the extension and re
 3. Select the design on a test invoice and download the PDF. Edit the design and check that the invoice still uses its original revision.
 
 When the module is disabled, its templates disappear from the picker and invoices that reference them use the host's fallback layout. Keep module data during uninstall if you intend to reuse those revisions.
-
-### Update an existing manual installation
-
-Build InvoiceShelf from a clean checkout of the same release with the current integration patch. On a server already running the original Invoice Designs 0.1.0 integration, deploy the new host `public/build/` and replace the module files in `Modules/InvoiceDesigns`, including its `dist/` directory. Run `php artisan optimize:clear` as the application user and reload the browser. The existing module registration and saved designs remain in the database.
-
-Verify that **Administration → Settings → Invoice Designs** opens inside Global Settings and that a saved design has a thumbnail in the gallery and in the template picker when editing an invoice.
 
 ## Development and publishing
 
