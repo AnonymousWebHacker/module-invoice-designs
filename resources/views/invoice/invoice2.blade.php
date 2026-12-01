@@ -125,6 +125,66 @@
             word-wrap: break-word;
         }
 
+        .header-company-details {
+            text-align: right;
+            font-size: 12px;
+            line-height: 17px;
+        }
+
+        .header-company-details h3 {
+            font-size: 18px;
+            line-height: 24px;
+        }
+
+        .body-invoice-details {
+            width: 100%;
+            text-align: left;
+        }
+
+        .body-invoice-details h1,
+        .body-invoice-details h4 {
+            text-align: left;
+        }
+
+        .company-address-container .body-invoice-details h1 {
+            font-size: 24px;
+            letter-spacing: normal;
+        }
+
+        .logo-only-addresses {
+            margin: 0 30px;
+        }
+
+        .logo-only-addresses table {
+            width: 100%;
+            table-layout: fixed;
+            border-collapse: collapse;
+        }
+
+        .logo-only-addresses td {
+            width: 23%;
+            padding: 0;
+            vertical-align: top;
+            overflow-wrap: break-word;
+        }
+
+        .logo-only-addresses td:first-child {
+            width: 27%;
+        }
+
+        .logo-only-addresses td:nth-child(2) {
+            width: 50%;
+        }
+
+        .logo-only-addresses.has-shipping td:nth-child(2) {
+            width: 27%;
+        }
+
+        .logo-only-addresses .body-invoice-details h1 {
+            font-size: 1.17em;
+            line-height: 15px;
+        }
+
         /* -- Billing -- */
 
         .billing-address-container {
@@ -404,75 +464,102 @@
 </head>
 
 <body>
-    @php($headerContent = $invoiceDesign['header_content'] ?? 'preset')
-    @if ($headerContent !== 'preset')
-        @include('invoice-designs::invoice.partials.custom-header')
-    @else
-        <div class="header-container">
-            <table width="100%">
-                <tr>
-                    <td width="60%" class="header-section-left invoice-logo-cell">
-                        @if ($logo)
-                            <img class="header-logo" style="height:{{ (int) ($invoiceDesign['logo_height'] ?? 50) }}px;" src="{{ \App\Platform\Pdf\Rendering\ImageUtils::toBase64Src($logo) }}" alt="Company Logo">
-                        @elseif ($invoice->customer->company)
-                            <h1 class="header-logo" style="padding-top: 0px;">
-                                {{ $invoice->customer->company->name }}
-                            </h1>
-                        @endif
-                    </td>
+    @php
+        $headerContent = $invoiceDesign['header_content'] ?? 'preset';
+        $invoiceDetailsInHeader = in_array($headerContent, ['preset', 'invoice'], true);
+    @endphp
+    <div class="header-container" data-header-content="{{ $headerContent }}">
+        <table width="100%">
+            <tr>
+                <td width="60%" class="header-section-left invoice-logo-cell" @if ($headerContent === 'logo') colspan="2" @endif>
+                    @if ($logo)
+                        <img class="header-logo" style="height:{{ (int) ($invoiceDesign['logo_height'] ?? 50) }}px;" src="{{ \App\Platform\Pdf\Rendering\ImageUtils::toBase64Src($logo) }}" alt="Company Logo">
+                    @elseif ($invoice->customer->company && ($headerContent !== 'company' || trim(strip_tags($company_address ?? '')) === ''))
+                        <h1 class="header-logo" style="padding-top: 0px;">
+                            {{ $invoice->customer->company->name }}
+                        </h1>
+                    @endif
+                </td>
 
+                @if ($invoiceDetailsInHeader)
                     <td width="40%" class="header-section-right invoice-details-container">
-                        <h1>@lang($invoice->isCreditNote() ? 'pdf_credit_note_label' : 'pdf_invoice_label')</h1>
-                        <h4>{{ $invoice->invoice_number }}</h4>
-                        <h4>{{ $invoice->formattedInvoiceDate }}</h4>
-                        @include('app.pdf.partials.document-custom-fields-stacked', ['document' => $invoice])
+                        @include('invoice-designs::invoice.partials.invoice2-document-details')
                     </td>
-                </tr>
-            </table>
-        </div>
-    @endif
+                @elseif ($headerContent === 'company')
+                    <td width="40%" class="header-section-right invoice-details-container company-address header-company-details">
+                        {!! $company_address !!}
+                    </td>
+                @endif
+            </tr>
+        </table>
+    </div>
 
     <hr>
 
     <div class="content-wrapper">
         @include('app.pdf.partials.credit-note-banner')
 
-        @unless ($headerContent === 'preset')
-            <div style="padding: 12px 30px;">
-                @unless ($headerContent === 'invoice')
-                    <strong>@lang($invoice->isCreditNote() ? 'pdf_credit_note_label' : 'pdf_invoice_label') {{ $invoice->invoice_number }}</strong>
-                    <div>{{ $invoice->formattedInvoiceDate }}</div>
-                @endunless
-                @include('app.pdf.partials.document-custom-fields-stacked', ['document' => $invoice])
+        @if ($headerContent === 'logo')
+            @php($hasShippingAddress = trim(strip_tags($shipping_address ?? '')) !== '')
+            <div @class(['address-container logo-only-addresses', 'has-shipping' => $hasShippingAddress])>
+                <table role="presentation">
+                    <tr>
+                        <td class="company-address">
+                            {!! $company_address !!}
+                        </td>
+                        <td class="company-address">
+                            <div class="invoice-details-container body-invoice-details">
+                                @include('invoice-designs::invoice.partials.invoice2-document-details')
+                            </div>
+                        </td>
+                        <td class="billing-address">
+                            @if ($billing_address)
+                                <b>@lang('pdf_bill_to')</b> <br>
+                                {!! $billing_address !!}
+                            @endif
+                        </td>
+                        @if ($hasShippingAddress)
+                            <td class="shipping-address">
+                                <b>@lang('pdf_ship_to')</b> <br>
+                                {!! $shipping_address !!}
+                            </td>
+                        @endif
+                    </tr>
+                </table>
             </div>
-        @endunless
-
-        <div class="address-container">
-            @unless ($headerContent === 'company')
+        @else
+            <div class="address-container">
                 <div class="company-address-container company-address">
-                    {!! $company_address !!}
+                    @unless ($headerContent === 'company')
+                        {!! $company_address !!}
+                    @endunless
+                    @unless ($invoiceDetailsInHeader)
+                        <div class="invoice-details-container body-invoice-details">
+                            @include('invoice-designs::invoice.partials.invoice2-document-details')
+                        </div>
+                    @endunless
                 </div>
-            @endunless
 
-            @if ($shipping_address !== '<br />')
-                <div class="shipping-address-container shipping-address">
-                    @if ($shipping_address)
-                        <b>@lang('pdf_ship_to')</b> <br>
-                        {!! $shipping_address !!}
+                @if ($shipping_address !== '<br />')
+                    <div class="shipping-address-container shipping-address">
+                        @if ($shipping_address)
+                            <b>@lang('pdf_ship_to')</b> <br>
+                            {!! $shipping_address !!}
+                        @endif
+                    </div>
+                @endif
+
+
+                <div class="billing-address-container billing-address" @if ($shipping_address === '<br />') style="float:right; margin-right:30px;" @endif>
+                    @if ($billing_address)
+                        <b>@lang('pdf_bill_to')</b> <br>
+                        {!! $billing_address !!}
                     @endif
                 </div>
-            @endif
 
-
-            <div class="billing-address-container billing-address" @if ($shipping_address === '<br />') style="float:right; margin-right:30px;" @endif>
-                @if ($billing_address)
-                    <b>@lang('pdf_bill_to')</b> <br>
-                    {!! $billing_address !!}
-                @endif
+                <div style="clear: both;"></div>
             </div>
-
-            <div style="clear: both;"></div>
-        </div>
+        @endif
 
         <div class="items-table-wrapper">
             @include('app.pdf.invoice.partials.table')

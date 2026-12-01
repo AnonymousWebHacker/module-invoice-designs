@@ -10,9 +10,9 @@
             </td>
             @if ($headerContent === 'invoice')
                 <td style="text-align: right; vertical-align: middle; word-wrap: break-word;">
-                    <strong style="font-size: 16px;">@lang($invoice->isCreditNote() ? 'pdf_credit_note_label' : 'pdf_invoice_label')</strong>
-                    <div>{{ $invoice->invoice_number }}</div>
-                    <div>{{ $invoice->formattedInvoiceDate }}</div>
+                    <h1 class="custom-header-title" style="margin: 0;">@lang($invoice->isCreditNote() ? 'pdf_credit_note_label' : 'pdf_invoice_label')</h1>
+                    <div class="custom-header-detail">{{ $invoice->invoice_number }}</div>
+                    <div class="custom-header-detail">{{ $invoice->formattedInvoiceDate }}</div>
                 </td>
             @elseif ($headerContent === 'company')
                 <td class="company-address" style="text-align: right; color: {{ $invoiceDesign['header_text'] }}; word-wrap: break-word;">{!! $company_address !!}</td>

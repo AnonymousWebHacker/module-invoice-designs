@@ -25,6 +25,11 @@
         .brand img { vertical-align: middle; max-width: 100%; }
         .identity { width: 100%; border-collapse: collapse; color: {{ $headerText }}; }
         .identity td { vertical-align: bottom; }
+        .masthead .custom-header-title { font-size: 22px; }
+        .masthead .custom-header-detail { font-size: 13px; }
+        .masthead .company-address h3 { font-size: 15px; }
+        .ledger .masthead .custom-header-title { font-size: 20px; }
+        .linen .masthead .custom-header-title { font-weight: normal; }
         .number { text-align: right; font-size: 13px; word-wrap: break-word; }
         .details, .addresses { width: 100%; border-collapse: collapse; margin-top: 22px; table-layout: fixed; }
         .details td { padding: 4px 0; border-bottom: 1px solid #e4e8e9; word-wrap: break-word; }
@@ -92,9 +97,11 @@
 
     <table class="addresses" role="presentation">
         <tr>
-            @unless ($headerContent === 'company')
-                <td>{!! $company_address !!}</td>
-            @endunless
+            <td>
+                @unless ($headerContent === 'company')
+                    {!! $company_address !!}
+                @endunless
+            </td>
             @if (trim(strip_tags($billing_address ?? '')) !== '')
                 <td><div class="address-label">@lang('pdf_bill_to')</div>{!! $billing_address !!}</td>
             @endif

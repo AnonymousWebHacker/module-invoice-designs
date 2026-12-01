@@ -19,37 +19,41 @@
             table-layout: fixed;
             border-collapse: collapse;
         }
+        .custom-header-title { font-size: 16px; line-height: 1.2; }
         .custom-header-table td {
             vertical-align: middle;
+            overflow-wrap: break-word;
         }
         .custom-header-table .company-address,
         .custom-header-table .company-address * {
             color: {{ $invoiceDesign['header_text'] ?? ($invoiceDesign['base'] === 'invoice2' ? '#FFFFFF' : '#111827') }} !important;
         }
-        .header-container[data-header-content] {
-            height: auto;
-        }
         .header-container[data-header-content] .custom-header-table td + td {
             padding-left: 16px;
         }
-        @if ($invoiceDesign['base'] === 'invoice2')
+        @if ($invoiceDesign['base'] === 'invoice3')
+            .header-container .company-address * {
+                color: {{ $invoiceDesign['header_text'] ?? '#111827' }};
+            }
+            .header-container[data-header-content] .custom-header-table {
+                min-height: 50px;
+            }
+        @elseif ($invoiceDesign['base'] === 'invoice2')
             .header-container {
                 height: auto;
                 min-height: 141px;
-            }
-            .header-container[data-header-content] .custom-header-table {
-                height: 141px;
-            }
-            .header-container[data-header-content] .custom-header-table td {
-                padding: 16px 0 16px 30px;
-            }
-            .header-container[data-header-content] .custom-header-table td:last-child {
-                padding-right: 30px;
             }
             .invoice-logo-cell {
                 display: table-cell;
                 width: 60%;
                 padding: 16px 0 16px 30px;
+            }
+            [data-header-content="logo"] .invoice-logo-cell {
+                width: 100%;
+                padding-right: 30px;
+            }
+            .header-company-details * {
+                color: {{ $invoiceDesign['header_text'] ?? '#FFFFFF' }} !important;
             }
             .invoice-logo-cell .header-logo {
                 position: static;

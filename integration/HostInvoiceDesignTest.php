@@ -162,3 +162,31 @@ test('header content changes where details appear without dropping them', functi
         expect($pdf->getContent())->toStartWith('%PDF-');
     }
 })->with(['invoice1', 'invoice2', 'invoice3', 'meridian', 'linen', 'ledger']);
+
+test('invoice2 keeps its native invoice details typography when changing header content', function () {
+    $render = function (string $mode): DOMXPath {
+        $html = $this->postJson($this->designPath.'/preview', [
+            ...$this->designPayload,
+            'base' => 'invoice2',
+            'header_content' => $mode,
+            'format' => 'thumbnail',
+        ])->assertOk()->getContent();
+
+        $document = new DOMDocument;
+        $document->loadHTML($html, LIBXML_NOERROR | LIBXML_NOWARNING);
+
+        return new DOMXPath($document);
+    };
+
+    $preset = $render('preset');
+    $invoice = $render('invoice');
+    $invoiceDetails = "//td[@class='header-section-right invoice-details-container']";
+    expect($invoice->query($invoiceDetails)->item(0)->C14N())
+        ->toBe($preset->query($invoiceDetails)->item(0)->C14N());
+
+    $company = $render('company');
+    expect($company->query("//*[@data-header-content='company']//h3")->item(0)->textContent)
+        ->toBe('Example Studio');
+    expect($company->query("//div[@class='invoice-details-container body-invoice-details']/h4")->item(0)->textContent)
+        ->toBe('INV-0001');
+});

@@ -28,7 +28,6 @@
         .header-container {
             position: relative;
             margin-top: 0px;
-            width: 100%;
             padding: 20px 30px 0px;
         }
 
@@ -42,7 +41,7 @@
         .company-address-container {
             width: 50%;
             margin-bottom: 2px;
-            padding-right: 60px;
+            padding-left: 16px;
         }
 
         .company-address {
@@ -338,17 +337,19 @@
 
 <body>
     @php($headerContent = $invoiceDesign['header_content'] ?? 'preset')
-    @if ($headerContent !== 'preset')
+    @if (in_array($headerContent, ['logo', 'invoice'], true))
         @include('invoice-designs::invoice.partials.custom-header')
     @else
-        <div class="header-container">
+        <div class="header-container" data-header-content="{{ $headerContent }}">
             <table width="100%">
                 <tr>
                     <td width="50%" class="header-section-left invoice-logo-cell">
                         @if ($logo)
                             <img class="header-logo" style="height:{{ (int) ($invoiceDesign['logo_height'] ?? 50) }}px;" src="{{ \App\Platform\Pdf\Rendering\ImageUtils::toBase64Src($logo) }}" alt="Company Logo">
                         @else
-                            <h1 class="header-logo"> {{ $invoice->customer->company->name }} </h1>
+                            @if (trim(strip_tags($company_address ?? '')) === '')
+                                <h1 class="header-logo">{{ $invoice->customer->company?->name }}</h1>
+                            @endif
                         @endif
                     </td>
                     <td width="50%" class="text-right company-address-container company-address">
