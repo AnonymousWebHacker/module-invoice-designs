@@ -365,51 +365,35 @@
     <div class="content-wrapper">
         @include('app.pdf.partials.credit-note-banner')
 
-        <div class="main-content">
-            <div class="customer-address-container">
-                @if (in_array($headerContent, ['logo', 'invoice'], true))
-                    <div class="company-address">{!! $company_address !!}</div>
-                @endif
+        @if (in_array($headerContent, ['logo', 'invoice'], true))
+            @include('invoice-designs::invoice.partials.invoice-summary')
+        @else
+            <div class="main-content">
+                <div class="customer-address-container">
+                    <div class="billing-address-container billing-address">
+                        @if ($billing_address)
+                            <b>@lang('pdf_bill_to')</b> <br>
+                            {!! $billing_address !!}
+                        @endif
+                    </div>
 
-                <div class="billing-address-container billing-address">
-                    @if ($billing_address)
-                        <b>@lang('pdf_bill_to')</b> <br>
-                        {!! $billing_address !!}
-                    @endif
+                    <div @if ($billing_address !== '<br />') class="shipping-address-container shipping-address" @else class="shipping-address-container--left shipping-address" @endif>
+                        @if ($shipping_address)
+                            <b>@lang('pdf_ship_to')</b> <br>
+                            {!! $shipping_address !!}
+                        @endif
+                    </div>
+                    <div style="clear: both;"></div>
                 </div>
 
-                <div @if ($billing_address !== '<br />') class="shipping-address-container shipping-address" @else class="shipping-address-container--left shipping-address" @endif>
-                    @if ($shipping_address)
-                        <b>@lang('pdf_ship_to')</b> <br>
-                        {!! $shipping_address !!}
-                    @endif
+                <div class="invoice-details-container">
+                    <table>
+                        @include('invoice-designs::invoice.partials.invoice-summary-details')
+                    </table>
                 </div>
                 <div style="clear: both;"></div>
             </div>
-
-            <div class="invoice-details-container">
-                <table>
-                    @unless ($headerContent === 'invoice')
-                        <tr>
-                            <td class="attribute-label">@lang($invoice->isCreditNote() ? 'pdf_credit_note_number' : 'pdf_invoice_number')</td>
-                            <td class="attribute-value"> &nbsp;{{ $invoice->invoice_number }}</td>
-                        </tr>
-                        <tr>
-                            <td class="attribute-label">@lang($invoice->isCreditNote() ? 'pdf_credit_note_date' : 'pdf_invoice_date')</td>
-                            <td class="attribute-value"> &nbsp;{{ $invoice->formattedInvoiceDate }}</td>
-                        </tr>
-                    @endunless
-                    @unless ($invoice->isCreditNote())
-                        <tr>
-                            <td class="attribute-label">@lang('pdf_invoice_due_date')</td>
-                            <td class="attribute-value"> &nbsp;{{ $invoice->formattedDueDate }}</td>
-                        </tr>
-                    @endunless
-                    @include('app.pdf.partials.document-custom-fields', ['document' => $invoice])
-                </table>
-            </div>
-            <div style="clear: both;"></div>
-        </div>
+        @endif
 
         <div class="items-table-wrapper">
             @include('app.pdf.invoice.partials.table')

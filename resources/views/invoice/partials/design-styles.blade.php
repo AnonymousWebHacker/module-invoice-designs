@@ -31,6 +31,20 @@
         .header-container[data-header-content] .custom-header-table td + td {
             padding-left: 16px;
         }
+        @if (in_array($invoiceDesign['base'], ['invoice1', 'invoice3'], true))
+            .invoice-summary { padding: 24px 30px 0; }
+            .invoice-summary table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+            .invoice-summary > table > tbody > tr > td {
+                width: auto;
+                padding: 0 12px 0 0;
+                vertical-align: top;
+                overflow-wrap: break-word;
+            }
+            .invoice-summary > table > tbody > tr > .invoice-summary-metadata { padding-right: 0; }
+            .invoice-summary h3 { margin-top: 0; }
+            .invoice-summary .attribute-label { width: 48%; padding-right: 6px; }
+            .invoice-summary .attribute-value { white-space: normal; overflow-wrap: break-word; }
+        @endif
         @if ($invoiceDesign['base'] === 'invoice3')
             .header-container .company-address * {
                 color: {{ $invoiceDesign['header_text'] ?? '#111827' }};

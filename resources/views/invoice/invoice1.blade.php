@@ -383,55 +383,44 @@
 
 
     <div class="content-wrapper">
-        <div style="padding-top: 30px">
+        @if ($headerContent === 'invoice')
             @include('app.pdf.partials.credit-note-banner')
+            @include('invoice-designs::invoice.partials.invoice-summary')
+        @else
+            <div style="padding-top: 30px">
+                @include('app.pdf.partials.credit-note-banner')
 
-            @unless ($headerContent === 'company')
-                <div class="company-address-container company-address">
-                    {!! $company_address !!}
+                @unless ($headerContent === 'company')
+                    <div class="company-address-container company-address">
+                        {!! $company_address !!}
+                    </div>
+                @endunless
+
+                <div class="invoice-details-container">
+                    <table>
+                        @include('invoice-designs::invoice.partials.invoice-summary-details')
+                    </table>
                 </div>
-            @endunless
 
-            <div class="invoice-details-container">
-                <table>
-                    @unless ($headerContent === 'invoice')
-                        <tr>
-                            <td class="attribute-label">@lang($invoice->isCreditNote() ? 'pdf_credit_note_number' : 'pdf_invoice_number')</td>
-                            <td class="attribute-value"> &nbsp;{{ $invoice->invoice_number }}</td>
-                        </tr>
-                        <tr>
-                            <td class="attribute-label">@lang($invoice->isCreditNote() ? 'pdf_credit_note_date' : 'pdf_invoice_date')</td>
-                            <td class="attribute-value"> &nbsp;{{ $invoice->formattedInvoiceDate }}</td>
-                        </tr>
-                    @endunless
-                    @unless ($invoice->isCreditNote())
-                        <tr>
-                            <td class="attribute-label">@lang('pdf_invoice_due_date')</td>
-                            <td class="attribute-value"> &nbsp;{{ $invoice->formattedDueDate }}</td>
-                        </tr>
-                    @endunless
-                    @include('app.pdf.partials.document-custom-fields', ['document' => $invoice])
-                </table>
+                <div style="clear: both;"></div>
             </div>
 
-            <div style="clear: both;"></div>
-        </div>
+            <div class="billing-address-container billing-address">
+                @if ($billing_address)
+                    <b>@lang('pdf_bill_to')</b> <br>
 
-        <div class="billing-address-container billing-address">
-            @if ($billing_address)
-                <b>@lang('pdf_bill_to')</b> <br>
+                    {!! $billing_address !!}
+                @endif
+            </div>
 
-                {!! $billing_address !!}
-            @endif
-        </div>
+            <div class="shipping-address-container shipping-address" @if ($billing_address !== '<br />') style="float:left;" @else style="display:block; float:left: padding-left: 0px;" @endif>
+                @if ($shipping_address)
+                    <b>@lang('pdf_ship_to')</b> <br>
 
-        <div class="shipping-address-container shipping-address" @if ($billing_address !== '<br />') style="float:left;" @else style="display:block; float:left: padding-left: 0px;" @endif>
-            @if ($shipping_address)
-                <b>@lang('pdf_ship_to')</b> <br>
-
-                {!! $shipping_address !!}
-            @endif
-        </div>
+                    {!! $shipping_address !!}
+                @endif
+            </div>
+        @endif
 
         <div class="items-table-wrapper" style="position: relative; clear: both;">
             @include('app.pdf.invoice.partials.table')

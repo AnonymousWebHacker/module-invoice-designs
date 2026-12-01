@@ -29,7 +29,7 @@ For the 0.1.0 to 0.1.1 update, replacing the files applies the new PDF templates
 
 ### Unreleased preview changes
 
-The current source uses the original InvoiceShelf sample invoice across the editor, custom-design thumbnails, and the Meridian, Linen, and Ledger gallery images. Compare the layouts using Bytefury, Purvi Panjvani, invoice `INV-100001`, and the Web Design and Logo Design line items. The source also falls back to readable PDF labels when the active locale is missing a translation. These changes apply to sample previews, and actual invoices continue to use their own data and saved design revisions.
+The current source uses the original InvoiceShelf sample invoice across the editor, custom-design thumbnails, and the Meridian, Linen, and Ledger gallery images. Compare the layouts using Bytefury, Purvi Panjvani, invoice `INV-100001`, and the Web Design and Logo Design line items. When invoice details move into the header, the customized invoice1 and invoice3 layouts place the company and billing addresses side by side. Invoice3 also uses this arrangement in logo-only mode. The source falls back to readable PDF labels when the active locale is missing a translation. These changes apply to sample previews, and actual invoices continue to use their own data and saved design revisions.
 
 To test these changes before the next release, deploy the updated module files from the same source revision into `Modules/InvoiceDesigns`, including `app/` and `resources/`, following the backup steps above. Generate a fresh preview. On a host where the current integration is already deployed, this update requires no frontend rebuild or module migration.
 
