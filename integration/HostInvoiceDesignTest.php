@@ -68,7 +68,7 @@ test('saved design thumbnails use sample data and the saved revision styles in t
     foreach ([$gallery, $picker] as $templates) {
         $byName = array_column($templates, null, 'name');
         expect($byName[$design['name']]['thumbnail'])
-            ->toContain('Content-Security-Policy', 'Example Customer', '#123456', 'height:72px');
+            ->toContain('Content-Security-Policy', 'Purvi Panjvani', 'Web Design', 'Logo Design', '30.00', '#123456', 'height:72px');
         expect($byName['invoice1']['path'])->toStartWith('data:image/');
     }
 });
@@ -152,10 +152,10 @@ test('header content changes where details appear without dropping them', functi
         $header = (new DOMXPath($document))->query("//*[@data-header-content='{$mode}']")->item(0);
 
         expect($header)->not->toBeNull();
-        expect(str_contains($header->textContent, 'INV-0001'))->toBe($mode === 'invoice');
-        expect(str_contains($header->textContent, '12 Market Street'))->toBe($mode === 'company');
+        expect(str_contains($header->textContent, 'INV-100001'))->toBe($mode === 'invoice');
+        expect(str_contains($header->textContent, 'F-8, Above TBZ'))->toBe($mode === 'company');
         expect($document->getElementsByTagName('body')->item(0)->textContent)
-            ->toContain('INV-0001', '12 Market Street');
+            ->toContain('INV-100001', 'F-8, Above TBZ');
 
         $pdf = $this->postJson($this->designPath.'/preview', ['template' => $revision['name']])
             ->assertOk()->assertHeader('Content-Type', 'application/pdf');
@@ -186,9 +186,9 @@ test('invoice2 keeps its native invoice details typography when changing header 
 
     $company = $render('company');
     expect($company->query("//*[@data-header-content='company']//h3")->item(0)->textContent)
-        ->toBe('Example Studio');
+        ->toBe('Bytefury');
     expect($company->query("//div[@class='invoice-details-container body-invoice-details']/h4")->item(0)->textContent)
-        ->toBe('INV-0001');
+        ->toBe('INV-100001');
 });
 
 test('invoice preview falls back to readable JSON labels for regional and unsupported locales', function (string $locale, string $invoiceNumber, string $items) {

@@ -465,6 +465,7 @@
 
 <body>
     @php
+        $hasShippingAddress = trim(strip_tags($shipping_address ?? '')) !== '';
         $headerContent = $invoiceDesign['header_content'] ?? 'preset';
         $invoiceDetailsInHeader = in_array($headerContent, ['preset', 'invoice'], true);
     @endphp
@@ -500,7 +501,6 @@
         @include('app.pdf.partials.credit-note-banner')
 
         @if ($headerContent === 'logo')
-            @php($hasShippingAddress = trim(strip_tags($shipping_address ?? '')) !== '')
             <div @class(['address-container logo-only-addresses', 'has-shipping' => $hasShippingAddress])>
                 <table role="presentation">
                     <tr>
@@ -540,17 +540,14 @@
                     @endunless
                 </div>
 
-                @if ($shipping_address !== '<br />')
+                @if ($hasShippingAddress)
                     <div class="shipping-address-container shipping-address">
-                        @if ($shipping_address)
-                            <b>@lang('pdf_ship_to')</b> <br>
-                            {!! $shipping_address !!}
-                        @endif
+                        <b>@lang('pdf_ship_to')</b> <br>
+                        {!! $shipping_address !!}
                     </div>
                 @endif
 
-
-                <div class="billing-address-container billing-address" @if ($shipping_address === '<br />') style="float:right; margin-right:30px;" @endif>
+                <div class="billing-address-container billing-address" @unless ($hasShippingAddress) style="float:right; margin-right:30px;" @endunless>
                     @if ($billing_address)
                         <b>@lang('pdf_bill_to')</b> <br>
                         {!! $billing_address !!}
