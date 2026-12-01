@@ -7,7 +7,9 @@
     <table role="presentation">
         <tbody>
             <tr>
-                <td class="company-address">{!! $company_address !!}</td>
+                @if ($headerContent !== 'company' && trim(strip_tags($company_address ?? '')) !== '')
+                    <td class="company-address">{!! $company_address !!}</td>
+                @endif
                 @if ($hasBillingAddress)
                     <td class="billing-address">
                         <b>@lang('pdf_bill_to')</b><br>

@@ -129,6 +129,32 @@ test('logo color drives the PDF accents and falls back to the manual color', fun
     }
 });
 
+test('Ledger company headers keep the accent rule and table band with billing in the first column', function () {
+    $design = [
+        ...$this->designPayload,
+        'base' => 'ledger',
+        'header_content' => 'company',
+        'header_background' => '#160b0b',
+        'header_text' => '#b7baff',
+        'apply_text_color_to_sections' => true,
+        'logo_height' => 100,
+    ];
+    $data = InvoiceDesignPreview::data($design);
+    $html = view(Designs::builtInInvoiceView($design), $data)->render();
+    $document = new DOMDocument;
+    @$document->loadHTML($html);
+    $xpath = new DOMXPath($document);
+    $row = '//table[@class="addresses"]/tbody/tr';
+
+    expect($xpath->evaluate("normalize-space($row/td[1])"))->toContain('Purvi Panjvani');
+    expect($xpath->evaluate("normalize-space($row/td[2])"))->toContain('INV-100001');
+    expect($html)->toContain('border-left: 5px solid #b7baff', 'background-color: #25473e')
+        ->not->toContain('background-color: #fff !important');
+    expect(DesignColors::sectionText($design, 'items'))->toBe('#b7baff');
+    expect(DesignColors::sectionText($design, 'total'))->toBe('#000000');
+    expect(Designs::fittedLogoHeight($data['logo'], 100, 355))->toBeLessThan(100);
+});
+
 test('deleting a design removes its full family from the picker and preserves existing invoices', function () {
     $first = $this->postJson($this->designPath, $this->designPayload)->assertCreated()->json();
     $latest = $this->postJson($this->designPath, [
@@ -173,7 +199,14 @@ test('the editor previews each base as a PDF and rejects unsupported design valu
         'base' => $base,
         'format' => 'thumbnail',
     ])->assertOk()->getContent();
-    expect($thumbnail)->toContain('background-color: #123456', 'color: #ffffff', 'height:72px');
+    $logo = InvoiceDesignPreview::data(null)['logo'];
+    $maxWidth = match ($base) {
+        'invoice2' => 400,
+        'invoice3' => 335,
+        default => 620,
+    };
+    $height = Designs::fittedLogoHeight($logo, $this->designPayload['logo_height'], $maxWidth);
+    expect($thumbnail)->toContain('background-color: #123456', 'color: #ffffff', "height:{$height}px");
 
     $this->postJson($this->designPath, [...$this->designPayload, 'header_background' => 'red'])
         ->assertUnprocessable()

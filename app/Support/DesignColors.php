@@ -7,14 +7,42 @@ final class DesignColors
     public static function resolve(array $design, ?string $logo): array
     {
         $detected = ($design['use_logo_color'] ?? false) ? self::dominant($logo) : null;
-        $text = $detected ?? $design['header_text'] ?? '#111827';
+        $text = $detected ?? $design['header_text'] ?? '#000000';
 
         return [
             'text' => $text,
             'detected' => $detected,
             'low_contrast' => self::contrast($text, $design['header_background'] ?? '#ffffff') < 4.5
-                || (($design['apply_text_color_to_sections'] ?? false) && self::contrast($text, '#ffffff') < 4.5),
+                || (($design['apply_text_color_to_sections'] ?? false) && (self::contrast($text, self::sectionBackground($design, 'items')) < 4.5
+                    || self::contrast($text, self::sectionBackground($design, 'total')) < 4.5)),
         ];
+    }
+
+    public static function sectionText(array $design, string $section): string
+    {
+        return self::readableText($design['header_text'], self::sectionBackground($design, $section));
+    }
+
+    public static function readableText(string $text, string $background): string
+    {
+        if (self::contrast($text, $background) >= 4.5) {
+            return $text;
+        }
+
+        return self::contrast('#000000', $background) > self::contrast('#ffffff', $background)
+            ? '#000000'
+            : '#ffffff';
+    }
+
+    private static function sectionBackground(array $design, string $section): string
+    {
+        return match ([$design['base'], $section]) {
+            ['ledger', 'items'] => '#25473e',
+            ['meridian', 'items'] => '#eaf2f5',
+            ['meridian', 'total'] => '#17334a',
+            ['linen', 'total'] => '#f4ede2',
+            default => '#ffffff',
+        };
     }
 
     private static function dominant(?string $path): ?string

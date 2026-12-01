@@ -94,17 +94,19 @@
             .header-bottom-divider {
                 position: static;
             }
+            .invoice-logo-cell { padding: 0 30px; }
             .invoice-logo-cell .header-logo {
                 margin: 12px 0;
                 padding: 0;
             }
         @endif
         @if ($invoiceDesign['apply_text_color_to_sections'] ?? false)
-            body .items-table .item-table-heading,
+            body .items-table .item-table-heading {
+                color: {{ \Modules\InvoiceDesigns\Support\DesignColors::sectionText($invoiceDesign, 'items') }} !important;
+            }
             body .total-display-table .total-border-left,
             body .total-display-table .total-border-right {
-                color: {{ $invoiceDesign['header_text'] }} !important;
-                background-color: #fff !important;
+                color: {{ \Modules\InvoiceDesigns\Support\DesignColors::sectionText($invoiceDesign, 'total') }} !important;
             }
         @endif
     </style>

@@ -479,7 +479,7 @@
             <tr>
                 <td width="60%" class="header-section-left invoice-logo-cell" @if ($headerContent === 'logo') colspan="2" @endif>
                     @if ($logo)
-                        <img class="header-logo" style="height:{{ (int) ($invoiceDesign['logo_height'] ?? 50) }}px;" src="{{ \App\Platform\Pdf\Rendering\ImageUtils::toBase64Src($logo) }}" alt="Company Logo">
+                        <img class="header-logo" style="height:{{ \Modules\InvoiceDesigns\Support\Designs::fittedLogoHeight($logo, (int) ($invoiceDesign['logo_height'] ?? 50), $headerContent === 'logo' ? 620 : 400) }}px;" src="{{ \App\Platform\Pdf\Rendering\ImageUtils::toBase64Src($logo) }}" alt="Company Logo">
                     @elseif ($invoice->customer->company && ($headerContent !== 'company' || trim(strip_tags($company_address ?? '')) === ''))
                         <h1 class="header-logo" style="padding-top: 0px;">
                             {{ $invoice->customer->company->name }}

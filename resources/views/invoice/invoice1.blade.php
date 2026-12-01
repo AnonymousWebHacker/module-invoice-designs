@@ -373,7 +373,7 @@
                 <tr>
                     <td class="text-center invoice-logo-cell">
                         @if ($logo)
-                            <img class="header-logo" style="height:{{ (int) ($invoiceDesign['logo_height'] ?? 50) }}px;" src="{{ \App\Platform\Pdf\Rendering\ImageUtils::toBase64Src($logo) }}" alt="Company Logo">
+                            <img class="header-logo" style="height:{{ \Modules\InvoiceDesigns\Support\Designs::fittedLogoHeight($logo, (int) ($invoiceDesign['logo_height'] ?? 50), 620) }}px;" src="{{ \App\Platform\Pdf\Rendering\ImageUtils::toBase64Src($logo) }}" alt="Company Logo">
                         @else
                             @if ($invoice->customer->company)
                                 <h2 class="header-logo"> {{ $invoice->customer->company->name }}</h2>
@@ -388,18 +388,16 @@
 
 
     <div class="content-wrapper">
-        @if ($headerContent === 'invoice')
+        @if ($headerContent !== 'preset')
             @include('app.pdf.partials.credit-note-banner')
             @include('invoice-designs::invoice.partials.invoice-summary')
         @else
             <div style="padding-top: 30px">
                 @include('app.pdf.partials.credit-note-banner')
 
-                @unless ($headerContent === 'company')
-                    <div class="company-address-container company-address">
-                        {!! $company_address !!}
-                    </div>
-                @endunless
+                <div class="company-address-container company-address">
+                    {!! $company_address !!}
+                </div>
 
                 <div class="invoice-details-container">
                     <table>

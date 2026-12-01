@@ -9,6 +9,12 @@
     $headerText = $invoiceDesign['header_text'] ?? $style['header_text'];
     $alignment = $invoiceDesign['logo_alignment'] ?? $style['logo_alignment'];
     $headerContent = $invoiceDesign['header_content'] ?? 'preset';
+    $showCompanyAddress = $headerContent !== 'company' && trim(strip_tags($company_address ?? '')) !== '';
+    $showBillingAddress = trim(strip_tags($billing_address ?? '')) !== '';
+    $showShippingAddress = trim(strip_tags($shipping_address ?? '')) !== '';
+    $ledgerRule = strtolower($background) === $style['header_background'] ? '#27745d'
+        : \Modules\InvoiceDesigns\Support\DesignColors::readableText($headerText, $background);
+    $inlineDetails = $headerContent === 'company' && ($showBillingAddress || $showShippingAddress);
     $creditNote = $invoice->isCreditNote();
     $documentLabel = $creditNote ? 'pdf_credit_note_label' : 'pdf_invoice_label';
 @endphp
@@ -24,7 +30,7 @@
         h1, h2, h3, p { margin: 0; }
         h1 { font-size: 34px; line-height: 1.15; }
         .masthead { background-color: {{ $background }}; color: {{ $headerText }}; padding: 21px 23px; }
-        .masthead[data-header-content] .custom-header-table { height: {{ (int) ($invoiceDesign['logo_height'] ?? 50) + ($preset === 'linen' ? 78 : 54) }}px; }
+        .masthead[data-header-content] .custom-header-table { height: {{ (int) ($invoiceDesign['logo_height'] ?? 50) + ($preset === 'linen' ? 38 : 28) }}px; }
         .masthead[data-header-content] .custom-header-table td + td { padding-left: 16px; }
         .brand { text-align: {{ $alignment }}; margin-bottom: 15px; font-size: 18px; font-weight: bold; }
         .brand img { vertical-align: middle; max-width: 100%; }
@@ -40,9 +46,11 @@
         .details td { padding: 4px 0; border-bottom: 1px solid #e4e8e9; word-wrap: break-word; }
         .attribute-label { width: 45%; font-weight: bold; }
         .attribute-value { text-align: right; }
-        .addresses td { width: 33%; vertical-align: top; padding: 0 12px 0 0; word-wrap: break-word; }
-        .addresses td:last-child { padding-right: 0; }
+        .addresses > tbody > tr > td { vertical-align: top; padding: 0 12px 0 0; word-wrap: break-word; }
+        .addresses > tbody > tr > td:last-child { padding-right: 0; }
         .address-label, .notes-label { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; font-weight: bold; margin-bottom: 5px; }
+        .addresses .address-details { width: 48%; }
+        .address-details .details { margin-top: 0; }
         .addresses h3 { font-size: 13px; }
         .items-table { margin-top: 26px; border-collapse: collapse; }
         .item-table-heading { padding: 8px 6px; font-size: 10px; text-transform: uppercase; }
@@ -69,10 +77,10 @@
         .linen .item-table-heading { color: #594333; border-bottom: 2px solid #a8876b; }
         .linen .total-border-left, .linen .total-border-right { background-color: #f4ede2; color: #382b24 !important; }
 
-        .ledger .masthead { border-left: 5px solid #27745d; border-bottom: 1px solid #bdd4ca; }
+        .ledger .masthead { border-left: 5px solid {{ $ledgerRule }}; border-bottom: 1px solid #bdd4ca; }
         .ledger h1 { font-size: 29px; text-transform: uppercase; letter-spacing: 2px; }
         .ledger .addresses { background-color: #eef6f2; }
-        .ledger .addresses td { padding: 12px; }
+        .ledger .addresses > tbody > tr > td { padding: 12px; }
         .ledger .item-table-heading { background-color: #25473e; color: #fff; }
         .ledger .total-border-left, .ledger .total-border-right { border-top: 2px solid #27745d; color: #183d34 !important; }
     </style>
@@ -84,7 +92,7 @@
         <header class="masthead">
             <div class="brand">
                 @if ($logo)
-                    <img style="height:{{ (int) ($invoiceDesign['logo_height'] ?? 50) }}px;" src="{{ \App\Platform\Pdf\Rendering\ImageUtils::toBase64Src($logo) }}" alt="">
+                    <img style="height:{{ \Modules\InvoiceDesigns\Support\Designs::fittedLogoHeight($logo, (int) ($invoiceDesign['logo_height'] ?? 50), 620) }}px;" src="{{ \App\Platform\Pdf\Rendering\ImageUtils::toBase64Src($logo) }}" alt="">
                 @else
                     {{ $invoice->customer->company?->name }}
                 @endif
@@ -100,22 +108,32 @@
 
     @include('app.pdf.partials.credit-note-banner')
 
-    <table class="addresses" role="presentation">
-        <tr>
-            <td>
-                @unless ($headerContent === 'company')
-                    {!! $company_address !!}
-                @endunless
-            </td>
-            @if (trim(strip_tags($billing_address ?? '')) !== '')
-                <td><div class="address-label">@lang('pdf_bill_to')</div>{!! $billing_address !!}</td>
-            @endif
-            @if (trim(strip_tags($shipping_address ?? '')) !== '')
-                <td><div class="address-label">@lang('pdf_ship_to')</div>{!! $shipping_address !!}</td>
-            @endif
-        </tr>
-    </table>
+    @if ($showCompanyAddress || $showBillingAddress || $showShippingAddress)
+        <table class="addresses" role="presentation">
+            <tbody>
+            <tr>
+                @if ($showCompanyAddress)
+                    <td>{!! $company_address !!}</td>
+                @endif
+                @if ($showBillingAddress)
+                    <td><div class="address-label">@lang('pdf_bill_to')</div>{!! $billing_address !!}</td>
+                @endif
+                @if ($showShippingAddress)
+                    <td><div class="address-label">@lang('pdf_ship_to')</div>{!! $shipping_address !!}</td>
+                @endif
+                @if ($inlineDetails)
+                    <td class="address-details">
+                        <table class="details" role="presentation">
+                            @include('invoice-designs::invoice.partials.invoice-summary-details')
+                        </table>
+                    </td>
+                @endif
+            </tr>
+            </tbody>
+        </table>
+    @endif
 
+    @unless ($inlineDetails)
     <table class="details" role="presentation">
         @if (in_array($headerContent, ['logo', 'company'], true))
             <tr>
@@ -137,6 +155,8 @@
         @endunless
         @include('app.pdf.partials.document-custom-fields', ['document' => $invoice])
     </table>
+
+    @endunless
 
     @include('app.pdf.invoice.partials.table')
 

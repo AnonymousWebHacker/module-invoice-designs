@@ -82,6 +82,15 @@ class Designs
         ];
     }
 
+    public static function fittedLogoHeight(string $logo, int $height, int $maxWidth): int
+    {
+        $size = @getimagesize($logo);
+
+        return $size && $size[0] > 0
+            ? max(1, min($height, (int) floor($maxWidth * $size[1] / $size[0])))
+            : $height;
+    }
+
     public static function builtInInvoiceView(array $design): string
     {
         return 'invoice-designs::invoice.'.$design['base'];

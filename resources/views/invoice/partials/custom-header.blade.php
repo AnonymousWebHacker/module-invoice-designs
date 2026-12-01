@@ -3,7 +3,7 @@
         <tr>
             <td style="text-align: {{ $invoiceDesign['logo_alignment'] }}; {{ $headerContent !== 'logo' ? 'width: 60%;' : '' }}">
                 @if ($logo)
-                    <img style="height: {{ (int) $invoiceDesign['logo_height'] }}px; max-width: 100%; vertical-align: middle;" src="{{ \App\Platform\Pdf\Rendering\ImageUtils::toBase64Src($logo) }}" alt="Company Logo">
+                    <img style="height: {{ \Modules\InvoiceDesigns\Support\Designs::fittedLogoHeight($logo, (int) $invoiceDesign['logo_height'], $headerContent === 'logo' ? 620 : 355) }}px; max-width: 100%; vertical-align: middle;" src="{{ \App\Platform\Pdf\Rendering\ImageUtils::toBase64Src($logo) }}" alt="Company Logo">
                 @elseif ($headerContent !== 'company' || trim(strip_tags($company_address ?? '')) === '')
                     <strong>{{ $invoice->customer->company?->name }}</strong>
                 @endif
